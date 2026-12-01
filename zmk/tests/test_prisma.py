@@ -12,7 +12,7 @@ class PrismaShieldTest(unittest.TestCase):
         definitions = (SHIELD / "Kconfig.shield").read_text()
         defaults = (SHIELD / "Kconfig.defconfig").read_text()
         overlays = sorted(SHIELD.glob("*.overlay"))
-        self.assertEqual(len(overlays), 6)
+        self.assertEqual(len(overlays), 7)
         for overlay in overlays:
             symbol = "SHIELD_" + overlay.stem.upper()
             with self.subTest(shield=overlay.stem):
@@ -32,18 +32,21 @@ class PrismaShieldTest(unittest.TestCase):
 
     def test_only_left_and_dongle_can_be_central(self):
         for conf in SHIELD.glob("*.conf"):
-            expected = "y" if conf.stem in ("prisma_central_left", "prisma_central_dongle") else "n"
+            expected = "y" if conf.stem in ("prisma_central_left", "prisma_central_dongle", "prisma_central_dongle_oled") else "n"
             self.assertIn(f"CONFIG_ZMK_SPLIT_ROLE_CENTRAL={expected}", conf.read_text(), conf.name)
-        for role, count in (("left", 2), ("dongle", 3)):
+        for role, count in (("left", 2), ("dongle", 3), ("dongle_oled", 3)):
             text = (SHIELD / f"prisma_central_{role}.conf").read_text()
             self.assertIn(f"CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS={count}", text)
             self.assertIn(f"CONFIG_BT_MAX_CONN={count + 5}", text)
             self.assertIn(f"CONFIG_BT_MAX_PAIRED={count + 5}", text)
 
     def test_only_centrals_receive_sensor_events(self):
-        for role in ("left", "dongle"):
-            overlay = (SHIELD / f"prisma_central_{role}.overlay").read_text()
-            self.assertIn('"prisma_pointing_central.dtsi"', overlay)
+        left = (SHIELD / "prisma_central_left.overlay").read_text()
+        self.assertIn('"prisma_pointing_central.dtsi"', left)
+        for suffix in ("", "_oled"):
+            overlay = (SHIELD / f"prisma_central_dongle{suffix}.overlay").read_text()
+            self.assertIn('"prisma_dongle.dtsi"', overlay)
+        self.assertIn('"prisma_pointing_central.dtsi"', (SHIELD / "prisma_dongle.dtsi").read_text())
         central = (SHIELD / "prisma_pointing_central.dtsi").read_text()
         for sensor, device, reg in (("trackball", "trackball", 0), ("trackpad", "glidepoint", 1)):
             self.assertIn(f"{sensor}@{reg}", central)
@@ -139,13 +142,52 @@ class PrismaShieldTest(unittest.TestCase):
                 for b in args + standalone_args:
                     self.assertIn("badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93", b)
         complete = builds("prisma", "-c")
-        self.assertEqual(len(complete), 8)
+        self.assertEqual(len(complete), 9)
         self.assertEqual([b[:4] for b in complete[:3]], [
             ["rafaelromao/prisma", "cl", "-b", "xiao_ble//zmk"],
             ["rafaelromao/prisma", "pr", "-b", "xiao_ble//zmk"],
             ["rafaelromao/prisma", "pl", "-b", "xiao_ble//zmk"],
         ])
-        self.assertEqual(complete[3][:2], ["rafaelromao/prisma", "cd"])
+        headless = ["rafaelromao/prisma", "cd", "-b", "xiao_ble//zmk"]
+        oled = ["rafaelromao/prisma", "prisma_central_dongle_oled", "-b", "xiao_ble//zmk"]
+        self.assertEqual(complete[3], headless)
+        self.assertEqual(builds("prisma-dongle")[0], headless)
+        self.assertEqual(complete[4], oled)
+        self.assertEqual(builds("prisma-dongle-oled"), [oled])
+
+    def test_xiao_dongles_preserve_topology_and_display_isolation(self):
+        common = (SHIELD / "prisma_dongle.dtsi").read_text()
+        self.assertIn('"prisma_transform.dtsi"', common)
+        self.assertIn('"prisma_pointing_central.dtsi"', common)
+        self.assertIn('"zmk,kscan-mock"', common)
+        self.assertNotIn("zephyr,display", common)
+        for variant in ("headless", "oled"):
+            name = "prisma_central_dongle" if variant == "headless" else "prisma_central_dongle_oled"
+            overlay = (SHIELD / f"{name}.overlay").read_text()
+            conf = (SHIELD / f"{name}.conf").read_text()
+            self.assertIn('"prisma_dongle.dtsi"', overlay)
+            if variant == "oled":
+                self.assertIn('"prisma.keymap"', (SHIELD / f"{name}.keymap").read_text())
+            else:
+                self.assertTrue((SHIELD / "prisma.keymap").is_file())
+            self.assertIn("CONFIG_ZMK_POINTING=y", conf)
+            self.assertIn("CONFIG_ZMK_USB=y", conf)
+            self.assertIn("CONFIG_ZMK_BLE=y", conf)
+            self.assertNotIn("CONFIG_ZMK_DONGLE_DISPLAY_", conf)
+            if variant == "headless":
+                self.assertIn("CONFIG_ZMK_DISPLAY=n", conf)
+                self.assertNotIn("zephyr,display", overlay)
+                self.assertNotIn("ssd1306", overlay)
+            else:
+                self.assertIn("CONFIG_ZMK_DISPLAY=y", conf)
+                self.assertIn("CONFIG_ZMK_DISPLAY_STATUS_SCREEN_BUILT_IN=y", conf)
+                self.assertIn("height = <32>", overlay)
+                self.assertIn("NRF_PSEL(TWIM_SDA, 0, 5)", overlay)
+                self.assertIn("NRF_PSEL(TWIM_SCL, 0, 4)", overlay)
+        self.assertFalse(list(SHIELD.glob("prisma_central_track*")))
+        self.assertFalse(list(SHIELD.glob("prisma_central_dongle_headless*")))
+        for path in (SHIELD / "Kconfig.shield", SHIELD / "Kconfig.defconfig"):
+            self.assertNotIn("DONGLE_HEADLESS", path.read_text())
 
     def test_no_xiao_pointing_module_variants(self):
         for directory in (SHIELD, SHIELD.parent / "prisma_standalone"):

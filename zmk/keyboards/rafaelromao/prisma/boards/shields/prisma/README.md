@@ -7,18 +7,19 @@ Exactly one device is central. The trackball and trackpad are alternative option
 | Left half (XIAO BLE) | `prisma_central_left` | `prisma_peripheral_left` |
 | Right half (XIAO BLE) | `prisma_peripheral_right` | `prisma_peripheral_right` |
 | Optional pointing module (nice!nano) | `prisma_peripheral_trackball` or `prisma_peripheral_trackpad` | same firmware |
-| Dongle (nice!nano) | not used | `prisma_central_dongle` |
+| Dongle (XIAO BLE carrier) | not used | `prisma_central_dongle` (headless) or `prisma_central_dongle_oled` (128x32 OLED) |
 
 Build from the repository root in the existing toolchain:
 
-- `scripts/b.sh prisma -c`: all eight shields (six split, two standalone).
-- `scripts/b.sh prisma-dongle`: dongle and both peripheral halves.
+- `scripts/b.sh prisma -c`: all nine shields (seven split, two standalone).
+- `scripts/b.sh prisma-dongle`: XIAO BLE headless dongle and both peripheral halves.
+- `scripts/b.sh prisma-dongle-oled`: XIAO BLE dongle with the 128x32 SSD1306 built-in status screen.
 - `scripts/b.sh prisma-trackball`: nice!nano split-peripheral trackball.
 - `scripts/b.sh prisma-trackpad`: nice!nano split-peripheral trackpad.
 - `scripts/b.sh prisma-trackball-standalone`: nice!nano standalone trackball.
 - `scripts/b.sh prisma-trackpad-standalone`: nice!nano standalone trackpad.
 
-The left central reserves two peripheral slots; the dongle reserves three. Both retain five host profiles. The module sends sensor events through ZMK split input; its two GPIO keys use the shared keymap's existing R2 (K1, left click on the default layer) and L2 (K2, right click on the default layer). They follow the shared layer bindings, rather than the standalone pointing firmware's hold-to-scroll and middle-click combo. The sensor wiring and pinned PMW3610 driver follow the Prisma hardware repository. The existing dongle OLED configuration is unchanged.
+The left central reserves two peripheral slots; the dongle reserves three. Both retain five host profiles. The module sends sensor events through ZMK split input; its two GPIO keys use the shared keymap's existing R2 (K1, left click on the default layer) and L2 (K2, right click on the default layer). They follow the shared layer bindings, rather than the standalone pointing firmware's hold-to-scroll and middle-click combo. The sensor wiring and pinned PMW3610 driver follow the Prisma hardware repository. Both XIAO BLE dongle variants retain the carrier wiring from PR #43 (OLED SDA P0.05, SCL P0.04), use the same split input and 36-position transform, and reserve the same three peripheral slots and five host profiles. The XIAO variants require fresh compilation and hardware verification; the pointing modules remain nice!nano-only.
 
 When switching topology or replacing a previously bonded module, flash the appropriate settings-reset image on every participating device, then flash the matching firmware and re-pair. Resetting clears existing Bluetooth bonds. Do not power up two central devices as one split. Test both topologies with and without a pointing module, including movement, tap, buttons, suspend/wake and reconnect; actual firmware builds and hardware validation are required before release.
 

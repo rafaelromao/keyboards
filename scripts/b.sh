@@ -67,7 +67,8 @@ build_prisma() {
     if [[ "$complete" == "true" ]]; then
         ./scripts/zmk.sh "rafaelromao/prisma" "pr" "-b" "xiao_ble//zmk" "$@"
         ./scripts/zmk.sh "rafaelromao/prisma" "pl" "-b" "xiao_ble//zmk" "$@"
-        ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+        ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-b" "xiao_ble//zmk" "$@"
+        build_prisma_dongle_oled "$@"
         build_prisma_trackball "$@"
         build_prisma_trackpad "$@"
         build_prisma_trackball_standalone "$@"
@@ -93,8 +94,13 @@ build_prisma_trackpad_standalone() {
     ./scripts/zmk.sh "rafaelromao/prisma" "prisma_standalone_trackpad" "-b" "nice_nano//zmk" "$@"
 }
 
+# Optional OLED carrier variant.
+build_prisma_dongle_oled() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_central_dongle_oled" "-b" "xiao_ble//zmk" "$@"
+}
+
 build_prisma_dongle() {
-    ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+    ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-b" "xiao_ble//zmk" "$@"
     ./scripts/zmk.sh "rafaelromao/prisma" "pl" "-b" "xiao_ble//zmk" "$@"
     ./scripts/zmk.sh "rafaelromao/prisma" "pr" "-b" "xiao_ble//zmk" "$@"
 }
@@ -172,7 +178,7 @@ if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "correct parameters."
     echo "Additional arguments are passed to zmk.sh; the QMK boards only take -p."
     echo
-    echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-trackball, prisma-trackpad, prisma-trackball-standalone, prisma-trackpad-standalone, zen, dilemma, dilemma-dongle, bm40, xd75"
+    echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-dongle-oled, prisma-trackball, prisma-trackpad, prisma-trackball-standalone, prisma-trackpad-standalone, zen, dilemma, dilemma-dongle, bm40, xd75"
     echo
     echo "Examples:"
     echo "  $(basename "$0") rommana"
@@ -229,6 +235,9 @@ case "$KEYBOARD" in
         ;;
     prisma-dongle)
         build_prisma_dongle "$@"
+        ;;
+    prisma-dongle-oled)
+        build_prisma_dongle_oled "$@"
         ;;
     prisma-trackball)
         build_prisma_trackball "$@"
