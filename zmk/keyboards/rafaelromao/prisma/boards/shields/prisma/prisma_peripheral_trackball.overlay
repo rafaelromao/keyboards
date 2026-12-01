@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: MIT */
+#include "prisma_trackball_hardware.dtsi"
+#include "prisma_transform.dtsi"
+
+/ {
+    chosen {
+        zmk,matrix_transform = &default_transform;
+    };
+
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        prisma_trackball_split: trackball@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+            device = <&trackball>;
+        };
+    };
+};
+
+/* K1 and K2 occupy the previously unused shared-keymap mouse buttons. */
+&default_transform {
+    col-offset = <24>;
+};

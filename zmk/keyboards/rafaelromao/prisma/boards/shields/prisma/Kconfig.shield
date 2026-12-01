@@ -12,3 +12,9 @@ config SHIELD_PRISMA_PERIPHERAL_LEFT
 
 config SHIELD_PRISMA_PERIPHERAL_RIGHT
     def_bool $(shields_list_contains,prisma_peripheral_right)
+
+config SHIELD_PRISMA_PERIPHERAL_TRACKBALL
+    def_bool $(shields_list_contains,prisma_peripheral_trackball)
+
+config SHIELD_PRISMA_PERIPHERAL_TRACKPAD
+    def_bool $(shields_list_contains,prisma_peripheral_trackpad)
