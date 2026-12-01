@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: MIT */
+#include "../prisma/prisma_trackball_hardware.dtsi"
+#include <input/processors.dtsi>
+
+/ {
+    trackball_listener: trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&trackball>;
+
+        /* Layer 1 (the right key held): convert motion into scrolling. */
+        scroller {
+            layers = <1>;
+            input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_scaler 1 12>;
+        };
+    };
+};
