@@ -19,8 +19,5 @@ config SHIELD_PRISMA_PERIPHERAL_TRACKBALL
 config SHIELD_PRISMA_PERIPHERAL_TRACKPAD
     def_bool $(shields_list_contains,prisma_peripheral_trackpad)
 
-config SHIELD_PRISMA_CENTRAL_DONGLE_HEADLESS
-    def_bool $(shields_list_contains,prisma_central_dongle_headless)
-
 config SHIELD_PRISMA_CENTRAL_DONGLE_OLED
     def_bool $(shields_list_contains,prisma_central_dongle_oled)
