@@ -78,23 +78,19 @@ build_prisma() {
 # driver revision matches the Prisma hardware repository's west manifest.
 build_prisma_trackball() {
     ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackball" "-b" "nice_nano//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
-    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackball_xiao" "-b" "xiao_ble//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
 }
 
 build_prisma_trackpad() {
     ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackpad" "-b" "nice_nano//zmk" "$@"
-    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackpad_xiao" "-b" "xiao_ble//zmk" "$@"
 }
 
 # Standalone pointing devices connect directly to the host (not the split).
 build_prisma_trackball_standalone() {
     ./scripts/zmk.sh "rafaelromao/prisma" "prisma_standalone_trackball" "-b" "nice_nano//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
-    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_standalone_trackball_xiao" "-b" "xiao_ble//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
 }
 
 build_prisma_trackpad_standalone() {
     ./scripts/zmk.sh "rafaelromao/prisma" "prisma_standalone_trackpad" "-b" "nice_nano//zmk" "$@"
-    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_standalone_trackpad_xiao" "-b" "xiao_ble//zmk" "$@"
 }
 
 build_prisma_dongle() {

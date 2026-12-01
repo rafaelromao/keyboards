@@ -3,11 +3,5 @@
 config SHIELD_PRISMA_STANDALONE_TRACKBALL
     def_bool $(shields_list_contains,prisma_standalone_trackball)
 
-config SHIELD_PRISMA_STANDALONE_TRACKBALL_XIAO
-    def_bool $(shields_list_contains,prisma_standalone_trackball_xiao)
-
 config SHIELD_PRISMA_STANDALONE_TRACKPAD
     def_bool $(shields_list_contains,prisma_standalone_trackpad)
-
-config SHIELD_PRISMA_STANDALONE_TRACKPAD_XIAO
-    def_bool $(shields_list_contains,prisma_standalone_trackpad_xiao)
