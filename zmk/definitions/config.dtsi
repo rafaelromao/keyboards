@@ -17,19 +17,23 @@
 #define VIM_REPLACE 6
 #define VIM_CMDLINE 7
 
-#define CASE_A1 8
-#define CPLK_A1 9
+// MEHS and its typing copy sit below every layer a base key can turn on, so
+// the copy behaves like the base layer: caps word, SHORTS, ALPHA2, NUM, SYM,
+// NAV and MEDIA all open above it.
+#define MEHS 8
+#define ALPHA1_CP 9
 
-#define SHORTS 10
-#define TOGS 11
-#define MEHS 12
+#define CASE_A1 10
+#define CPLK_A1 11
 
-#define ALPHA2 13
+#define SHORTS 12
+#define TOGS 13
 
-#define NUM 14
-#define SYM 15
+#define ALPHA2 14
 
-#define SEN_CASE 16
+#define NUM 15
+#define SYM 16
+
 #define CCEDIL 17
 #define SFT_A2 18
 #define CASE_A2 19
@@ -48,6 +52,9 @@
 #define TEXT 27
 #define FUN 28
 #define MACROS 29
+
+// The base letters, one-shot above SHORTCUTS.
+#define BASE 30
 
 
 // Settings
@@ -196,6 +203,20 @@
             bindings = <&mo>;
             quick-release;
             display-name = "Fast Sticky Layer";
+        };
+
+        /*
+         * Arm BASE from SHORTS and keep it through held modifiers. Modifier
+         * key events do not spend the one-shot; the next non-modifier key does.
+         * No quick-release means BASE remains active until that key is released.
+         */
+        sticky_base: sticky-base-layer {
+            compatible = "zmk,behavior-sticky-key";
+            #binding-cells = <1>;
+            release-after-ms = <20000>;
+            bindings = <&mo>;
+            ignore-modifiers;
+            display-name = "Sticky Base Layer";
         };
 
         hlt: layer-tap-with-hold-preferred {

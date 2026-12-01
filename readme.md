@@ -78,7 +78,9 @@ This keymap is implemented using ZMK, with the following external modules:
 - [Layer Morph](https://github.com/rafaelromao/zmk-layer-morph)
 - [Layer HUD](https://github.com/rafaelromao/zmk-layer-hud)
 - [OS Detection](https://github.com/rafaelromao/zmk-os-detection)
+- [Sentence Case](https://github.com/rafaelromao/zmk-sentence-case)
 - [Vim Mode](https://github.com/rafaelromao/zmk-vim-mode)
+- [Dongle Display](https://github.com/rafaelromao/zmk-dongle-display)
 
 ## QMK
 
@@ -88,7 +90,7 @@ A limited port of this keymap is available in the [qmk](qmk) folder, for the BM4
 
 Unlike most ZMK users, I don't use GitHub Actions to build the firmware for my keyboards, and since I come from a legacy repo structure, from the time I used QMK and when they didn't even support external userspaces, I use git submodules to import ZMK and everything else I need into my repo, then I build the firmware using a custom script. 
 
-To make the local build setup easier, I have a [Containerfile](Containerfile) that installs all the toolchain into a Ubuntu container, the ZMK one and the QMK one. The [init](init.sh) script is then used to run this container. It builds the image only when there is none, so after a change to the Containerfile rebuild it with `podman build -t zmk-toolchain:0.17.0 .`.
+To make the local build setup easier, I have a [Containerfile](Containerfile) that installs all the toolchain into a Ubuntu container, the ZMK one and the QMK one. The [init](init.sh) script is then used to run this container. It builds the image only when there is none, so after a change to the Containerfile rebuild it with `podman build -t localhost/zmk-toolchain:0.17.0 .`.
 
 Into the container, I can use my custom [zmk](scripts/zmk.sh) script to build the ZMK firmware for all my keyboards.
 
@@ -102,7 +104,7 @@ zmk mabroum/rommana cl
 zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk
 
 # Builds the central dongle shield of the Choc Diamond, specifying an extra shield and an external module to handle the display
-zmk rafaelromao/choc_diamond cd -e dongle_display -m englmaxi/zmk-dongle-display
+zmk rafaelromao/choc_diamond cd -e dongle_display -m rafaelromao/zmk-dongle-display
 ```
 
 To make it even simpler, I have a [b](scripts/b.sh) script that can be used to build the central sides using default configurations, and the two QMK boards.

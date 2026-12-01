@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: MIT */
+#include "../prisma/prisma_trackpad_hardware.dtsi"
+#include <input/processors.dtsi>
+
+/ {
+    glidepoint_listener: glidepoint_listener {
+        compatible = "zmk,input-listener";
+        device = <&glidepoint>;
+
+        /* Layer 1 (the right key held): convert motion into scrolling. */
+        scroller {
+            layers = <1>;
+            input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_scaler 1 8>;
+        };
+    };
+};

@@ -1,6 +1,7 @@
 #include "features/vim.h"
 #include "features/macros.h"
 #include "features/adaptive.h"
+#include "features/smart.h"
 
 #ifdef RR_VIM_ENABLE
 
@@ -12,12 +13,11 @@ static struct {
     bool     replace_pending;  // the sticky REPLACE: back to NORMAL after one key
     bool     release_after;    // this press spends a sticky layer
     bool     ctrl_held;        // Ctrl was down when this key was pressed
-    uint8_t  base_holds;       // held pinkies override command-layer activation
     uint16_t sticky_time;
 } vim;
 
 static void set_normal(void) {
-    if (!vim.base_holds) layer_on(_VIM_NORMAL);
+    layer_on(_VIM_NORMAL);
     layer_off(_VIM_CHANGE);
     vim.mode            = VIM_MODE_NORMAL;
     vim.change_pending  = false;
@@ -32,7 +32,7 @@ static void set_literal(uint8_t mode) {
 }
 
 static void set_visual(void) {
-    if (!vim.base_holds) layer_on(_VIM_NORMAL);
+    layer_on(_VIM_NORMAL);
     vim.mode = VIM_MODE_VISUAL;
 }
 
@@ -49,21 +49,6 @@ static void set_change_pending(void) {
     vim.sticky_time    = timer_read();
 }
 
-// A NORMAL pinky held: NORMAL off, so Ctrl/Alt/Gui shortcuts take their keys
-// from the base (ZMK holds VIM_REPLACE, a copy of it). NORMAL comes back on
-// release only if the mode still wants it; a key typed meanwhile may have left.
-void vim_base_hold(bool pressed) {
-    if (pressed) {
-        vim.base_holds++;
-        layer_off(_VIM_NORMAL);
-    } else {
-        if (vim.base_holds) vim.base_holds--;
-        if (!vim.base_holds && (vim.mode == VIM_MODE_NORMAL || vim.mode == VIM_MODE_VISUAL)) {
-            layer_on(_VIM_NORMAL);
-        }
-    }
-}
-
 void vim_off(void) {
     layer_off(_VIM_NORMAL);
     layer_off(_VIM_CHANGE);
@@ -78,19 +63,21 @@ static void vim_on(void) {
     if (vim.mode != VIM_MODE_OFF) return;
     set_normal();
     tap_code(KC_ESC);
+    smart_alpha1_cp_key(KC_ESC);
 }
 
 static bool in_command_layers(void) {
     return vim.mode == VIM_MODE_NORMAL || vim.mode == VIM_MODE_VISUAL || vim.change_pending;
 }
 
-// key, then insert mode, then a neutral F23 that resets the adaptive
-// antecedent. Not F24: that is what the ^ key reads as "just went home", so
-// ^ typed after o/a/i became 0.
-static void key_then_insert(uint16_t key, bool sentinel) {
+// key, then insert mode, then forget the key as the adaptive antecedent, so
+// the vowel typed here does not make the magic keys adapt. ZMK does the same
+// with F23, a dead key there. This used to tap F23 here too, and Linux handed
+// it to Neovim as a literal <F23>.
+static void key_then_insert(uint16_t key, bool reset_antecedent) {
     execute_keycode(key);
     set_literal(VIM_MODE_INSERT);
-    if (sentinel) execute_keycode(KC_F23);
+    if (reset_antecedent) adaptive_clear();
 }
 
 // The taps of the NORMAL layer mod-taps and of lt_q_vim. With Ctrl held the

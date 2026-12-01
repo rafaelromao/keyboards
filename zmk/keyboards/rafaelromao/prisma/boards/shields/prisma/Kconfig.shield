@@ -13,17 +13,14 @@ config SHIELD_PRISMA_PERIPHERAL_LEFT
 config SHIELD_PRISMA_PERIPHERAL_RIGHT
     def_bool $(shields_list_contains,prisma_peripheral_right)
 
+config SHIELD_PRISMA_PERIPHERAL_TRACKBALL
+    def_bool $(shields_list_contains,prisma_peripheral_trackball)
+
+config SHIELD_PRISMA_PERIPHERAL_TRACKPAD
+    def_bool $(shields_list_contains,prisma_peripheral_trackpad)
+
+config SHIELD_PRISMA_CENTRAL_DONGLE_HEADLESS
+    def_bool $(shields_list_contains,prisma_central_dongle_headless)
+
 config SHIELD_PRISMA_CENTRAL_DONGLE_OLED
     def_bool $(shields_list_contains,prisma_central_dongle_oled)
-
-config SHIELD_PRISMA_CENTRAL_TRACKBALL_XIAO
-    def_bool $(shields_list_contains,prisma_central_trackball_xiao)
-
-config SHIELD_PRISMA_CENTRAL_TRACKBALL_NANO
-    def_bool $(shields_list_contains,prisma_central_trackball_nano)
-
-config SHIELD_PRISMA_CENTRAL_TRACKPAD_XIAO
-    def_bool $(shields_list_contains,prisma_central_trackpad_xiao)
-
-config SHIELD_PRISMA_CENTRAL_TRACKPAD_NANO
-    def_bool $(shields_list_contains,prisma_central_trackpad_nano)

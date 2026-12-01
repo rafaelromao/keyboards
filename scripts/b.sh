@@ -2,6 +2,12 @@
 
 set -euo pipefail
 
+# Override with an absolute path to test the module's working tree before publishing.
+DISPLAY_MODULE="${ZMK_DONGLE_DISPLAY_MODULE:-rafaelromao/zmk-dongle-display}"
+if [[ -z "${ZMK_DONGLE_DISPLAY_MODULE:-}" && -f "$HOME/projects/zmk-dongle-display/zephyr/module.yml" ]]; then
+    DISPLAY_MODULE="$HOME/projects/zmk-dongle-display"
+fi
+
 # --- Build Functions ---
 
 build_reset() {
@@ -15,7 +21,7 @@ build_rommana() {
     if [[ "$complete" == "true" ]]; then
         ./scripts/zmk.sh "mabroum/rommana" "pr" "$@"
         ./scripts/zmk.sh "mabroum/rommana" "pl" "$@"
-        ./scripts/zmk.sh "mabroum/rommana" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+        ./scripts/zmk.sh "mabroum/rommana" "cd" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
     fi
 }
 
@@ -29,7 +35,7 @@ build_wired_rommana() {
 
 build_diamond() {
     echo "--- Building Diamond ---"
-    ./scripts/zmk.sh "rafaelromao/diamond" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+    ./scripts/zmk.sh "rafaelromao/diamond" "cd" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
     if [[ "$complete" == "true" ]]; then
         ./scripts/zmk.sh "rafaelromao/diamond" "pr" "$@"
         ./scripts/zmk.sh "rafaelromao/diamond" "pl" "$@"
@@ -51,7 +57,7 @@ build_choc_diamond() {
     if [[ "$complete" == "true" ]]; then
         ./scripts/zmk.sh "rafaelromao/choc_diamond" "pr" "$@"
         ./scripts/zmk.sh "rafaelromao/choc_diamond" "pl" "$@"
-        ./scripts/zmk.sh "rafaelromao/choc_diamond" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+        ./scripts/zmk.sh "rafaelromao/choc_diamond" "cd" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
     fi
 }
 
@@ -61,14 +67,49 @@ build_prisma() {
     if [[ "$complete" == "true" ]]; then
         ./scripts/zmk.sh "rafaelromao/prisma" "pr" "-b" "xiao_ble//zmk" "$@"
         ./scripts/zmk.sh "rafaelromao/prisma" "pl" "-b" "xiao_ble//zmk" "$@"
-        ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-b" "xiao_ble//zmk" "$@"
-        ./scripts/zmk.sh "-k" "rafaelromao/prisma" "-s" "prisma_central_dongle_oled" "-b" "xiao_ble//zmk" "$@"
-        ./scripts/zmk.sh "-k" "rafaelromao/prisma" "-s" "prisma_central_trackball_xiao" "-b" "xiao_ble//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
-        ./scripts/zmk.sh "-k" "rafaelromao/prisma" "-s" "prisma_central_trackball_nano" "-b" "nice_nano//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
-        ./scripts/zmk.sh "-k" "rafaelromao/prisma" "-s" "prisma_central_trackpad_xiao" "-b" "xiao_ble//zmk" "$@"
-        ./scripts/zmk.sh "-k" "rafaelromao/prisma" "-s" "prisma_central_trackpad_nano" "-b" "nice_nano//zmk" "$@"
+        ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+        build_prisma_dongle_headless "$@"
+        build_prisma_dongle_oled "$@"
+        build_prisma_trackball "$@"
+        build_prisma_trackpad "$@"
+        build_prisma_trackball_standalone "$@"
+        build_prisma_trackpad_standalone "$@"
     fi
 }
+# Build the same peripheral firmware for either central topology. The trackball
+# driver revision matches the Prisma hardware repository's west manifest.
+build_prisma_trackball() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackball" "-b" "nice_nano//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
+}
+
+build_prisma_trackpad() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackpad" "-b" "nice_nano//zmk" "$@"
+}
+
+# Standalone pointing devices connect directly to the host (not the split).
+build_prisma_trackball_standalone() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_standalone_trackball" "-b" "nice_nano//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
+}
+
+build_prisma_trackpad_standalone() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_standalone_trackpad" "-b" "nice_nano//zmk" "$@"
+}
+
+# Optional XIAO carrier variants; leave the existing nice!nano dongle intact.
+build_prisma_dongle_headless() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_central_dongle_headless" "-b" "xiao_ble//zmk" "$@"
+}
+
+build_prisma_dongle_oled() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_central_dongle_oled" "-b" "xiao_ble//zmk" "$@"
+}
+
+build_prisma_dongle() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+    ./scripts/zmk.sh "rafaelromao/prisma" "pl" "-b" "xiao_ble//zmk" "$@"
+    ./scripts/zmk.sh "rafaelromao/prisma" "pr" "-b" "xiao_ble//zmk" "$@"
+}
+
 
 build_zen() {
     echo "--- Building Corneish Zen ---"
@@ -83,12 +124,20 @@ build_zen() {
 
 build_dilemma() {
     echo "--- Building Dilemma ---"
-    ./scripts/zmk.sh "bastardkb/dilemma" "cl" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+    ./scripts/zmk.sh "bastardkb/dilemma" "cl" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
     if [[ "$complete" == "true" ]]; then
         ./scripts/zmk.sh "bastardkb/dilemma" "pr" "$@"
-        ./scripts/zmk.sh "bastardkb/dilemma" "pl" "$@"
-        ./scripts/zmk.sh "bastardkb/dilemma" "cd" "$@"
+        ./scripts/zmk.sh "bastardkb/dilemma" "pl" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
+        ./scripts/zmk.sh "bastardkb/dilemma" "cd" "-e" "dongle_display_relay" "-m" "$DISPLAY_MODULE" "$@"
     fi
+}
+
+# The optional three-device setup leaves the normal left-central build intact.
+build_dilemma_dongle() {
+    echo "--- Building Dilemma with dongle ---"
+    ./scripts/zmk.sh "bastardkb/dilemma" "cd" "-e" "dongle_display_relay" "-m" "$DISPLAY_MODULE" "$@"
+    ./scripts/zmk.sh "bastardkb/dilemma" "pl" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
+    ./scripts/zmk.sh "bastardkb/dilemma" "pr" "$@"
 }
 
 # The QMK boards build with the QMK toolchain that the image carries next to
@@ -99,7 +148,7 @@ build_qmk() {
     shift
     if ! command -v qmk >/dev/null 2>&1; then
         echo "The qmk CLI is not in this image. Rebuild it from the Containerfile:"
-        echo "  podman build -t zmk-toolchain:0.17.0 ."
+        echo "  podman build -t localhost/zmk-toolchain:0.17.0 ."
         echo "or build from the host with: scripts/qmk.sh $board"
         exit 1
     fi
@@ -134,13 +183,14 @@ if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "correct parameters."
     echo "Additional arguments are passed to zmk.sh; the QMK boards only take -p."
     echo
-    echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, zen, dilemma, bm40, xd75"
+    echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-dongle-headless, prisma-dongle-oled, prisma-trackball, prisma-trackpad, prisma-trackball-standalone, prisma-trackpad-standalone, zen, dilemma, dilemma-dongle, bm40, xd75"
     echo
     echo "Examples:"
     echo "  $(basename "$0") rommana"
     echo "  $(basename "$0") rommana -c"
     echo "  $(basename "$0") rommana -c -v"
     echo "  $(basename "$0") bm40 -p"
+    echo "  $(basename "$0") dilemma-dongle"
     exit 1
 fi
 
@@ -188,11 +238,35 @@ case "$KEYBOARD" in
     prisma|p)
         build_prisma "$@"
         ;;
+    prisma-dongle)
+        build_prisma_dongle "$@"
+        ;;
+    prisma-dongle-headless)
+        build_prisma_dongle_headless "$@"
+        ;;
+    prisma-dongle-oled)
+        build_prisma_dongle_oled "$@"
+        ;;
+    prisma-trackball)
+        build_prisma_trackball "$@"
+        ;;
+    prisma-trackpad)
+        build_prisma_trackpad "$@"
+        ;;
+    prisma-trackball-standalone)
+        build_prisma_trackball_standalone "$@"
+        ;;
+    prisma-trackpad-standalone)
+        build_prisma_trackpad_standalone "$@"
+        ;;
     zen|z)
         build_zen "$@"
         ;;
     dilemma|m)
         build_dilemma "$@"
+        ;;
+    dilemma-dongle|md)
+        build_dilemma_dongle "$@"
         ;;
     bm40|bm)
         build_bm40 "$@"

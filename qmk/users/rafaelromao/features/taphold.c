@@ -149,14 +149,23 @@ static void taphold_tap(uint8_t idx) {
             if (!shortcuts_is_mac()) return;
             break;
         case TH_CARET_Z:
-            // vim_home: 0 when the previous key was the F24 that the ^ key
-            // itself leaves behind, else ^. The vim insert transitions reset
-            // the antecedent with F23 so that they do not trigger this.
+            // vim_home: 0 when the previous key was the F24 mark that the ^
+            // key itself leaves behind, else ^. The mark is only recorded,
+            // never sent: as a key, Linux handed it to Neovim as a literal
+            // <F24>. ZMK makes it a dead key, which its auto-layer still sees,
+            // so caps word ends here as it did when F24 was in the sequence.
+            // The vim insert transitions clear the antecedent so that they do
+            // not trigger this.
             if (adaptive_last_is(KC_F24)) {
                 execute_keycode(KC_0);
                 return;
             }
-            break;
+            before_action(tap);
+            run_action(tap);
+            vim_after_symbol(symbol);
+            if (is_caps_word_on() && !smart_caps_continues(KC_F24)) caps_word_off();
+            adaptive_track(KC_F24);
+            return;
     }
     before_action(tap);
     run_action(tap);
@@ -183,6 +192,10 @@ static bool is_thumb(uint16_t keycode) {
         case R0_KEY:
         case R1_KEY:
         case MAGIC_KEY:
+#ifdef RR_MEHS_ENABLE
+        case LT_CP_NAV:
+        case LT_CP_MEDIA:
+#endif
             return true;
     }
     return false;
@@ -354,11 +367,6 @@ process_record_result_t process_taphold(uint16_t keycode, keyrecord_t *record) {
                 if (pressed) vim_modtap_tap(KC_Q);
                 return PROCESS_RECORD_RETURN_FALSE;
             }
-            // Either pinky held: the base, for shortcuts (ZMK &mo VIM_REPLACE)
-            if ((keycode == VLT_Q || keycode == VLT_L) && !tapped) {
-                vim_base_hold(pressed);
-                return PROCESS_RECORD_RETURN_FALSE;
-            }
 #endif
             // FUN and MACROS layer-taps: the hold is done here, on the real layer
             uint8_t layer = high_layer(keycode);
@@ -384,12 +392,27 @@ process_record_result_t process_taphold(uint16_t keycode, keyrecord_t *record) {
             case ID_A2:
             case ID_SHIFT:
                 return process_thumbs(keycode, record);
+            case ID_ALPHA1_CP:  // ht_alpha1_cp: tap = the typing copy, hold = NAV / MEDIA
+                if (!tapped) return PROCESS_RECORD_CONTINUE;
+                if (pressed) smart_alpha1_cp_on();
+                return PROCESS_RECORD_RETURN_FALSE;
             case ID_EMOJI:
             case ID_ZOOM_OUT:
             case ID_CAM:
             case ID_SYSTEM:
             case ID_N0:
-                if (!tapped) return PROCESS_RECORD_CONTINUE;
+                if (!tapped) {
+                    // lt_cam and lt_system hold TEXT, which LT() cannot reach
+                    if (tap == ID_CAM || tap == ID_SYSTEM) {
+                        if (pressed) {
+                            layer_on(_TEXT);
+                        } else {
+                            layer_off(_TEXT);
+                        }
+                        return PROCESS_RECORD_RETURN_FALSE;
+                    }
+                    return PROCESS_RECORD_CONTINUE;
+                }
                 if (pressed) {
                     switch (tap) {
                         case ID_EMOJI:    execute_keycode(MC_EMOJI); break;

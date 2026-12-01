@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: MIT */
+
+/* Only the central translates split input events into host mouse reports.
+ * Either sensor may be paired with the same central firmware.
+ */
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        prisma_trackball_split: trackball@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+        };
+
+        prisma_trackpad_split: trackpad@1 {
+            compatible = "zmk,input-split";
+            reg = <1>;
+        };
+    };
+
+    prisma_trackball_listener: trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&prisma_trackball_split>;
+    };
+
+    prisma_trackpad_listener: trackpad_listener {
+        compatible = "zmk,input-listener";
+        device = <&prisma_trackpad_split>;
+    };
+};

@@ -21,6 +21,7 @@
 #define ID_CAM      KC_LNG1  // lt_cam
 #define ID_SYSTEM   KC_LNG2  // lt_system
 #define ID_N0       KC_LNG3  // lt_n0: tap = mc_n0
+#define ID_ALPHA1_CP KC_LNG4 // ht_alpha1_cp: MEHS L1/R1 tap = the ALPHA1_CP typing copy
 
 // ---------------------------------------------------------------------------
 // Tap/hold symbol keys (ZMK th_*): LT(0, id), id = TH_BASE + index into the
@@ -78,7 +79,7 @@ enum taphold_ids {
     TH_COLON,       // th_colon_vim:  : / end :
     TH_EXCL,        // th_excl:       ! / end !
     TH_EQL,         // th_eql:        = / end space =
-    TH_CARET_Z,     // th_caret_z:    ^ (0 right after F24) / 0
+    TH_CARET_Z,     // th_caret_z:    ^ (0 right after ^) / 0
     TH_END_ENT,     // th_end_ent_vim: enter / end enter
     TH_COPY,        // th_copy:       copy / shift copy
     TH_SELCOPY,     // th_selcopy:    select all + copy / shifted
@@ -152,6 +153,7 @@ enum custom_keycodes {
     MC_NUMWORD,    // tc_num_word
     MC_NUMWORD_CP, // tc_num_word_cp
     OSL_A2,        // &sl ALPHA2 (caps variant under caps word)
+    OSL_BASE,      // modifier-safe one-shot BASE
     MC_REPEAT,     // &key_repeat (' on the shifted alpha2)
     MC_RMAGIC,     // reversed_magic (and its caps variant)
 
@@ -190,7 +192,7 @@ enum custom_keycodes {
     MC_HCURLY,             // #{
     MC_PCURLY,             // %{
     MC_BRACES_NEW,         // end, space, {, enter
-    MC_END_DO_ENT,         // end, space, do, enter
+    MC_PARS_BRACE_NEW,     // ( ) { enter
     MC_DEG,                // ° (Option chord on macOS, AltGr+Shift+; on Linux)
     MC_AT_AT,              // @@
     MC_TISL,               // ~/
@@ -251,10 +253,10 @@ enum custom_keycodes {
 #define LT_I LT(_SHORTS, KC_I)
 
 // Vim normal layer keys whose tap gets the vim meaning (resolved by layer).
-// The pinkies' hold is intercepted (vim_base_hold), so layer 0 is never
-// actually toggled by them.
-#define VLT_Q   LT(_ALPHA1, KC_Q)  // lt_q_vim VIM_REPLACE
-#define VLT_L   LT(_ALPHA1, KC_L)  // &lt VIM_REPLACE L
+// The pinkies hold SHORTCUTS, as on ALPHA1; a tap on SHORTS arms BASE for one
+// key.
+#define VLT_Q   LT(_SHORTS, KC_Q)  // lt_q_vim SHORTS
+#define VLT_L   LT(_SHORTS, KC_L)  // &lt SHORTS L
 #define VMT_I   LGUI_T(KC_I)       // mt_i_vim LGUI
 #define VLT_SPC LT(_NUM, KC_SPC)   // lt_spc_vim NUM: plain space
 
@@ -273,15 +275,26 @@ enum custom_keycodes {
 // Layer-taps with a custom tap
 #define LT_EMOJI    LT(_TOGS, ID_EMOJI)     // lt_emoji TOGS
 #define LT_ZOOM_OUT LT(_TOGS, ID_ZOOM_OUT)  // lt_zoom_out TOGS
-#define LT_CAM      LT(_TEXT, ID_CAM)       // lt_cam TEXT
-#define LT_SYSTEM   LT(_TEXT, ID_SYSTEM)    // lt_system TEXT
+#define LT_CAM      LT(TEXT_STANDIN, ID_CAM)    // lt_cam TEXT
+#define LT_SYSTEM   LT(TEXT_STANDIN, ID_SYSTEM) // lt_system TEXT
 #define LT_N0       LT(_MEDIA, ID_N0)       // lt_n0 MEDIA
+// MEHS outer thumbs (ht_alpha1_cp): tap the ALPHA1_CP typing copy, hold NAV or
+// MEDIA. Without MEHS there is nothing to type over, so they are plain thumbs.
+#ifdef RR_MEHS_ENABLE
+#    define LT_CP_NAV   LT(_NAV, ID_ALPHA1_CP)
+#    define LT_CP_MEDIA LT(_MEDIA, ID_ALPHA1_CP)
+#else
+#    define LT_CP_NAV   _______
+#    define LT_CP_MEDIA _______
+#endif
 
-// Layer-taps to FUN and MACROS. LT() holds layers 0-15 only, and with every
-// optional part on FUN is 16 and MACROS 17. Their LT() carries a stand-in
-// instead, never toggled: taphold.c intercepts the hold and turns the real
-// layer on (high_layer). A stand-in is only an id, and there are two because
-// both SHORTS thumbs tap space.
+// Layer-taps to TEXT, FUN and MACROS. LT() holds layers 0-15 only, and with
+// every optional part on TEXT is 16, FUN 17 and MACROS 18. Their LT() carries a
+// stand-in instead, never toggled: taphold.c intercepts the hold and turns the
+// real layer on (high_layer). A stand-in is only an id, and there are two
+// because both SHORTS thumbs tap space. TEXT's taps are custom ids, so it
+// shares the first one.
+#define TEXT_STANDIN   0
 #define FUN_STANDIN    0
 #define MACROS_STANDIN 1
 #define LT_COMMA    LT(FUN_STANDIN, KC_COMM)  // lt_comma FUN

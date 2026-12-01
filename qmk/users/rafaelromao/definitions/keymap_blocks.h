@@ -48,10 +48,10 @@
 // --- SHORTCUTS ------------------------------------------------------------
 #define SHORTS_L1     XXXXXXX,     MC_CALC,      MC_FILES,       MC_BROWSER,     XXXXXXX
 #define SHORTS_R1     XXXXXXX,     MC_AI,        MC_EDITOR,      MC_ACTIVITIES,  XXXXXXX
-#define SHORTS_L2     XXXXXXX,     LT_ZOOM_OUT,  MC_ZOOM_IN,     MC_NEW,         XXXXXXX
-#define SHORTS_R2     XXXXXXX,     XXXXXXX,      MC_CONTAINERS,  LT_EMOJI,       XXXXXXX
-#define SHORTS_L3     XXXXXXX,     MC_CLOSE,     MC_REFRESH,     MC_REOPEN,      XXXXXXX
-#define SHORTS_R3     XXXXXXX,     MC_SCREENSHOT,MC_NOTES,       MC_TERM,        XXXXXXX
+#define SHORTS_L2     OSL_BASE,    LT_ZOOM_OUT,  MC_ZOOM_IN,     MC_NEW,         XXXXXXX
+#define SHORTS_R2     XXXXXXX,     XXXXXXX,      MC_CONTAINERS,  LT_EMOJI,       OSL_BASE
+#define SHORTS_L3     OSL_BASE,    MC_CLOSE,     MC_REFRESH,     MC_REOPEN,      XXXXXXX
+#define SHORTS_R3     XXXXXXX,     MC_SCREENSHOT,MC_NOTES,       MC_TERM,        OSL_BASE
 #define SHORTS_L4     XXXXXXX,     MO(_TEXT),    LT_FUN_SPC
 #define SHORTS_R4     LT_MACROS_SPC, MO(_TEXT),  XXXXXXX
 
@@ -72,8 +72,19 @@
 #define MEHS_R2       XXXXXXX,     MEH(KC_R),    MEH(KC_A),      MEH(KC_E),      MEH(KC_I)
 #define MEHS_L3       XXXXXXX,     MEH_MT(KC_F), MEH_MT(KC_C),   MEH_MT(KC_P),   XXXXXXX
 #define MEHS_R3       XXXXXXX,     MEH_MT(KC_H), MEH_MT(KC_COMM),MEH_MT(KC_DOT), XXXXXXX
-#define MEHS_L4       XXXXXXX,     _______,      MEH_MT(KC_SPC)
-#define MEHS_R4       MEH_MT(KC_ENT), _______,   XXXXXXX
+#define MEHS_L4       XXXXXXX,     LT_CP_NAV,    MEH_MT(KC_SPC)
+#define MEHS_R4       MEH_MT(KC_ENT), LT_CP_MEDIA, XXXXXXX
+
+// --- ALPHA1 CP ------------------------------------------------------------
+// The base layout again, over MEHS (ZMK alpha1_cp_layer).
+#define ALPHA1_CP_L1  ALPHA1_L1
+#define ALPHA1_CP_R1  ALPHA1_R1
+#define ALPHA1_CP_L2  ALPHA1_L2
+#define ALPHA1_CP_R2  ALPHA1_R2
+#define ALPHA1_CP_L3  ALPHA1_L3
+#define ALPHA1_CP_R3  ALPHA1_R3
+#define ALPHA1_CP_L4  ALPHA1_L4
+#define ALPHA1_CP_R4  ALPHA1_R4
 
 // --- ALPHA2 ---------------------------------------------------------------
 #define ALPHA2_L1     XXXXXXX,     KC_Q,         MC_QU,          KC_K,           XXXXXXX
@@ -194,5 +205,17 @@
 #define MACROS_R3     XXXXXXX,     VIM_CTL_V,    MC_DQTPLUSP,    MC_DQTPLUSY,    XXXXXXX
 #define MACROS_L4     XXXXXXX,     XXXXXXX,      MC_SPC_ESC
 #define MACROS_R4     XXXXX_3
+
+// --- BASE -----------------------------------------------------------------
+// ALPHA1 for one key above SHORTCUTS. Its N/E/F/C mod-taps are OS-aware.
+// The pinkies stay plain d/i/y/slash here.
+#define BASE_L1       ALPHA1_L1
+#define BASE_R1       ALPHA1_R1
+#define BASE_L2       KC_D,        HRM_N,        HRM_S,          HRM_T,          KC_W
+#define BASE_R2       KC_Z,        HRM_R,        HRM_A,          HRM_E,          KC_I
+#define BASE_L3       ALPHA1_L3
+#define BASE_R3       ALPHA1_R3
+#define BASE_L4       ALPHA1_L4
+#define BASE_R4       ALPHA1_R4
 
 // clang-format on

@@ -6,13 +6,10 @@
  */
 
 #include <zephyr/dt-bindings/input/input-event-codes.h>
-#include <input/processors.dtsi>
-#include "prisma_pointing_transform.dtsi"
 
 / {
     chosen {
         zmk,kscan = &kscan0;
-        zmk,matrix_transform = &default_transform;
     };
 
     kscan0: kscan {
@@ -22,17 +19,6 @@
             = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
             , <&gpio0 31 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>
             ;
-    };
-
-    glidepoint_listener: glidepoint_listener {
-        compatible = "zmk,input-listener";
-        device = <&glidepoint>;
-
-        /* layer 30 (the right key held): the pad scrolls */
-        scroller {
-            layers = <30>;
-            input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_scaler 1 8>;
-        };
     };
 };
 
@@ -72,3 +58,4 @@
         /* Validate orientation and tap/sleep behaviour on the actual pad. */
     };
 };
+
