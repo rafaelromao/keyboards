@@ -68,8 +68,28 @@ build_prisma() {
         ./scripts/zmk.sh "rafaelromao/prisma" "pr" "-b" "xiao_ble//zmk" "$@"
         ./scripts/zmk.sh "rafaelromao/prisma" "pl" "-b" "xiao_ble//zmk" "$@"
         ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+        build_prisma_trackball "$@"
+        build_prisma_trackpad "$@"
     fi
 }
+# Build the same peripheral firmware for either central topology. The trackball
+# driver revision matches the Prisma hardware repository's west manifest.
+build_prisma_trackball() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackball" "-b" "nice_nano//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackball_xiao" "-b" "xiao_ble//zmk" "-m" "badjeff/zmk-pmw3610-driver:44b4a76b74d293a93cec4ccb7e04cb8d29c10f93" "$@"
+}
+
+build_prisma_trackpad() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackpad" "-b" "nice_nano//zmk" "$@"
+    ./scripts/zmk.sh "rafaelromao/prisma" "prisma_peripheral_trackpad_xiao" "-b" "xiao_ble//zmk" "$@"
+}
+
+build_prisma_dongle() {
+    ./scripts/zmk.sh "rafaelromao/prisma" "cd" "-e" "dongle_display" "-m" "englmaxi/zmk-dongle-display" "$@"
+    ./scripts/zmk.sh "rafaelromao/prisma" "pl" "-b" "xiao_ble//zmk" "$@"
+    ./scripts/zmk.sh "rafaelromao/prisma" "pr" "-b" "xiao_ble//zmk" "$@"
+}
+
 
 build_zen() {
     echo "--- Building Corneish Zen ---"
@@ -143,7 +163,7 @@ if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "correct parameters."
     echo "Additional arguments are passed to zmk.sh; the QMK boards only take -p."
     echo
-    echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, zen, dilemma, dilemma-dongle, bm40, xd75"
+    echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-trackball, prisma-trackpad, zen, dilemma, dilemma-dongle, bm40, xd75"
     echo
     echo "Examples:"
     echo "  $(basename "$0") rommana"
@@ -197,6 +217,15 @@ case "$KEYBOARD" in
         ;;
     prisma|p)
         build_prisma "$@"
+        ;;
+    prisma-dongle)
+        build_prisma_dongle "$@"
+        ;;
+    prisma-trackball)
+        build_prisma_trackball "$@"
+        ;;
+    prisma-trackpad)
+        build_prisma_trackpad "$@"
         ;;
     zen|z)
         build_zen "$@"

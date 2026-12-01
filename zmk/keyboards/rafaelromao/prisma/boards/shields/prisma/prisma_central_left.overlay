@@ -4,6 +4,7 @@
  */
 
 #include "prisma.dtsi"
+#include "prisma_pointing_central.dtsi"
 
 &default_kscan {
     input-gpios
