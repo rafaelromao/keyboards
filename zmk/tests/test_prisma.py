@@ -93,13 +93,31 @@ class PrismaShieldTest(unittest.TestCase):
             self.assertIn("layers = <1>;", overlay)
             self.assertNotIn("zmk,input-split", overlay)
             self.assertNotIn("prisma_transform", overlay)
-            self.assertEqual(conf, split_conf.replace("CONFIG_ZMK_SPLIT_ROLE_CENTRAL=n", "CONFIG_ZMK_SPLIT=n"))
+            settings = lambda text: {line for line in text.splitlines() if line.startswith("CONFIG_")}
+            self.assertEqual(
+                settings(conf),
+                settings(split_conf.replace("CONFIG_ZMK_SPLIT_ROLE_CENTRAL=n", "CONFIG_ZMK_SPLIT=n"))
+                | {"CONFIG_BT_DEVICE_NAME_MAX=17"},
+            )
             symbol = "SHIELD_" + name.upper()
             self.assertIn(f"config {symbol}\\n    def_bool $(shields_list_contains,{name})".replace("\\n", "\n"), definitions)
             self.assertIn(symbol, defaults)
         keymap = (standalone / "prisma_standalone.keymap").read_text()
         for binding in ("&mkp LCLK &scroll_or_right 1 RCLK", "&mo>, <&mkp", "key-positions = <0 1>", "&mkp MCLK"):
             self.assertIn(binding, keymap)
+
+    def test_standalone_ble_names_fit_buffer_and_advertising(self):
+        standalone = SHIELD.parent / "prisma_standalone"
+        defaults = (standalone / "Kconfig.defconfig").read_text()
+        for sensor in ("trackball", "trackpad"):
+            with self.subTest(sensor=sensor):
+                name = f"Prisma {sensor.capitalize()}"
+                self.assertIn(f'default "{name}"', defaults)
+                conf = (standalone / f"prisma_standalone_{sensor}.conf").read_text()
+                limit = int(re.search(r"^CONFIG_BT_DEVICE_NAME_MAX=(\d+)$", conf, re.M)[1])
+                self.assertLess(len(name.encode("utf-8")), limit)
+                # Appearance (4), flags (3), HID/BAS UUIDs (6), name header (2).
+                self.assertLessEqual(15 + len(name.encode("utf-8")), 31)
 
     def test_build_entry_points_cover_the_pointing_modules(self):
         from test_dongle import DongleTests
