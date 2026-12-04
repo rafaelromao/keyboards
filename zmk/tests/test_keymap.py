@@ -127,12 +127,12 @@ class KeymapTests(unittest.TestCase):
         config = (ROOT / "zmk/definitions/config.dtsi").read_text()
         combos = (ROOT / "zmk/features/combos.dtsi").read_text()
         layout_data = (ROOT / "zmk/definitions/layouts/romak.dtsi").read_text()
-        layout_combos = re.findall(
-            r"^#define ROMAK_(?:MEHS_)?COMBO_[A-Z_]+\s+(COMBO\(.*\))$",
+        layout_outputs = dict(re.findall(
+            r"^#define (ROMAK_(?:MEHS_)?COMBO_[A-Z_]+_OUTPUT)\s+(.+)$",
             layout_data,
             re.M,
-        )
-        self.assertEqual(len(layout_combos), 24)
+        ))
+        self.assertEqual(len(layout_outputs), 24)
         symbols = dict(re.findall(r"^\s*#define (\w+) ([^\n/]+)", config + "\n" + combos, re.M))
 
         def expand(name):
@@ -142,13 +142,17 @@ class KeymapTests(unittest.TestCase):
             return [value for token in symbols[name].split() for value in expand(token)]
 
         matches = re.findall(
-            r"^\s*COMBO\((\w+),\s*([^,]+),\s*[^,]+,\s*([^\)]+)\)",
-            combos + "\n" + "\n".join(layout_combos),
+            r"^\s*COMBO\((\w+),\s*([^,]+),\s*([^,]+),\s*([^\)]+)\)",
+            combos,
             re.M,
         )
         self.assertGreater(len(matches), 90)
-        self.assertEqual(len({name for name, _, _ in matches}), len(matches))
-        for name, positions, active_layers in matches:
+        self.assertEqual(len({name for name, _, _, _ in matches}), len(matches))
+        self.assertEqual(
+            {output.strip() for _, _, output, _ in matches if output.strip().startswith("ROMAK_")},
+            set(layout_outputs),
+        )
+        for name, positions, _, active_layers in matches:
             keys = [value for token in positions.split() for value in expand(token)]
             indices = [value for token in active_layers.split() for value in expand(token)]
             self.assertGreaterEqual(len(keys), 2, name)

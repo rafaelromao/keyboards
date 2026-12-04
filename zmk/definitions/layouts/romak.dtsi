@@ -31,28 +31,28 @@
 #define ROMAK_CASE_ALPHA2_ROW_2 &kp RS(Y) &kp RS(Z) &kp RS(X) &kp RS(W) &none &none &ac_atil_c &ac_aacu_c &ac_eacu_c &ac_iacu_c
 #define ROMAK_CASE_ALPHA2_ROW_3 &kp RS(Y) &kp RS(J) &mc_ced_c &reversed_magic_c &none &none &ac_otil_c &ac_acir_c &ac_ecir_c &ac_iacu_c
 
-/* Letter chords; entries remain at their original positions in combos.dtsi. */
-#define ROMAK_COMBO_K COMBO(cb_k, LTM LTI, &kp K, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_W COMBO(cb_w, LHM LHI, &ht_w 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_V COMBO(cb_v, LBI LBM, &kp V, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_Q COMBO(cb_q, LHR LHM, &ht_q 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_K_CAPS COMBO(cb_kc, LTM LTI, &kp RS(K), CASE_A1 CPLK_A1)
-#define ROMAK_COMBO_W_CAPS COMBO(cb_wc, LHM LHI, &kp RS(W), CASE_A1 CPLK_A1)
-#define ROMAK_COMBO_V_CAPS COMBO(cb_vc, LBI LBM, &kp RS(V), CASE_A1 CPLK_A1)
-#define ROMAK_COMBO_Q_CAPS COMBO(cb_qc, LHR LHM, &kp RS(Q), CASE_A1 CPLK_A1)
-#define ROMAK_COMBO_X COMBO(cb_x, RTI RTM, &kp X, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_Z COMBO(cb_z, RHI RHM, &ht_z 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_J COMBO(cb_j, RBI RBM, &kp J, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_Y COMBO(cb_y, RHM RHR, &ht_y 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-#define ROMAK_COMBO_X_CAPS COMBO(cb_xc, RTI RTM, &kp RS(X), CASE_A1 CPLK_A1)
-#define ROMAK_COMBO_Z_CAPS COMBO(cb_zc, RHI RHM, &kp RS(Z), CASE_A1 CPLK_A1)
-#define ROMAK_COMBO_J_CAPS COMBO(cb_jc, RBI RBM, &kp RS(J), CASE_A1 CPLK_A1)
-#define ROMAK_COMBO_Y_CAPS COMBO(cb_yc, RHM RHR, &kp RS(Y), CASE_A1 CPLK_A1)
-#define ROMAK_MEHS_COMBO_K COMBO(cb_meh_k, LTI LTM, &mc_meh_k, MEHS)
-#define ROMAK_MEHS_COMBO_W COMBO(cb_meh_w, LHI LHM, &mc_meh_w, MEHS)
-#define ROMAK_MEHS_COMBO_V COMBO(cb_meh_v, LBI LBM, &mc_meh_v, MEHS)
-#define ROMAK_MEHS_COMBO_X COMBO(cb_meh_x, RTI RTM, &mc_meh_x, MEHS)
-#define ROMAK_MEHS_COMBO_Z COMBO(cb_meh_z, RHI RHM, &mc_meh_z, MEHS)
-#define ROMAK_MEHS_COMBO_J COMBO(cb_meh_j, RBI RBM, &mc_meh_j, MEHS)
-#define ROMAK_MEHS_COMBO_Q COMBO(cb_meh_q, LHR LHM, &mc_meh_q, MEHS)
-#define ROMAK_MEHS_COMBO_Y COMBO(cb_meh_y, RHR RHM, &mc_meh_y, MEHS)
+/* Layout-specific outputs; combo masks, chords and ordering stay shared. */
+#define ROMAK_COMBO_K_OUTPUT &kp K
+#define ROMAK_COMBO_W_OUTPUT &ht_w 0 0
+#define ROMAK_COMBO_V_OUTPUT &kp V
+#define ROMAK_COMBO_Q_OUTPUT &ht_q 0 0
+#define ROMAK_COMBO_K_CAPS_OUTPUT &kp RS(K)
+#define ROMAK_COMBO_W_CAPS_OUTPUT &kp RS(W)
+#define ROMAK_COMBO_V_CAPS_OUTPUT &kp RS(V)
+#define ROMAK_COMBO_Q_CAPS_OUTPUT &kp RS(Q)
+#define ROMAK_COMBO_X_OUTPUT &kp X
+#define ROMAK_COMBO_Z_OUTPUT &ht_z 0 0
+#define ROMAK_COMBO_J_OUTPUT &kp J
+#define ROMAK_COMBO_Y_OUTPUT &ht_y 0 0
+#define ROMAK_COMBO_X_CAPS_OUTPUT &kp RS(X)
+#define ROMAK_COMBO_Z_CAPS_OUTPUT &kp RS(Z)
+#define ROMAK_COMBO_J_CAPS_OUTPUT &kp RS(J)
+#define ROMAK_COMBO_Y_CAPS_OUTPUT &kp RS(Y)
+#define ROMAK_MEHS_COMBO_K_OUTPUT &mc_meh_k
+#define ROMAK_MEHS_COMBO_W_OUTPUT &mc_meh_w
+#define ROMAK_MEHS_COMBO_V_OUTPUT &mc_meh_v
+#define ROMAK_MEHS_COMBO_X_OUTPUT &mc_meh_x
+#define ROMAK_MEHS_COMBO_Z_OUTPUT &mc_meh_z
+#define ROMAK_MEHS_COMBO_J_OUTPUT &mc_meh_j
+#define ROMAK_MEHS_COMBO_Q_OUTPUT &mc_meh_q
+#define ROMAK_MEHS_COMBO_Y_OUTPUT &mc_meh_y
