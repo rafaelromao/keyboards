@@ -12,10 +12,11 @@ and the expected HID letter/case for every direct letter binding. They also
 check the build-script layout selector contracts (`scripts/layout.sh`, `b.sh`,
 `qmk*.sh`, `test-zmk.sh`) by running those scripts with stubbed tools. They run
 for both layouts: `test_keymap.py` holds the contracts both snapshots share,
-`test_caster.py` spells out each Magic Caster alpha layer position by position,
+`test_caster.py` spells out each adapted Magic Caster layer (alpha, MEHS, Symbols) position by position and the eight letter chords per layer set,
 `test_alt_repeat.py` pins the alternate repeat key's rules per layout (Romak's are
 unchanged) and `test_alt_repeat_benchmark.py` keeps `scripts/alt-repeat-benchmark`
-and `docs/magic-caster-alt-repeat-benchmark.md` consistent with the firmware.
+and `docs/magic-caster-alt-repeat-benchmark.md` consistent with the firmware;
+`test_chord_frequency.py` does the same for `scripts/chord-frequency` and `docs/magic-caster-chords.md`.
 
 Initialize the public sentence-case module before running tests on a fresh clone:
 `git submodule update --init -- modules/rafaelromao/zmk-sentence-case`.

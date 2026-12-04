@@ -1,0 +1,254 @@
+{
+  "corpora": {
+    "pt": {
+      "id": "pt-br-general",
+      "letters": 777175,
+      "sha256": "082b93c34d60a926225577b32494913a03db06cafaea438b62cc013a6039ae6a"
+    },
+    "en": {
+      "id": "en-general",
+      "letters": 792277,
+      "sha256": "da30ff2243ffb2d18ef8490252527ffbcf2b157fbc5abd4ad528eca75839d6ae"
+    }
+  },
+  "layouts": {
+    "caster": {
+      "x": {
+        "pair": "dl",
+        "pt": {
+          "forward": 0.8,
+          "backward": 19.7,
+          "rank": 294
+        },
+        "en": {
+          "forward": 27.1,
+          "backward": 206.0,
+          "rank": 116
+        }
+      },
+      "j": {
+        "pair": "tr",
+        "pt": {
+          "forward": 565.3,
+          "backward": 284.6,
+          "rank": 46
+        },
+        "en": {
+          "forward": 312.3,
+          "backward": 321.1,
+          "rank": 75
+        }
+      },
+      "v": {
+        "pair": "mh",
+        "pt": {
+          "forward": 0.0,
+          "backward": 1.3,
+          "rank": 605
+        },
+        "en": {
+          "forward": 0.8,
+          "backward": 7.2,
+          "rank": 357
+        }
+      },
+      "q": {
+        "pair": "po",
+        "pt": {
+          "forward": 634.2,
+          "backward": 96.8,
+          "rank": 39
+        },
+        "en": {
+          "forward": 285.8,
+          "backward": 193.5,
+          "rank": 88
+        }
+      },
+      "k": {
+        "pair": "ne",
+        "pt": {
+          "forward": 240.6,
+          "backward": 1265.4,
+          "rank": 7
+        },
+        "en": {
+          "forward": 572.1,
+          "backward": 1063.4,
+          "rank": 9
+        }
+      },
+      "z": {
+        "pair": "b,",
+        "pt": {
+          "forward": 2.1,
+          "backward": 0.0,
+          "rank": null
+        },
+        "en": {
+          "forward": 2.4,
+          "backward": 0.0,
+          "rank": null
+        }
+      },
+      "w": {
+        "pair": "st",
+        "pt": {
+          "forward": 852.8,
+          "backward": 9.4,
+          "rank": 23
+        },
+        "en": {
+          "forward": 911.2,
+          "backward": 296.5,
+          "rank": 16
+        }
+      },
+      "y": {
+        "pair": "ea",
+        "pt": {
+          "forward": 104.7,
+          "backward": 18.5,
+          "rank": 158
+        },
+        "en": {
+          "forward": 643.7,
+          "backward": 16.0,
+          "rank": 30
+        }
+      }
+    },
+    "romak": {
+      "k": {
+        "pair": "mg",
+        "pt": {
+          "forward": 2.7,
+          "backward": 3.1,
+          "rank": 494
+        },
+        "en": {
+          "forward": 0.6,
+          "backward": 4.7,
+          "rank": 379
+        }
+      },
+      "w": {
+        "pair": "st",
+        "pt": {
+          "forward": 852.8,
+          "backward": 9.4,
+          "rank": 23
+        },
+        "en": {
+          "forward": 911.2,
+          "backward": 296.5,
+          "rank": 16
+        }
+      },
+      "v": {
+        "pair": "cp",
+        "pt": {
+          "forward": 2.3,
+          "backward": 3.9,
+          "rank": 457
+        },
+        "en": {
+          "forward": 1.5,
+          "backward": 6.2,
+          "rank": 364
+        }
+      },
+      "q": {
+        "pair": "ns",
+        "pt": {
+          "forward": 263.5,
+          "backward": 2.3,
+          "rank": 88
+        },
+        "en": {
+          "forward": 357.6,
+          "backward": 21.7,
+          "rank": 61
+        }
+      },
+      "x": {
+        "pair": "lo",
+        "pt": {
+          "forward": 305.5,
+          "backward": 293.5,
+          "rank": 77
+        },
+        "en": {
+          "forward": 308.2,
+          "backward": 290.7,
+          "rank": 79
+        }
+      },
+      "z": {
+        "pair": "ra",
+        "pt": {
+          "forward": 1542.6,
+          "backward": 1270.2,
+          "rank": 3
+        },
+        "en": {
+          "forward": 508.2,
+          "backward": 948.8,
+          "rank": 15
+        }
+      },
+      "j": {
+        "pair": "h,",
+        "pt": {
+          "forward": 5.1,
+          "backward": 0.0,
+          "rank": null
+        },
+        "en": {
+          "forward": 22.3,
+          "backward": 0.0,
+          "rank": null
+        }
+      },
+      "y": {
+        "pair": "ae",
+        "pt": {
+          "forward": 18.5,
+          "backward": 104.7,
+          "rank": 158
+        },
+        "en": {
+          "forward": 16.0,
+          "backward": 643.7,
+          "rank": 30
+        }
+      }
+    }
+  },
+  "triples": {
+    "caster": {
+      "left": {
+        "letters": "str",
+        "pt": 122.8,
+        "en": 171.0
+      },
+      "right": {
+        "letters": "nea",
+        "pt": 99.3,
+        "en": 81.4
+      }
+    },
+    "romak": {
+      "left": {
+        "letters": "nst",
+        "pt": 47.9,
+        "en": 126.3
+      },
+      "right": {
+        "letters": "rae",
+        "pt": 310.0,
+        "en": 622.8
+      }
+    }
+  }
+}
