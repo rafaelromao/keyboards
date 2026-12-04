@@ -21,9 +21,9 @@
             ADAPTIVE(i_sqo_s  , &mc_sqo      , LS(I)             )
             ADAPTIVE(i_sqo_c  , &mc_sqo      , RS(I)             )
 #ifdef LAYOUT_CASTER
-            // Magic Caster (proposed in MC-04, pending the owner's approval; see
+            // Magic Caster (selected in MC-04 and approved by the owner; see
             // docs/magic-caster-alt-repeat-benchmark.md). Y→D and H→ões stay with
-            // Romak. R→L, H→R, L→H and G→S were measured and are not proposed;
+            // Romak. R→L, H→R, L→H and G→S were measured and are not adopted;
             // they would be ADAPTIVE lines here, with the same three case forms.
             ADAPTIVE(y_c      , &kp C        , Y                 )
             ADAPTIVE(y_c_s    , &kp C        , LS(Y)             )

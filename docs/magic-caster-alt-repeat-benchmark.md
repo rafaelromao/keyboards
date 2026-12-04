@@ -1,14 +1,14 @@
-# Magic Caster alternate repeat: benchmark and proposed rules
+# Magic Caster alternate repeat: benchmark and selected rules
 
-Issue [#47 (MC-04)](https://github.com/rafaelromao/keyboards/issues/47). **Status: proposal, awaiting the owner's approval.**
-The firmware carries the proposed rules so they can be tried and tested, but nothing here is final until the owner approves it; changing the
+Issue [#47 (MC-04)](https://github.com/rafaelromao/keyboards/issues/47). **Status: approved by the owner (Conservative set, below).**
+The firmware carries the approved rules; changing the
 set is one table (see [Changing the rules](#changing-the-rules)). Magic Romak is unchanged.
 
-## Recommendation
+## Recommendation (approved)
 
-Propose the **Conservative set** for Magic Caster, with V/X/J → Alpha 2 and the shared accent-specific repeat kept as they are:
+The **Conservative set** for Magic Caster, with V/X/J → Alpha 2 and the shared accent-specific repeat kept as they are:
 
-| Rule | Proposal | Why |
+| Rule | Decision | Why |
 |---|---|---|
 | A → H | **yes** | Lowers effort a little in both languages (PT+EN −0.08), under either doubled-letter assumption. Takes `aa` (4 to 5 per 100k symbols) off the alt repeat key. |
 | Y → C | **yes** | Neutral in the model (±0.01 effort, 0 to 11 uses per 100k). It is the Caster counterpart of Romak's Y → D and costs only the rare `yy`. Its benefit, avoiding the left-pinky Y then C pair, is not visible to the model. |
