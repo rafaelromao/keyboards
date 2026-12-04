@@ -8,7 +8,9 @@ python3 -m unittest discover -s zmk/tests -v
 
 These validate every layer's 36 positions, layer numbering, combo key positions
 and layer references, sentence-case wiring, snapshot coverage, inert bindings,
-and the expected HID letter/case for every direct letter binding.
+and the expected HID letter/case for every direct letter binding. They also
+check the build-script layout selector contracts (`scripts/layout.sh`, `b.sh`,
+`qmk*.sh`, `test-zmk.sh`) by running those scripts with stubbed tools.
 
 Initialize the public sentence-case module before running tests on a fresh clone:
 `git submodule update --init -- modules/rafaelromao/zmk-sentence-case`.
@@ -20,7 +22,12 @@ been initialized by a firmware build:
 
 ```sh
 scripts/test-zmk.sh
+# Or select a layout explicitly; romak is the default:
+scripts/test-zmk.sh --layout romak
 ```
+
+The fast checks above are Romak-only. The native runner accepts `--layout`;
+`caster` is recognized but not implemented yet and fails before the build.
 
 The test runner builds and executes the **production keymap**, with all its
 external modules. It taps every binding on every layer and also holds every
