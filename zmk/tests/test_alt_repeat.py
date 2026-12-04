@@ -2,8 +2,7 @@
 
 The rules of `alternate_repeat_key` are shared by both layouts except where
 adaptive.dtsi branches on LAYOUT_CASTER. Romak keeps the rules it always had;
-the Magic Caster rules are the ones MC-04 (#47) proposes, pending the owner's
-approval (docs/magic-caster-alt-repeat-benchmark.md).
+the Magic Caster rules are the ones MC-04 (#47) selected and the owner approved (docs/magic-caster-alt-repeat-benchmark.md).
 """
 
 import re
