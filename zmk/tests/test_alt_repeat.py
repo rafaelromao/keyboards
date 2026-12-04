@@ -30,7 +30,7 @@ ROMAK_RULES = {
     "v_os2_c": ("&sl CASE_A2", "RS(V) RS(X) RS(J)"),
 }
 
-# Proposed: A→H, Y→C, shifted I→apostrophe, V/X/J→Alpha 2. Y→D and H→ões stay in Romak.
+# Approved: A→H, Y→C, shifted I→apostrophe, V/X/J→Alpha 2. Y→D and H→ões stay in Romak.
 CASTER_RULES = {
     "a_h": ("&kp H", "A"),
     "a_h_s": ("&kp H", "LS(A)"),
@@ -74,7 +74,7 @@ class AlternateRepeatRuleTests(unittest.TestCase):
         self.assertEqual(alternate_repeat_rules("romak"), ROMAK_RULES)
         self.assertEqual(list(alternate_repeat_rules("romak")), list(ROMAK_RULES))
 
-    def test_caster_has_the_proposed_rules(self):
+    def test_caster_has_the_approved_rules(self):
         self.assertEqual(alternate_repeat_rules("caster"), CASTER_RULES)
 
     def test_caster_does_not_carry_the_romak_only_rules(self):

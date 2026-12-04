@@ -9,7 +9,7 @@
  * thumb (the baseline) and the three candidate rule sets, types the same corpora on each with the
  * LayerBench simulator and scores them with the Layouts Doc rules. Every rule is also measured on
  * its own, added to the baseline. The Caster letter tables below are the ones of
- * `zmk/definitions/layouts/caster.dtsi`; `zmk/tests/test_benchmark.py` keeps them equal.
+ * `zmk/definitions/layouts/caster.dtsi`; `zmk/tests/test_alt_repeat_benchmark.py` keeps them equal.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
