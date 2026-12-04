@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Exercise every safe binding of the real keymap through native ZMK.
 
-Run in the ZMK toolchain with --zmk-app, --modules-dir and --build-dir.
+Run in the ZMK toolchain with --zmk-app, --modules-dir, --build-dir and
+--layout (romak is the default and the only implemented layout).
 --update intentionally regenerates the checked-in HID snapshots. Production
 keymap files are copied without secret.dtsi; private macros never enter tests.
 """
@@ -17,11 +18,33 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = Path(__file__).with_name("keymap.snapshot.jsonl")
+LAYOUTS = {
+    "romak": {
+        "definitions": ROOT / "zmk/definitions",
+        "features": ROOT / "zmk/features",
+        "keymap": ROOT / "zmk/definitions/keymap.dtsi",
+        "keymap_rel": Path("definitions/keymap.dtsi"),
+        "snapshot": SNAPSHOT,
+    },
+}
 UNSAFE = {"bootloader", "sys_reset"}
 
 
-def layers():
-    keymap = (ROOT / "zmk/definitions/keymap.dtsi").read_text()
+def validate_layout(layout):
+    if layout == "caster":
+        raise SystemExit("Layout 'caster' is not implemented yet; only 'romak' is supported.")
+    try:
+        return LAYOUTS[layout]
+    except KeyError:
+        raise SystemExit(f"Unknown layout: '{layout}'. Supported layouts: romak (default).") from None
+
+
+def snapshot_path(layout="romak"):
+    return validate_layout(layout)["snapshot"]
+
+
+def layers(layout="romak"):
+    keymap = validate_layout(layout)["keymap"].read_text()
     return [
         (name, display, re.findall(r"&[^&]+", body))
         for name, display, body in re.findall(
@@ -31,21 +54,22 @@ def layers():
     ]
 
 
-def hold_taps():
-    features = "\n".join(path.read_text() for path in (ROOT / "zmk/features").glob("*.dtsi"))
+def hold_taps(layout="romak"):
+    features = "\n".join(path.read_text() for path in validate_layout(layout)["features"].glob("*.dtsi"))
     names = {"mt", "lt", "hlt", "hsk", "sentence_alpha2"}
     names.update(re.findall(r"(?:LAYERTAP_TP|MODTAP_TP|TAPHOLD_TP|COMBO_MUST_TAP)\(\s*(\w+)", features))
     names.update(re.findall(r'(\w+):\s*\w+\s*\{\s*compatible\s*=\s*"zmk,behavior-hold-tap"', features))
     return names
 
 
-def fixture(directory):
+def fixture(directory, layout="romak"):
     """Keep the production definitions verbatim; append only test controls."""
+    paths = validate_layout(layout)
     source = directory / "source"
-    for name in ("definitions", "features"):
-        shutil.copytree(ROOT / "zmk" / name, source / name, dirs_exist_ok=True)
-    all_layers = layers()
-    hold_behaviors = hold_taps()
+    shutil.copytree(paths["definitions"], source / "definitions", dirs_exist_ok=True)
+    shutil.copytree(paths["features"], source / "features", dirs_exist_ok=True)
+    all_layers = layers(layout)
+    hold_behaviors = hold_taps(layout)
     count = len(all_layers)
     marker, reset, wait = 36 + count, 37 + count, 38 + count
     controls = " ".join(f"&to {index}" for index in range(count))
@@ -54,7 +78,7 @@ def fixture(directory):
     text = (
         '#include <behaviors.dtsi>\n#include <dt-bindings/zmk/keys.h>\n'
         '#include <dt-bindings/zmk/bt.h>\n#include <dt-bindings/zmk/kscan_mock.h>\n'
-        f'#include "{source / "definitions/keymap.dtsi"}"\n'
+        f'#include "{source / paths["keymap_rel"]}"\n'
         '/ { behaviors { test_marker: test_marker { compatible = "test,keymap-marker"; #binding-cells = <1>; }; '
         'test_reset: test_reset { compatible = "zmk,behavior-macro"; '
         '#binding-cells = <0>; wait-ms = <0>; tap-ms = <0>; '
@@ -269,11 +293,13 @@ def main():
     parser.add_argument("--zmk-app", type=Path, required=True)
     parser.add_argument("--modules-dir", type=Path, required=True)
     parser.add_argument("--build-dir", type=Path, required=True)
+    parser.add_argument("--layout", default="romak")
     parser.add_argument("--update", action="store_true")
     args = parser.parse_args()
+    validate_layout(args.layout)
     app, build = args.zmk_app.resolve(), args.build_dir.resolve()
     config = build / "config"
-    cases, focused = fixture(config)
+    cases, focused = fixture(config, args.layout)
     defaults = re.search(r"^DEF_MODULES=\((.*?)\)$", (ROOT / "scripts/zmk.sh").read_text(), re.M)[1].split()
     modules = [args.modules_dir.resolve() / name for name in defaults] + [ROOT / "zmk/tests/native"]
     command = ["west", "build", "-s", str(app), "-d", str(build / "firmware"), "-b", "native_sim//zmk_test_mock", "--", f"-DZMK_CONFIG={config}", f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}", "-DCONFIG_ASSERT=y"]
@@ -338,14 +364,15 @@ def main():
         raise SystemExit(f"{len(failures)} focused keymap scenarios failed; see {build / 'events.log'}")
     actual = "".join(json.dumps({"case": name, "events": events}, ensure_ascii=False) + "\n" for name, events in zip(cases, groups))
     (build / "keymap.actual.jsonl").write_text(actual)
+    snapshot = snapshot_path(args.layout)
     if args.update:
-        SNAPSHOT.write_text(actual)
-        print(f"Updated {SNAPSHOT}: {len(cases)} bindings across {len(layers())} layers.")
-    elif SNAPSHOT.read_text() != actual:
-        print("".join(difflib.unified_diff(SNAPSHOT.read_text().splitlines(True), actual.splitlines(True), fromfile=str(SNAPSHOT), tofile="actual")))
+        snapshot.write_text(actual)
+        print(f"Updated {snapshot}: {len(cases)} bindings across {len(layers(args.layout))} layers.")
+    elif snapshot.read_text() != actual:
+        print("".join(difflib.unified_diff(snapshot.read_text().splitlines(True), actual.splitlines(True), fromfile=str(snapshot), tofile="actual")))
         raise SystemExit(f"Keymap HID snapshot differs; see {build / 'keymap.actual.jsonl'}")
     else:
-        print(f"PASS: {len(cases)} bindings across all {len(layers())} layers; HID snapshots match.")
+        print(f"PASS: {len(cases)} bindings across all {len(layers(args.layout))} layers; HID snapshots match.")
 
 
 if __name__ == "__main__":

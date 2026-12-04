@@ -3,6 +3,7 @@
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HELPER = ROOT / "scripts/layout.sh"
+sys.path.insert(0, str(ROOT / "zmk/tests"))
+import native_keymap  # noqa: E402
 
 
 def run_helper(script):
@@ -426,6 +429,99 @@ class QmkWrapperLayoutTests(unittest.TestCase):
         result, podman = self.run_qmk("bm40", "--layout", "romak")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("podman run", podman)
+
+
+class NativeKeymapLayoutTests(unittest.TestCase):
+    def test_romak_resolves_the_existing_keymap_and_snapshot(self):
+        self.assertEqual(native_keymap.layers("romak"), native_keymap.layers())
+        self.assertEqual(native_keymap.snapshot_path("romak"), native_keymap.SNAPSHOT)
+        self.assertEqual(len(native_keymap.layers("romak")), 31)
+
+    def test_caster_is_rejected_by_every_native_helper(self):
+        for call in (
+            lambda: native_keymap.validate_layout("caster"),
+            lambda: native_keymap.layers("caster"),
+            lambda: native_keymap.snapshot_path("caster"),
+            lambda: native_keymap.fixture(Path("/tmp/unused-layout-fixture"), "caster"),
+        ):
+            with self.subTest(call=call), self.assertRaises(SystemExit) as raised:
+                call()
+            self.assertIn("caster", str(raised.exception))
+            self.assertIn("not implemented", str(raised.exception))
+
+    def test_unknown_layout_is_rejected(self):
+        with self.assertRaises(SystemExit) as raised:
+            native_keymap.validate_layout("qwerty")
+        self.assertIn("Unknown layout", str(raised.exception))
+
+
+class TestZmkLayoutTests(unittest.TestCase):
+    """test-zmk.sh validates first and passes the layout to the native test."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        (self.root / "scripts").mkdir()
+        shutil.copy(ROOT / "scripts/test-zmk.sh", self.root / "scripts/test-zmk.sh")
+        shutil.copy(HELPER, self.root / "scripts/layout.sh")
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.logs = self.root / "logs"
+        self.logs.mkdir()
+        (self.bin / "python3").write_text(
+            "#!/bin/bash\n"
+            'printf "python3 %s\\n" "$*" >> "$STUB_LOG_DIR/python.log"\n'
+            "exit 0\n"
+        )
+        (self.bin / "python3").chmod(0o755)
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def run_tests(self, *args):
+        (self.logs / "python.log").unlink(missing_ok=True)
+        result = subprocess.run(
+            ["bash", "scripts/test-zmk.sh", *args],
+            cwd=self.root,
+            text=True,
+            capture_output=True,
+            env={
+                **os.environ,
+                "PATH": f"{self.bin}:{os.environ['PATH']}",
+                "STUB_LOG_DIR": str(self.logs),
+            },
+        )
+        calls = (self.logs / "python.log").read_text() if (self.logs / "python.log").exists() else ""
+        return result, calls
+
+    def test_default_and_explicit_romak_pass_the_same_layout_and_build_dir(self):
+        default, default_calls = self.run_tests()
+        explicit, explicit_calls = self.run_tests("--layout", "romak")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertEqual(explicit.returncode, 0, explicit.stderr)
+        self.assertEqual(explicit_calls, default_calls)
+        self.assertIn("--layout romak", default_calls)
+        self.assertIn("--build-dir", default_calls)
+        self.assertIn("build/zmk-tests", default_calls)
+
+    def test_selector_forms_are_accepted(self):
+        for args in (("--layout=romak",), ("-l", "romak")):
+            with self.subTest(args=args):
+                result, calls = self.run_tests(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--layout romak", calls)
+
+    def test_caster_and_unknown_layouts_fail_before_python_runs(self):
+        for args, message in (
+            (("--layout", "caster"), "not implemented"),
+            (("--layout", "qwerty"), "Unknown layout"),
+            (("--layout",), "Missing layout value"),
+        ):
+            with self.subTest(args=args):
+                result, calls = self.run_tests(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(calls, "")
 
 
 if __name__ == "__main__":
