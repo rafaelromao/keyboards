@@ -3,12 +3,18 @@ set -euo pipefail
 ulimit -c 0
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp/opencode}/qmk-base-test.XXXXXX")"
-trap 'rm -f "$TEST_DIR/test"; rmdir "$TEST_DIR"' EXIT
+TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/qmk-base-test.XXXXXX")"
+trap 'rm -rf "$TEST_DIR"' EXIT
 
-"${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
-    -DQMK_KEYBOARD_H='"qmk_stub.h"' \
-    -I"$ROOT/qmk/tests/base" -I"$ROOT/qmk/users/rafaelromao" \
-    "$ROOT/qmk/tests/base/test.c" \
-    -o "$TEST_DIR/test"
-"$TEST_DIR/test"
+# Once per layout: Romak, then Caster.
+for layout in romak caster; do
+    flags=()
+    [[ "$layout" == caster ]] && flags=(-DLAYOUT_CASTER)
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror "${flags[@]}" \
+        -DQMK_KEYBOARD_H='"qmk_stub.h"' \
+        -I"$ROOT/qmk/tests/base" -I"$ROOT/qmk/users/rafaelromao" \
+        "$ROOT/qmk/tests/base/test.c" \
+        -o "$TEST_DIR/test-$layout"
+    echo "== $layout"
+    "$TEST_DIR/test-$layout"
+done

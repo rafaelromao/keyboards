@@ -10,6 +10,8 @@ on:
       - "scripts/b.sh"
       - "scripts/qmk.sh"
       - "scripts/qmk-build.sh"
+      - "scripts/test-qmk-*.sh"
+      - "qmk/**"
       - ".github/workflows/zmk-tests.yml"
   push:
     branches: [main]
@@ -21,6 +23,8 @@ on:
       - "scripts/b.sh"
       - "scripts/qmk.sh"
       - "scripts/qmk-build.sh"
+      - "scripts/test-qmk-*.sh"
+      - "qmk/**"
       - ".github/workflows/zmk-tests.yml"
 
 jobs:
@@ -32,3 +36,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover -s zmk/tests -v
+      - name: QMK host tests, once per layout
+        run: |
+          for test in base vim layout behavior; do bash scripts/test-qmk-$test.sh; done
