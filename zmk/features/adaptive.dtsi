@@ -20,12 +20,22 @@
             ADAPTIVE(a_h_c    , &kp RS(H)    , RS(A)             )
             ADAPTIVE(i_sqo_s  , &mc_sqo      , LS(I)             )
             ADAPTIVE(i_sqo_c  , &mc_sqo      , RS(I)             )
+#ifdef LAYOUT_CASTER
+            // Magic Caster (proposed in MC-04, pending the owner's approval; see
+            // docs/magic-caster-alt-repeat-benchmark.md). Y→D and H→ões stay with
+            // Romak. R→L, H→R, L→H and G→S were measured and are not proposed;
+            // they would be ADAPTIVE lines here, with the same three case forms.
+            ADAPTIVE(y_c      , &kp C        , Y                 )
+            ADAPTIVE(y_c_s    , &kp C        , LS(Y)             )
+            ADAPTIVE(y_c_c    , &kp RS(C)    , RS(Y)             )
+#else
             ADAPTIVE(y_d      , &kp D        , Y                 )
             ADAPTIVE(y_d_s    , &kp D        , LS(Y)             )
             ADAPTIVE(y_d_c    , &kp RS(D)    , RS(Y)             )
             ADAPTIVE(h_os2    , &mc_otiles   , H                 )
             ADAPTIVE(h_os2_s  , &mc_otiles   , LS(H)             )
             ADAPTIVE(h_os2_c  , &mc_otiles_c , RS(H)             )
+#endif
             ADAPTIVE(v_os2    , &sl ALPHA2   , V X J             )
             ADAPTIVE(v_os2_s  , &sl ALPHA2   , LS(V) LS(X) LS(J) )
             ADAPTIVE(v_os2_c  , &sl CASE_A2  , RS(V) RS(X) RS(J) )

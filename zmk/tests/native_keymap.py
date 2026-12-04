@@ -169,6 +169,47 @@ def fixture(directory, layout="romak"):
     tap(A)
     tap(31)
     finish()
+    # The alternate repeat key (L1, 31) after the letters Magic Caster gives rules to: A→H, Y→C,
+    # shifted I→', V/X/J→Alpha 2, and the literal repeat after every other letter (MC-04, #47).
+    # Romak's rules are pinned by test_alt_repeat.py and by its unchanged snapshot. Alpha 2 is R0
+    # (33), where Y is at 10 and X at 3.
+    shift_key, alpha2_key, alt_repeat = 34, 33, 31
+    y, c = (7, 0x1C, 0), (7, 0x06, 0)
+    if caster:
+        start("alt repeat after a shifted a", [(7, 0xE1, 0), (7, 4, 0), (7, 0x0B, 0)])
+        for position in [shift_key, A, alt_repeat]:
+            tap(position)
+        finish()
+        start("alt repeat after a caps word a", [(7, 0xE1, 0), (7, 4, 0x20), (7, 0x0B, 0x20)])
+        for position in [shift_key, shift_key, A, alt_repeat]:
+            tap(position)
+        finish()
+        start("alt repeat after y types c", [y, c])
+        for position in [alpha2_key, 10, alt_repeat]:
+            tap(position)
+        finish()
+        # Caps word reaches the caps-case Alpha 2 (R0 on the caps layer): RS(Y), then RS(C).
+        start("alt repeat after a caps word y types c", [(7, 0xE1, 0), (7, 0x1C, 0x20), (7, 0x06, 0x20)])
+        for position in [shift_key, shift_key, alpha2_key, 10, alt_repeat]:
+            tap(position)
+        finish()
+        start("alt repeat after a shifted i types an apostrophe", [(7, 0xE1, 0), (7, 0x0C, 0), (7, 0x34, 0), (7, 0x2C, 0)])
+        for position in [shift_key, 19, alt_repeat]:
+            tap(position)
+        finish()
+        start("alt repeat after a plain i is the literal repeat", [(7, 0x0C, 0), (7, 0x0C, 0)])
+        for position in [19, alt_repeat]:
+            tap(position)
+        finish()
+        start("alt repeat after x arms Alpha 2 for the next accent", [(7, 0x1B, 0), (7, 0x34, 0), (7, 4, 0)])  # x, then á
+        for position in [alpha2_key, 3, alt_repeat, 18]:
+            tap(position)
+        finish()
+        for letter, position, usage in (("h", 23, 0x0B), ("r", 13, 0x15), ("l", 3, 0x0F), ("g", 1, 0x0A), ("s", 11, 0x16)):
+            start(f"alt repeat after {letter} is the literal repeat", [(7, usage, 0), (7, usage, 0)])
+            for key in [position, alt_repeat]:
+                tap(key)
+            finish()
     start("caps word", [(7, 0xE1, 0), (7, 4, 0x20), (7, 5, 0x20)])
     for position in [34, 34, A, B]:
         tap(position)
