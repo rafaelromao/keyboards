@@ -12,6 +12,11 @@
         SHIFT_MORPH(mm_semi,          &kp SEMI, &kp COLON)
         MACRO(mc_end_semi,            &kp END &kp SEMI)
         TAPHOLD_TP(th_semi,           &mm_semi, &mc_end_semi)
+        // Magic Caster (proposal): the colon moved to the right pinky, whose hold is
+        // Macros, so append-colon is this combo's hold with Shift. The morph
+        // takes the Shift off End: it would select the line instead.
+        SHIFT_MORPH(mm_end_semi,      &mc_end_semi, &mc_end_colon)
+        TAPHOLD_TP(th_semi_colon,     &mm_semi, &mm_end_semi)
 
         MACRO(mc_comma,               &kp COMMA)
         MACRO(mc_end_comma,           &kp RIGHT &kp COMMA )
@@ -224,6 +229,8 @@
 
         MACRO(mc_end_colon,           &kp END &kp COLON)
         TAPHOLD_TP(th_colon_vim,      &lm_colon_vim, &mc_end_colon)
+        // The Caster layout's right pinky on Symbols: the Vim colon, Macros on hold.
+        LAYERTAP_TP(lt_colon_vim,     &lm_colon_vim)
 
         MACRO(mc_end_excl,            &kp END &kp EXCL)
         TAPHOLD_TP(th_excl,           &lm_excl_vim, &mc_end_excl)

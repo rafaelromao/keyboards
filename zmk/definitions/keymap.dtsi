@@ -192,9 +192,9 @@
                 symbols_layer {
                      display-name = "SYMBOLS";
                      bindings = <
-   &none                     &mc_tilde                 &kp HASH                  &th_sqo 0 0               &none                     &none                     &th_perc 0 0              &th_eql 0 0               &th_colon_vim 0 0         &none
-   &kp AT                    &th_caret_z 0 0           &kp DOLLAR                &th_dqo 0 0               &none                     &none                     &th_qmark 0 0             &th_minus 0 0             &th_plus 0 0              &lt MACROS UNDER
-   &kp AT                    &th_lt 0 0                &th_gt 0 0                &th_bti 0 0               &none                     &none                     &th_excl 0 0              &th_slash 0 0             &th_star 0 0              &lt MACROS UNDER
+   LAYOUT_SYMBOLS_ROW_1
+   LAYOUT_SYMBOLS_ROW_2
+   LAYOUT_SYMBOLS_ROW_3
                                                        &none                     &trans                    &hlt NUM_CP SPACE         &none                     &trans                    &none
                         >;
                 };
@@ -270,9 +270,9 @@
                 symbols_copy_layer {
                      display-name = "SYMBOLS";
                      bindings = <
-   &none                     &mc_tilde                 &kp HASH                  &th_sqo 0 0               &none                     &none                     &th_perc 0 0              &th_eql 0 0               &th_colon_vim 0 0         &none
-   &kp AT                    &th_caret_z 0 0           &kp DOLLAR                &th_dqo 0 0               &none                     &none                     &th_qmark 0 0             &th_minus 0 0             &th_plus 0 0              &kp UNDER
-   &kp AT                    &th_lt 0 0                &th_gt 0 0                &th_bti 0 0               &none                     &none                     &th_excl 0 0              &th_slash 0 0             &th_star 0 0              &kp UNDER
+   LAYOUT_SYMBOLS_COPY_ROW_1
+   LAYOUT_SYMBOLS_COPY_ROW_2
+   LAYOUT_SYMBOLS_COPY_ROW_3
                                                        &none                     &trans                    &kp SPACE                 &kp SPACE                 &trans                    &none
                         >;
                 };

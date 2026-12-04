@@ -37,7 +37,7 @@ while [[ $# -gt 0 ]]; do
         echo "Usage: $(basename "$0") [--layout|-l <layout>]"
         echo
         echo "Runs the test suite. The fast suite covers every layout; the native ZMK"
-        echo "test accepts a layout (default: romak; caster is partial: alpha layers only)."
+        echo "test accepts a layout (default: romak; caster is the ZMK port of Magic Caster)."
         exit 1
         ;;
     *)

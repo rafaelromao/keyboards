@@ -30,9 +30,10 @@
 {"case": "behavior/mehs right outer thumb tap opens the typing copy", "events": [["layer", 8, 1, 1], ["layer", 9, 1, 1], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "behavior/mehs typing copy keeps NUM", "events": [["layer", 8, 1, 1], ["layer", 9, 1, 1], ["layer", 15, 1, 0], ["pressed", 7, 36, 0, 0], ["mods", 0], ["released", 7, 36, 0, 0], ["mods", 0], ["mods", 0], ["mods", 0], ["layer", 15, 0, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "behavior/mehs typing copy keeps NAV", "events": [["layer", 8, 1, 1], ["layer", 9, 1, 1], ["layer", 22, 1, 0], ["pressed", 7, 80, 0, 0], ["mods", 0], ["released", 7, 80, 0, 0], ["mods", 0], ["layer", 22, 0, 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
-{"case": "behavior/mehs outer thumb hold opens NAV, not the copy", "events": [["layer", 8, 1, 1], ["layer", 22, 1, 0], ["pressed", 7, 80, 0, 0], ["mods", 0], ["released", 7, 80, 0, 0], ["mods", 0], ["layer", 22, 0, 0]]}
+{"case": "behavior/mehs typing copy keeps base combos", "events": [["layer", 8, 1, 1], ["layer", 9, 1, 1], ["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
+{"case": "behavior/mehs outer thumb hold opens NAV, not the copy", "events": [["layer", 8, 1, 1], ["layer", 22, 1, 0], ["pressed", 7, 80, 0, 0], ["mods", 0], ["released", 7, 80, 0, 0], ["mods", 0], ["layer", 22, 0, 0], ["pressed", 7, 4, 7, 0], ["mods", 7], ["released", 7, 4, 7, 0], ["mods", 0]]}
 {"case": "behavior/mehs typing copy survives Enter", "events": [["layer", 8, 1, 1], ["layer", 9, 1, 1], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["pressed", 7, 40, 0, 0], ["mods", 0], ["released", 7, 40, 0, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
-{"case": "behavior/mehs typing copy ends on Esc", "events": [["layer", 8, 1, 1], ["layer", 9, 1, 1], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 9, 0, 1], ["pressed", 7, 41, 0, 0], ["mods", 0], ["released", 7, 41, 0, 0], ["mods", 0]]}
+{"case": "behavior/mehs typing copy ends on Esc", "events": [["layer", 8, 1, 1], ["layer", 9, 1, 1], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 9, 0, 1], ["pressed", 7, 41, 0, 0], ["mods", 0], ["released", 7, 41, 0, 0], ["mods", 0], ["pressed", 7, 4, 7, 0], ["mods", 7], ["released", 7, 4, 7, 0], ["mods", 0]]}
 {"case": "behavior/mehs o+u is Backspace", "events": [["layer", 8, 1, 1], ["pressed", 7, 42, 0, 0], ["mods", 0], ["released", 7, 42, 0, 0], ["mods", 0]]}
 {"case": "behavior/base one-shot Linux Ctrl hold on S", "events": [["layer", 2, 1, 1], ["layer", 12, 1, 0], ["layer", 30, 1, 0], ["layer", 12, 0, 0], ["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["pressed", 7, 20, 0, 0], ["mods", 1], ["released", 7, 20, 0, 0], ["mods", 1], ["layer", 30, 0, 0], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "behavior/base one-shot macOS Ctrl hold on S", "events": [["layer", 2, 1, 1], ["layer", 2, 0, 1], ["layer", 1, 1, 1], ["layer", 12, 1, 0], ["layer", 30, 1, 0], ["layer", 12, 0, 0], ["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["pressed", 7, 20, 0, 0], ["mods", 1], ["released", 7, 20, 0, 0], ["mods", 1], ["layer", 30, 0, 0], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
@@ -63,8 +64,117 @@
 {"case": "behavior/caster alpha2 a grave chord", "events": [["layer", 14, 1, 0], ["mods", 0], ["mods", 0], ["pressed", 7, 53, 0, 0], ["mods", 0], ["layer", 14, 0, 0], ["released", 7, 53, 0, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "behavior/caster shifted alpha2 a grave chord", "events": [["layer", 18, 1, 1], ["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 0, 0], ["mods", 0], ["released", 7, 53, 0, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 4, 0, 0], ["mods", 2], ["released", 7, 4, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "behavior/caster case alpha2 a grave chord", "events": [["layer", 19, 1, 1], ["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 0, 0], ["mods", 0], ["released", 7, 53, 0, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 4, 0, 0], ["mods", 32], ["released", 7, 4, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
-{"case": "behavior/caster roll e a", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
-{"case": "behavior/caster roll s t", "events": [["pressed", 7, 22, 0, 0], ["mods", 0], ["released", 7, 22, 0, 0], ["mods", 0], ["pressed", 7, 23, 0, 0], ["mods", 0], ["released", 7, 23, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster slow roll e a types both letters", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster slow roll s t types both letters", "events": [["pressed", 7, 22, 0, 0], ["mods", 0], ["released", 7, 22, 0, 0], ["mods", 0], ["pressed", 7, 23, 0, 0], ["mods", 0], ["released", 7, 23, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on default", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 27, 32, 0], ["mods", 32], ["released", 7, 27, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 27, 32, 0], ["mods", 32], ["released", 7, 27, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord x on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 27, 7, 0], ["mods", 7], ["released", 7, 27, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on default", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 13, 32, 0], ["mods", 32], ["released", 7, 13, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 13, 32, 0], ["mods", 32], ["released", 7, 13, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 13, 7, 0], ["mods", 7], ["released", 7, 13, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on default", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 25, 32, 0], ["mods", 32], ["released", 7, 25, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 25, 32, 0], ["mods", 32], ["released", 7, 25, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord v on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 25, 7, 0], ["mods", 7], ["released", 7, 25, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on default", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 20, 32, 0], ["mods", 32], ["released", 7, 20, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 20, 32, 0], ["mods", 32], ["released", 7, 20, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord q on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 20, 7, 0], ["mods", 7], ["released", 7, 20, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on default", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 14, 32, 0], ["mods", 32], ["released", 7, 14, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 14, 32, 0], ["mods", 32], ["released", 7, 14, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord k on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 14, 7, 0], ["mods", 7], ["released", 7, 14, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on default", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 29, 32, 0], ["mods", 32], ["released", 7, 29, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 29, 32, 0], ["mods", 32], ["released", 7, 29, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord z on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 29, 7, 0], ["mods", 7], ["released", 7, 29, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on default", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 26, 32, 0], ["mods", 32], ["released", 7, 26, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 26, 32, 0], ["mods", 32], ["released", 7, 26, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord w on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 26, 7, 0], ["mods", 7], ["released", 7, 26, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on default", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on alt_os", "events": [["layer", 1, 1, 1], ["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on alpha1_cp", "events": [["layer", 9, 1, 1], ["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on secondary_alternate_repeat", "events": [["layer", 21, 1, 1], ["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on vim_insert", "events": [["layer", 5, 1, 1], ["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on vim_replace", "events": [["layer", 6, 1, 1], ["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on vim_cmdline", "events": [["layer", 7, 1, 1], ["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on capsword", "events": [["layer", 10, 1, 1], ["pressed", 7, 28, 32, 0], ["mods", 32], ["released", 7, 28, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on capsline", "events": [["layer", 11, 1, 1], ["pressed", 7, 28, 32, 0], ["mods", 32], ["released", 7, 28, 32, 0], ["mods", 0]]}
+{"case": "behavior/caster chord y on mehs", "events": [["layer", 8, 1, 1], ["pressed", 7, 28, 7, 0], ["mods", 7], ["released", 7, 28, 7, 0], ["mods", 0]]}
+{"case": "behavior/caster chord j hold releases first key first", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 226, 0, 0], ["mods", 6], ["mods", 6], ["released", 7, 225, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster chord j hold releases second key first", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 226, 0, 0], ["mods", 6], ["mods", 6], ["released", 7, 225, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster chord k hold releases first key first", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 226, 0, 0], ["mods", 6], ["mods", 6], ["released", 7, 225, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster chord k hold releases second key first", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 226, 0, 0], ["mods", 6], ["mods", 6], ["released", 7, 225, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster chord w hold releases first key first", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["pressed", 7, 226, 0, 0], ["mods", 5], ["mods", 5], ["released", 7, 224, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster chord w hold releases second key first", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["pressed", 7, 226, 0, 0], ["mods", 5], ["mods", 5], ["released", 7, 224, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster chord y hold releases first key first", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["pressed", 7, 224, 0, 0], ["mods", 5], ["mods", 5], ["released", 7, 226, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster chord y hold releases second key first", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["pressed", 7, 224, 0, 0], ["mods", 5], ["mods", 5], ["released", 7, 226, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster vim normal chord grave", "events": [["layer", 2, 1, 1], ["pressed", 7, 53, 0, 0], ["mods", 0], ["released", 7, 53, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster vim normal chord m", "events": [["layer", 2, 1, 1], ["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster vim normal chord z", "events": [["layer", 2, 1, 1], ["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols left pinky taps a semicolon", "events": [["layer", 16, 1, 1], ["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols bottom left pinky taps a semicolon", "events": [["layer", 16, 1, 1], ["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols right pinky taps a colon", "events": [["layer", 16, 1, 1], ["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols bottom right pinky taps a colon", "events": [["layer", 16, 1, 1], ["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols copy left pinky taps a semicolon", "events": [["layer", 24, 1, 1], ["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols copy right pinky taps a colon", "events": [["layer", 24, 1, 1], ["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols at sign on the right ring", "events": [["layer", 16, 1, 1], ["pressed", 7, 31, 2, 0], ["mods", 2], ["released", 7, 31, 2, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols underscore stays on alpha 2 L0", "events": [["layer", 14, 1, 1], ["pressed", 7, 45, 2, 0], ["mods", 2], ["released", 7, 45, 2, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols left pinky hold opens functions", "events": [["layer", 16, 1, 1], ["layer", 28, 1, 0], ["pressed", 7, 64, 0, 0], ["mods", 0], ["released", 7, 64, 0, 0], ["mods", 0], ["layer", 28, 0, 0]]}
+{"case": "behavior/caster symbols right pinky hold opens macros", "events": [["layer", 16, 1, 1], ["layer", 29, 1, 0], ["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0], ["layer", 29, 0, 0], ["pressed", 7, 41, 0, 0], ["mods", 0], ["released", 7, 41, 0, 0], ["mods", 0]]}
+{"case": "behavior/caster symbols pinky holds type nothing themselves", "events": [["layer", 16, 1, 1], ["layer", 28, 1, 0], ["layer", 28, 0, 0], ["layer", 28, 1, 0], ["layer", 28, 0, 0], ["layer", 29, 1, 0], ["layer", 29, 0, 0], ["layer", 29, 1, 0], ["layer", 29, 0, 0]]}
+{"case": "behavior/caster semicolon combo taps a semicolon", "events": [["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster semicolon combo holds append semicolon", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster semicolon combo with shift taps a colon", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 0], ["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster semicolon combo with shift held appends a colon", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 0], ["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster vim normal right pinky colon opens the command line", "events": [["layer", 2, 1, 1], ["layer", 15, 1, 0], ["layer", 16, 1, 0], ["layer", 7, 1, 0], ["pressed", 7, 51, 2, 0], ["mods", 2], ["layer", 16, 0, 0], ["released", 7, 51, 2, 0], ["mods", 0], ["layer", 15, 0, 0]]}
+{"case": "behavior/caster vim normal comma dot combo taps a semicolon", "events": [["layer", 2, 1, 1], ["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "behavior/caster vim normal comma dot combo holds append semicolon", "events": [["layer", 2, 1, 1], ["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "behavior/caster vim replace types the base letters", "events": [["layer", 2, 1, 1], ["pressed", 7, 21, 0, 0], ["mods", 0], ["mods", 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0], ["layer", 6, 1, 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["layer", 6, 0, 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "behavior/caster insert ctrl+c on the c pinky returns to NORMAL", "events": [["layer", 5, 1, 1], ["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["mods", 1], ["pressed", 7, 6, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 6, 0, 0], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0], ["layer", 2, 1, 0], ["layer", 2, 0, 0]]}
 {"case": "behavior/caster cmdline ctrl+c on the c pinky returns to NORMAL", "events": [["layer", 7, 1, 1], ["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["mods", 1], ["pressed", 7, 6, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 6, 0, 0], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0], ["layer", 2, 1, 0], ["layer", 2, 0, 0]]}
@@ -416,35 +526,41 @@
 {"case": "vim_cmdline_layer/34 &trans", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/35 &trans", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "mehs_layer/00 &none", "events": []}
-{"case": "mehs_layer/01 &none", "events": []}
-{"case": "mehs_layer/02 &none", "events": []}
-{"case": "mehs_layer/03 &none", "events": []}
+{"case": "mehs_layer/01 &mc_meh_g", "events": [["pressed", 7, 10, 7, 0], ["mods", 7], ["released", 7, 10, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/02 &mc_meh_d", "events": [["pressed", 7, 7, 7, 0], ["mods", 7], ["released", 7, 7, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/03 &mc_meh_l", "events": [["pressed", 7, 15, 7, 0], ["mods", 7], ["released", 7, 15, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/04 &none", "events": []}
 {"case": "mehs_layer/05 &none", "events": []}
-{"case": "mehs_layer/06 &none", "events": []}
-{"case": "mehs_layer/07 &none", "events": []}
-{"case": "mehs_layer/08 &none", "events": []}
+{"case": "mehs_layer/06 &mc_meh_p", "events": [["pressed", 7, 19, 7, 0], ["mods", 7], ["released", 7, 19, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/07 &mc_meh_o", "events": [["pressed", 7, 18, 7, 0], ["mods", 7], ["released", 7, 18, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/08 &mc_meh_u", "events": [["pressed", 7, 24, 7, 0], ["mods", 7], ["released", 7, 24, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/09 &none", "events": []}
-{"case": "mehs_layer/10 &none", "events": []}
-{"case": "mehs_layer/11 &none", "events": []}
-{"case": "mehs_layer/12 &none", "events": []}
-{"case": "mehs_layer/13 &none", "events": []}
+{"case": "mehs_layer/10 &mc_meh_c", "events": [["pressed", 7, 6, 7, 0], ["mods", 7], ["released", 7, 6, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/11 &mc_meh_s", "events": [["pressed", 7, 22, 7, 0], ["mods", 7], ["released", 7, 22, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/12 &mc_meh_t", "events": [["pressed", 7, 23, 7, 0], ["mods", 7], ["released", 7, 23, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/13 &mc_meh_r", "events": [["pressed", 7, 21, 7, 0], ["mods", 7], ["released", 7, 21, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/14 &none", "events": []}
 {"case": "mehs_layer/15 &none", "events": []}
-{"case": "mehs_layer/16 &none", "events": []}
-{"case": "mehs_layer/17 &none", "events": []}
-{"case": "mehs_layer/18 &none", "events": []}
-{"case": "mehs_layer/19 &none", "events": []}
-{"case": "mehs_layer/20 &none", "events": []}
-{"case": "mehs_layer/21 &none", "events": []}
-{"case": "mehs_layer/22 &none", "events": []}
-{"case": "mehs_layer/23 &none", "events": []}
+{"case": "mehs_layer/16 &mc_meh_n", "events": [["pressed", 7, 17, 7, 0], ["mods", 7], ["released", 7, 17, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/17 &mc_meh_e", "events": [["pressed", 7, 8, 7, 0], ["mods", 7], ["released", 7, 8, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/18 &mc_meh_a", "events": [["pressed", 7, 4, 7, 0], ["mods", 7], ["released", 7, 4, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/19 &mc_meh_i", "events": [["pressed", 7, 12, 7, 0], ["mods", 7], ["released", 7, 12, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/20 &mc_meh_c", "events": [["pressed", 7, 6, 7, 0], ["mods", 7], ["released", 7, 6, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/21 &mt_meh_f LGUI 0", "events": [["pressed", 7, 9, 7, 0], ["mods", 7], ["released", 7, 9, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/21 hold &mt_meh_f LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "mehs_layer/22 &mt_meh_m LGUI 0", "events": [["pressed", 7, 16, 7, 0], ["mods", 7], ["released", 7, 16, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/22 hold &mt_meh_m LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "mehs_layer/23 &mt_meh_h LGUI 0", "events": [["pressed", 7, 11, 7, 0], ["mods", 7], ["released", 7, 11, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/23 hold &mt_meh_h LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "mehs_layer/24 &none", "events": []}
 {"case": "mehs_layer/25 &none", "events": []}
-{"case": "mehs_layer/26 &none", "events": []}
-{"case": "mehs_layer/27 &none", "events": []}
-{"case": "mehs_layer/28 &none", "events": []}
-{"case": "mehs_layer/29 &none", "events": []}
+{"case": "mehs_layer/26 &mt_meh_b LGUI 0", "events": [["pressed", 7, 5, 7, 0], ["mods", 7], ["released", 7, 5, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/26 hold &mt_meh_b LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "mehs_layer/27 &mt_meh_comm LGUI 0", "events": [["pressed", 7, 54, 7, 0], ["mods", 7], ["released", 7, 54, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/27 hold &mt_meh_comm LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "mehs_layer/28 &mt_meh_dot LGUI 0", "events": [["pressed", 7, 55, 7, 0], ["mods", 7], ["released", 7, 55, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/28 hold &mt_meh_dot LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
+{"case": "mehs_layer/29 &mc_meh_i", "events": [["pressed", 7, 12, 7, 0], ["mods", 7], ["released", 7, 12, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/30 &none", "events": []}
 {"case": "mehs_layer/31 &ht_alpha1_cp NAV 0", "events": [["layer", 9, 1, 1]]}
 {"case": "mehs_layer/31 hold &ht_alpha1_cp NAV 0", "events": [["layer", 22, 1, 0], ["layer", 22, 0, 0]]}
@@ -787,10 +903,10 @@
 {"case": "symbols_layer/06 hold &th_perc 0 0", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 34, 2, 0], ["mods", 2], ["released", 7, 34, 2, 0], ["mods", 0]]}
 {"case": "symbols_layer/07 &th_eql 0 0", "events": [["pressed", 7, 46, 0, 0], ["mods", 0], ["released", 7, 46, 0, 0], ["mods", 0]]}
 {"case": "symbols_layer/07 hold &th_eql 0 0", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 46, 0, 0], ["mods", 0], ["released", 7, 46, 0, 0], ["mods", 0]]}
-{"case": "symbols_layer/08 &th_colon_vim 0 0", "events": [["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
-{"case": "symbols_layer/08 hold &th_colon_vim 0 0", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "symbols_layer/08 &kp AT", "events": [["pressed", 7, 31, 2, 0], ["mods", 2], ["released", 7, 31, 2, 0], ["mods", 0]]}
 {"case": "symbols_layer/09 &none", "events": []}
-{"case": "symbols_layer/10 &kp AT", "events": [["pressed", 7, 31, 2, 0], ["mods", 2], ["released", 7, 31, 2, 0], ["mods", 0]]}
+{"case": "symbols_layer/10 &lt FUN SEMICOLON", "events": [["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0]]}
+{"case": "symbols_layer/10 hold &lt FUN SEMICOLON", "events": [["layer", 28, 1, 0], ["layer", 28, 0, 0]]}
 {"case": "symbols_layer/11 &th_caret_z 0 0", "events": [["pressed", 7, 35, 2, 0], ["mods", 2], ["released", 7, 35, 2, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
 {"case": "symbols_layer/11 hold &th_caret_z 0 0", "events": [["pressed", 7, 39, 0, 0], ["mods", 0], ["released", 7, 39, 0, 0], ["mods", 0]]}
 {"case": "symbols_layer/12 &kp DOLLAR", "events": [["pressed", 7, 33, 2, 0], ["mods", 2], ["released", 7, 33, 2, 0], ["mods", 0]]}
@@ -804,9 +920,10 @@
 {"case": "symbols_layer/17 hold &th_minus 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 45, 0, 0], ["mods", 0], ["released", 7, 45, 0, 0], ["mods", 0]]}
 {"case": "symbols_layer/18 &th_plus 0 0", "events": [["pressed", 7, 46, 2, 0], ["mods", 2], ["released", 7, 46, 2, 0], ["mods", 0]]}
 {"case": "symbols_layer/18 hold &th_plus 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 46, 2, 0], ["mods", 2], ["released", 7, 46, 2, 0], ["mods", 0]]}
-{"case": "symbols_layer/19 &lt MACROS UNDER", "events": [["pressed", 7, 45, 2, 0], ["mods", 2], ["released", 7, 45, 2, 0], ["mods", 0]]}
-{"case": "symbols_layer/19 hold &lt MACROS UNDER", "events": [["layer", 29, 1, 0], ["layer", 29, 0, 0]]}
-{"case": "symbols_layer/20 &kp AT", "events": [["pressed", 7, 31, 2, 0], ["mods", 2], ["released", 7, 31, 2, 0], ["mods", 0]]}
+{"case": "symbols_layer/19 &lt_colon_vim MACROS 0", "events": [["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "symbols_layer/19 hold &lt_colon_vim MACROS 0", "events": [["layer", 29, 1, 0], ["layer", 29, 0, 0]]}
+{"case": "symbols_layer/20 &lt FUN SEMICOLON", "events": [["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0]]}
+{"case": "symbols_layer/20 hold &lt FUN SEMICOLON", "events": [["layer", 28, 1, 0], ["layer", 28, 0, 0]]}
 {"case": "symbols_layer/21 &th_lt 0 0", "events": [["pressed", 7, 54, 2, 0], ["mods", 2], ["released", 7, 54, 2, 0], ["mods", 0]]}
 {"case": "symbols_layer/21 hold &th_lt 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 54, 2, 0], ["mods", 2], ["released", 7, 54, 2, 0], ["mods", 0]]}
 {"case": "symbols_layer/22 &th_gt 0 0", "events": [["pressed", 7, 55, 2, 0], ["mods", 2], ["released", 7, 55, 2, 0], ["mods", 0]]}
@@ -821,8 +938,8 @@
 {"case": "symbols_layer/27 hold &th_slash 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 56, 0, 0], ["mods", 0], ["released", 7, 56, 0, 0], ["mods", 0]]}
 {"case": "symbols_layer/28 &th_star 0 0", "events": [["pressed", 7, 37, 2, 0], ["mods", 2], ["released", 7, 37, 2, 0], ["mods", 0]]}
 {"case": "symbols_layer/28 hold &th_star 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 37, 2, 0], ["mods", 2], ["released", 7, 37, 2, 0], ["mods", 0]]}
-{"case": "symbols_layer/29 &lt MACROS UNDER", "events": [["pressed", 7, 45, 2, 0], ["mods", 2], ["released", 7, 45, 2, 0], ["mods", 0]]}
-{"case": "symbols_layer/29 hold &lt MACROS UNDER", "events": [["layer", 29, 1, 0], ["layer", 29, 0, 0]]}
+{"case": "symbols_layer/29 &lt_colon_vim MACROS 0", "events": [["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "symbols_layer/29 hold &lt_colon_vim MACROS 0", "events": [["layer", 29, 1, 0], ["layer", 29, 0, 0]]}
 {"case": "symbols_layer/30 &none", "events": []}
 {"case": "symbols_layer/31 &trans", "events": [["pressed", 7, 114, 0, 0], ["mods", 0], ["released", 7, 114, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "symbols_layer/32 &hlt NUM_CP SPACE", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
@@ -1112,10 +1229,9 @@
 {"case": "symbols_copy_layer/06 hold &th_perc 0 0", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 34, 2, 0], ["mods", 2], ["released", 7, 34, 2, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/07 &th_eql 0 0", "events": [["pressed", 7, 46, 0, 0], ["mods", 0], ["released", 7, 46, 0, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/07 hold &th_eql 0 0", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 46, 0, 0], ["mods", 0], ["released", 7, 46, 0, 0], ["mods", 0]]}
-{"case": "symbols_copy_layer/08 &th_colon_vim 0 0", "events": [["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
-{"case": "symbols_copy_layer/08 hold &th_colon_vim 0 0", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0], ["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "symbols_copy_layer/08 &kp AT", "events": [["pressed", 7, 31, 2, 0], ["mods", 2], ["released", 7, 31, 2, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/09 &none", "events": []}
-{"case": "symbols_copy_layer/10 &kp AT", "events": [["pressed", 7, 31, 2, 0], ["mods", 2], ["released", 7, 31, 2, 0], ["mods", 0]]}
+{"case": "symbols_copy_layer/10 &kp SEMICOLON", "events": [["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/11 &th_caret_z 0 0", "events": [["pressed", 7, 35, 2, 0], ["mods", 2], ["released", 7, 35, 2, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/11 hold &th_caret_z 0 0", "events": [["pressed", 7, 39, 0, 0], ["mods", 0], ["released", 7, 39, 0, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/12 &kp DOLLAR", "events": [["pressed", 7, 33, 2, 0], ["mods", 2], ["released", 7, 33, 2, 0], ["mods", 0]]}
@@ -1129,8 +1245,8 @@
 {"case": "symbols_copy_layer/17 hold &th_minus 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 45, 0, 0], ["mods", 0], ["released", 7, 45, 0, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/18 &th_plus 0 0", "events": [["pressed", 7, 46, 2, 0], ["mods", 2], ["released", 7, 46, 2, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/18 hold &th_plus 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 46, 2, 0], ["mods", 2], ["released", 7, 46, 2, 0], ["mods", 0]]}
-{"case": "symbols_copy_layer/19 &kp UNDER", "events": [["pressed", 7, 45, 2, 0], ["mods", 2], ["released", 7, 45, 2, 0], ["mods", 0]]}
-{"case": "symbols_copy_layer/20 &kp AT", "events": [["pressed", 7, 31, 2, 0], ["mods", 2], ["released", 7, 31, 2, 0], ["mods", 0]]}
+{"case": "symbols_copy_layer/19 &lm_colon_vim", "events": [["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
+{"case": "symbols_copy_layer/20 &kp SEMICOLON", "events": [["pressed", 7, 51, 0, 0], ["mods", 0], ["released", 7, 51, 0, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/21 &th_lt 0 0", "events": [["pressed", 7, 54, 2, 0], ["mods", 2], ["released", 7, 54, 2, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/21 hold &th_lt 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 54, 2, 0], ["mods", 2], ["released", 7, 54, 2, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/22 &th_gt 0 0", "events": [["pressed", 7, 55, 2, 0], ["mods", 2], ["released", 7, 55, 2, 0], ["mods", 0]]}
@@ -1145,7 +1261,7 @@
 {"case": "symbols_copy_layer/27 hold &th_slash 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 56, 0, 0], ["mods", 0], ["released", 7, 56, 0, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/28 &th_star 0 0", "events": [["pressed", 7, 37, 2, 0], ["mods", 2], ["released", 7, 37, 2, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/28 hold &th_star 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0], ["pressed", 7, 37, 2, 0], ["mods", 2], ["released", 7, 37, 2, 0], ["mods", 0]]}
-{"case": "symbols_copy_layer/29 &kp UNDER", "events": [["pressed", 7, 45, 2, 0], ["mods", 2], ["released", 7, 45, 2, 0], ["mods", 0]]}
+{"case": "symbols_copy_layer/29 &lm_colon_vim", "events": [["pressed", 7, 51, 2, 0], ["mods", 2], ["released", 7, 51, 2, 0], ["mods", 0]]}
 {"case": "symbols_copy_layer/30 &none", "events": []}
 {"case": "symbols_copy_layer/31 &trans", "events": [["mods", 0]]}
 {"case": "symbols_copy_layer/32 &kp SPACE", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}

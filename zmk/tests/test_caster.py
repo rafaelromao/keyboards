@@ -10,6 +10,35 @@ import unittest
 
 from native_keymap import ROOT, layers
 
+CONFIG = (ROOT / "zmk/definitions/config.dtsi").read_text()
+COMBOS = (ROOT / "zmk/features/combos.dtsi").read_text()
+CASTER_DTSI = (ROOT / "zmk/definitions/layouts/caster.dtsi").read_text()
+ROMAK_DTSI = (ROOT / "zmk/definitions/layouts/romak.dtsi").read_text()
+DEFINES = dict(re.findall(r"^\s*#define (\w+) ([^\n/]+)", CONFIG + "\n" + COMBOS, re.M))
+
+
+def expand(name):
+    """The numbers a position or layer name stands for (groups expand to their members)."""
+    if name.isdecimal():
+        return [int(name)]
+    return [value for token in DEFINES[name].split() for value in expand(token)]
+
+
+def combo_table(layout_data):
+    """Every combo as {name: (positions, output, layers)}, the layout's output hooks substituted."""
+    hooks = dict(re.findall(r"^#define (LAYOUT_(?:MEHS_)?COMBO_[A-Z_]+_OUTPUT)\s+(.+)$", layout_data, re.M))
+    enabled = "#define LAYOUT_HAS_ALPHA_COMBOS" in layout_data
+    text = COMBOS if enabled else re.sub(r"#ifdef LAYOUT_HAS_ALPHA_COMBOS.*?#endif", "", COMBOS, flags=re.S)
+    table = {}
+    for name, keys, output, layers_ in re.findall(r"^\s*COMBO(?:_IDLE)?\((\w+),\s*([^,]+),\s*([^,]+),\s*([^\)]+?)(?:,\s*\d+)?\)", text, re.M):
+        table[name] = (
+            tuple(value for token in keys.split() for value in expand(token)),
+            hooks.get(output.strip(), output.strip()),
+            {value for token in layers_.split() for value in expand(token)},
+        )
+    return table
+
+
 CASTER = {name: [b.strip() for b in bindings] for name, _, bindings in layers("caster")}
 ROMAK = {name: [b.strip() for b in bindings] for name, _, bindings in layers("romak")}
 
@@ -95,7 +124,24 @@ INSERT = table(
     "&trans &trans &trans &trans &trans &trans",
 )
 
+SYMBOLS_THUMBS = "&none &trans &hlt NUM_CP SPACE &none &trans &none"
+SYMBOLS_COPY_THUMBS = "&none &trans &kp SPACE &kp SPACE &trans &none"
+SYM_ROW_1 = "&none  &mc_tilde  &kp HASH  &th_sqo 0 0  &none  &none  &th_perc 0 0  &th_eql 0 0  &kp AT  &none"
+SYM_ROW_2 = "{l}  &th_caret_z 0 0  &kp DOLLAR  &th_dqo 0 0  &none  &none  &th_qmark 0 0  &th_minus 0 0  &th_plus 0 0  {r}"
+SYM_ROW_3 = "{l}  &th_lt 0 0  &th_gt 0 0  &th_bti 0 0  &none  &none  &th_excl 0 0  &th_slash 0 0  &th_star 0 0  {r}"
+
+
+def symbols(left, right, thumbs):
+    return table(SYM_ROW_1, SYM_ROW_2.format(l=left, r=right), SYM_ROW_3.format(l=left, r=right), thumbs)
+
+
+# Left pinky: ; on tap, Functions on hold. Right pinky: the Vim-aware : on tap, Macros on hold.
+SYMBOLS = symbols("&lt FUN SEMICOLON", "&lt_colon_vim MACROS 0", SYMBOLS_THUMBS)
+SYMBOLS_COPY = symbols("&kp SEMICOLON", "&lm_colon_vim", SYMBOLS_COPY_THUMBS)
+
 CHANGED = {
+    "symbols_layer": SYMBOLS,
+    "symbols_copy_layer": SYMBOLS_COPY,
     "default_layer": ALPHA1,
     "alpha1_cp_layer": ALPHA1,
     "vim_replace_layer": table(
@@ -115,12 +161,88 @@ CHANGED = {
     "vim_insert_layer": INSERT,
     "vim_cmdline_layer": INSERT,
     "mehs_layer": table(
-        "&none  &none  &none  &none  &none  &none  &none  &none  &none  &none",
-        "&none  &none  &none  &none  &none  &none  &none  &none  &none  &none",
-        "&none  &none  &none  &none  &none  &none  &none  &none  &none  &none",
+        "&none  &mc_meh_g  &mc_meh_d  &mc_meh_l  &none  &none  &mc_meh_p  &mc_meh_o  &mc_meh_u  &none",
+        "&mc_meh_c  &mc_meh_s  &mc_meh_t  &mc_meh_r  &none  &none  &mc_meh_n  &mc_meh_e  &mc_meh_a  &mc_meh_i",
+        "&mc_meh_c  &mt_meh_f LGUI 0  &mt_meh_m LGUI 0  &mt_meh_h LGUI 0  &none  &none  &mt_meh_b LGUI 0  &mt_meh_comm LGUI 0  &mt_meh_dot LGUI 0  &mc_meh_i",
         "&none &ht_alpha1_cp NAV 0 &mt_meh_spc LGUI 0 &mt_meh_ent LGUI 0 &ht_alpha1_cp MEDIA 0 &none",
     ),
 }
+
+
+def layer_set(*names):
+    return {value for name in names for value in expand(name)}
+
+
+# (positions, plain output, caps output, MEHS output, hold) per approved chord; the combo
+# names are the Romak mask names (the hooks keep them), see the table in caster.dtsi.
+CHORDS = {
+    "cb_k": ((2, 3), "&kp X", "&kp RS(X)", "&mc_meh_x", None),      # D+L
+    "cb_w": ((12, 13), "&ht_j 0 0", "&kp RS(J)", "&mc_meh_j", ("LSFT", "LALT")),  # T+R
+    "cb_v": ((22, 23), "&kp V", "&kp RS(V)", "&mc_meh_v", None),    # M+H*
+    "cb_x": ((6, 7), "&kp Q", "&kp RS(Q)", "&mc_meh_q", None),      # P+O
+    "cb_z": ((16, 17), "&ht_k 0 0", "&kp RS(K)", "&mc_meh_k", ("LSFT", "LALT")),  # N+E
+    "cb_j": ((26, 27), "&kp Z", "&kp RS(Z)", "&mc_meh_z", None),    # B+,
+    "cb_q": ((11, 12), "&ht_w_ca 0 0", "&kp RS(W)", "&mc_meh_w", ("LCTL", "LALT")),  # S+T
+    "cb_y": ((17, 18), "&ht_y 0 0", "&kp RS(Y)", "&mc_meh_y", ("LALT", "LCTL")),  # E+A
+}
+CAPS_NAME = {"cb_k": "cb_kc", "cb_w": "cb_wc", "cb_v": "cb_vc", "cb_x": "cb_xc", "cb_z": "cb_zc", "cb_j": "cb_jc", "cb_q": "cb_qc", "cb_y": "cb_yc"}
+MEHS_NAME = {name: name.replace("cb_", "cb_meh_") for name in CHORDS}
+
+
+class CasterChordTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.combos = combo_table(CASTER_DTSI)
+
+    def test_d_plus_l_types_x(self):
+        positions, output, layers_ = self.combos["cb_k"]
+        self.assertEqual(positions, (2, 3))  # LTM LTI
+        self.assertEqual(output, "&kp X")
+        self.assertTrue(layer_set("ALPHA1_BASE", "ALTREP2", "VIM_LAYERS_BASE") <= layers_)
+
+    def test_the_eight_chords_type_their_letters_on_every_typing_state(self):
+        typing = layer_set("ALPHA1", "ALT_OS", "ALPHA1_CP", "ALTREP2", "VIM_INSERT", "VIM_REPLACE", "VIM_CMDLINE")
+        for name, (positions, plain, caps, meh, _) in CHORDS.items():
+            with self.subTest(chord=name):
+                got = self.combos[name]
+                self.assertEqual((sorted(got[0]), got[1]), (sorted(positions), plain))
+                self.assertEqual(got[2], typing)
+                got = self.combos[CAPS_NAME[name]]
+                self.assertEqual((sorted(got[0]), got[1]), (sorted(positions), caps))
+                self.assertEqual(got[2], layer_set("CASE_A1", "CPLK_A1"))
+                got = self.combos[MEHS_NAME[name]]
+                self.assertEqual((sorted(got[0]), got[1]), (sorted(positions), meh))
+                self.assertEqual(got[2], layer_set("MEHS"))
+
+    def test_a_chord_hold_is_the_modifiers_of_its_two_home_row_mod_taps(self):
+        base = CASTER["default_layer"]
+        holds = {}
+        for name, hold, _ in re.findall(r"COMBO_MUST_TAP\((\w+)\s*,\s*([^,]+),\s*(&kp \w)\)", COMBOS):
+            holds[name] = tuple(re.findall(r"&kp (\w+)", hold))
+        for name, (positions, plain, _, _, hold) in CHORDS.items():
+            with self.subTest(chord=name):
+                mods = tuple(base[i].split()[1] for i in positions if base[i].startswith("&mt L") and "(" not in base[i])
+                if hold is None:
+                    self.assertFalse(plain.startswith("&ht_"))
+                else:
+                    self.assertEqual(holds[plain.split()[0][1:]], hold)
+                    self.assertEqual(tuple(sorted(mods)), tuple(sorted(hold)))
+
+    def test_every_other_combo_is_the_romak_combo(self):
+        romak = combo_table(ROMAK_DTSI)
+        letters = set(CHORDS) | set(CAPS_NAME.values()) | set(MEHS_NAME.values())
+        self.assertEqual(set(self.combos), set(romak))
+        self.assertEqual(self.combos["cb_semi"][1], "&th_semi_colon 0 0")  # the proposal; Romak keeps &th_semi
+        self.assertEqual(romak["cb_semi"][1], "&th_semi 0 0")
+        self.assertEqual(self.combos["cb_semi"][:1] + self.combos["cb_semi"][2:], romak["cb_semi"][:1] + romak["cb_semi"][2:])
+        for name, combo in romak.items():
+            if name not in letters and name != "cb_semi":
+                with self.subTest(combo=name):
+                    self.assertEqual(self.combos[name], combo)
+        for name in letters:  # the masks and layers are shared; only the outputs differ
+            with self.subTest(letter_combo=name):
+                self.assertEqual(self.combos[name][0], romak[name][0])
+                self.assertEqual(self.combos[name][2], romak[name][2])
 
 
 class CasterTableTests(unittest.TestCase):
@@ -191,14 +313,15 @@ class CasterTableTests(unittest.TestCase):
         symbols = (ROOT / "zmk/features/symbols.dtsi").read_text()
         self.assertRegex(symbols, r"LAYERTAP_TP\(lt_c_ins_vim\s*,\s*&mm_c_ins_vim\)")
 
-    def test_letter_combos_exist_only_where_the_layout_defines_them(self):
+    def test_letter_combos_use_the_same_hooks_in_both_layouts(self):
         caster = (ROOT / "zmk/definitions/layouts/caster.dtsi").read_text()
         romak = (ROOT / "zmk/definitions/layouts/romak.dtsi").read_text()
         combos = (ROOT / "zmk/features/combos.dtsi").read_text()
         self.assertIn("#define LAYOUT_HAS_ALPHA_COMBOS", romak)
-        self.assertNotIn("LAYOUT_HAS_ALPHA_COMBOS", caster)
-        self.assertNotIn("_OUTPUT", caster)
+        self.assertIn("#define LAYOUT_HAS_ALPHA_COMBOS", caster)
         self.assertEqual(combos.count("#ifdef LAYOUT_HAS_ALPHA_COMBOS"), 2)
+        hooks = lambda text: set(re.findall(r"^#define (LAYOUT_(?:MEHS_)?COMBO_\w+_OUTPUT)", text, re.M))
+        self.assertEqual(hooks(caster), hooks(romak))
 
 
 if __name__ == "__main__":

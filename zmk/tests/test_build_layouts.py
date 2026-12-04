@@ -158,18 +158,18 @@ class ZmkLayoutTests(unittest.TestCase):
         self.assertEqual(artifacts, ["diamond_central_left-caster-zmk.uf2"])
         self.assertIn("Layout: caster", result.stdout)
 
-    def test_caster_is_announced_as_partial(self):
+    def test_caster_is_announced_as_zmk_only(self):
         result, _, _, _ = self.run_zmk("rafaelromao/diamond", "cl", "--layout", "caster")
-        self.assertIn("partial", result.stderr)
-        self.assertIn("alpha layers", result.stderr)
-        self.assertIn("#48", result.stderr)
+        self.assertIn("ZMK only", result.stderr)
         self.assertIn("#49", result.stderr)
+        self.assertNotIn("partial", result.stderr)
+        self.assertNotIn("#48", result.stderr)
 
     def test_romak_builds_carry_no_layout_flag_and_no_warning(self):
         result, west, _, _ = self.run_zmk("rafaelromao/diamond", "cl")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("LAYOUT_CASTER", west)
-        self.assertNotIn("partial", result.stderr)
+        self.assertNotIn("caster", result.stderr)
 
     def test_unknown_and_missing_layouts_fail_before_any_build_side_effect(self):
         for args, message in (
@@ -572,7 +572,7 @@ class TestZmkLayoutTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--layout caster", calls)
         self.assertIn("build/zmk-tests-caster", calls)
-        self.assertIn("partial", result.stderr)
+        self.assertIn("ZMK only", result.stderr)
 
     def test_unknown_and_missing_layouts_fail_before_python_runs(self):
         for args, message in (
