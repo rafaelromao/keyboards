@@ -13,7 +13,7 @@ Propose the **Conservative set** for Magic Caster, with V/X/J → Alpha 2 and th
 | A → H | **yes** | Lowers effort a little in both languages (PT+EN −0.08), under either doubled-letter assumption. Takes `aa` (4 to 5 per 100k symbols) off the alt repeat key. |
 | Y → C | **yes** | Neutral in the model (±0.01 effort, 0 to 11 uses per 100k). It is the Caster counterpart of Romak's Y → D and costs only the rare `yy`. Its benefit, avoiding the left-pinky Y then C pair, is not visible to the model. |
 | Shifted I → ' | **yes** | Lowers effort in English (−0.07, 18 to 21 uses per 100k), nothing in Portuguese. `ii` stays a literal repeat; only the shifted `I` changes. |
-| Accent-specific repeat | **keep** (shared, unchanged) | −0.27 effort in Portuguese (28 uses per 100k), 0 in English, no conflicts. |
+| Accent-specific repeat | **keep** (shared, unchanged: `a2_alt_repeat` in `zmk/features/adaptive.dtsi`, on the `ALTREP2` layer that accents and `qu` arm) | −0.27 effort in Portuguese (28 uses per 100k), 0 in English, no conflicts. |
 | V/X/J → Alpha 2 | **keep** (shared, unchanged) | The model never picks it (128 PT pairs per 100k are available), so no gain is measured. V, X and J never double, so it displaces no literal repeat. |
 | R → L | not proposed | The sign flips with the doubled-letter assumption: PT+EN +0.38 effort / +0.094 SFB when `rr` goes through Alpha 2's repeat, −0.72 / −0.035 when `rr` is tapped twice. It displaces 130 PT and 98 EN `rr` per 100k symbols for 11 and 63 uses. |
 | H → R | not proposed | EN only (74 uses, PT 1). Trades +0.20 effort for −0.04 SFB under both assumptions. |
@@ -24,10 +24,10 @@ Propose the **Conservative set** for Magic Caster, with V/X/J → Alpha 2 and th
 The three candidates share Conservative's rules, so what separates them is R → L, H → R, L → H and G → S. Those four are the
 owner's call: they trade a small effort rise for a small SFB fall, and R → L and L → H swing with a habit the model cannot know, namely
 how a doubled letter is typed once the alt repeat key is spoken for. If the owner types `rr` and `ll` by tapping twice, Balanced
-(−0.64 effort, −0.075 SFB in PT+EN) is the best candidate; if the owner uses Alpha 2's repeat for them, Balanced is worse than the baseline
+(−0.64 effort, −0.075 SFB in PT+EN) has the lowest effort of the candidates (Aggressive has the lowest SFB, −0.222, but +1.06 effort); if the owner uses Alpha 2's repeat for them, Balanced is worse than the baseline
 (+0.48, +0.056) and Conservative is the best. Conservative is the only set that is neutral or better under both.
 
-Every difference here is small. The largest, Aggressive in English, is 3.4 effort on about 359 (1%); Conservative moves effort by 0.1 in 369.
+Differences in effort are small: the largest, Aggressive in English, is 3.4 on about 359 (1%), while Conservative moves effort by 0.1 in 369. SFB moves more in relative terms: Aggressive raises English SFB from 0.810% to 1.370% when displaced doubles go through Alpha 2's repeat.
 
 ## What was measured
 
@@ -51,7 +51,7 @@ python3 scripts/alt-repeat-benchmark/report.py      # prints the results block o
   characters). Sizes and hashes are in the first table below.
 - **Settings.** Layouts Doc rules, letters only (the letters, `, . ' ; / - ? !`, no digits or symbols), space not counted, the first
   100,000 symbols of each text. Every layout is typed twice, case folded and case modelled (capitals typed with Shift, caps word and the
-  shifted Alpha 2); the tables use case modelled unless they say otherwise, because shifted I → ' needs capitals.
+  shifted Alpha 2); the text is normalized by LayerBench's `letters` class (NFC, lowercased when folded, curly quotes and dashes mapped to `'` and `-`, everything but letters, `, . ' ; / - ? !` and the languages' own marks dropped, whitespace runs collapsed to one space); the tables use case modelled unless they say otherwise, because shifted I → ' needs capitals.
 - **Reference check.** The reference screenshot (Portuguese, 100k symbols, Layouts Doc letters only) is reproduced by the *Caster literal repeat*
   row, not by the Romak one, to within 0.1% on Effort (368.04 against 368.29), within 0.05 points on SFS (7.55 against 7.50), exactly on layer taps (5.37) and
   within 0.4 points on alternation (52.80 against 53.19). SFB is 1.39 here against 1.09 in the screenshot; the cause is not known (the screenshot's exact LayerBench

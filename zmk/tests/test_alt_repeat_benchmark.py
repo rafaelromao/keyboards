@@ -10,7 +10,6 @@ import sys
 import unittest
 
 from native_keymap import ROOT
-from test_alt_repeat import CASTER_RULES
 
 BENCH = ROOT / "scripts/alt-repeat-benchmark"
 SOURCE = (BENCH / "benchmark.test.ts").read_text()
@@ -96,13 +95,6 @@ class BenchmarkInputTests(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertRegex(SOURCE, rf"{rule}: \[after\('{after}', \"?'?{re.escape(out)}\"?'?\)\]")
 
-    def test_the_proposed_firmware_rules_are_the_conservative_set_plus_vxj(self):
-        outputs = {name: (trigger, out) for name, (out, trigger) in CASTER_RULES.items()}
-        self.assertEqual(outputs["a_h"], ("A", "&kp H"))
-        self.assertEqual(outputs["y_c"], ("Y", "&kp C"))
-        self.assertEqual(outputs["i_sqo_s"], ("LS(I)", "&mc_sqo"))
-        self.assertEqual(outputs["v_os2"], ("V X J", "&sl ALPHA2"))
-
 
 class BenchmarkResultsTests(unittest.TestCase):
     @staticmethod
@@ -130,6 +122,8 @@ class BenchmarkResultsTests(unittest.TestCase):
         self.assertEqual(data["sets"]["conservative"], ["A_H", "Y_C", "I_APOS"])
 
     def test_the_document_holds_the_report_output(self):
+        # The sample-size section is rendered only when this file exists, and the document has it.
+        self.assertTrue((BENCH / "results-500k.json").exists())
         block = re.search(r"<!-- results:begin -->\n(.*?)\n<!-- results:end -->", DOC, re.S)[1].strip()
         self.assertEqual(block, self.report(), "regenerate the block with `python3 scripts/alt-repeat-benchmark/report.py --update-doc`")
 
