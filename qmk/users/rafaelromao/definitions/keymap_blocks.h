@@ -1,8 +1,8 @@
 #pragma once
 
 // Shared 36-position layer blocks, in the order the boards' LAYER() wrappers
-// take them: L1 R1 L2 R2 L3 R3 L4 R4. Romak rows and aliases live in
-// definitions/layouts/romak.h; shared aliases live in keycodes.h.
+// take them: L1 R1 L2 R2 L3 R3 L4 R4. Layout rows and aliases live in
+// definitions/layouts/*.h; shared aliases live in keycodes.h.
 
 // clang-format off
 
@@ -12,13 +12,13 @@
 #define _____3  _______, _______, _______
 
 // --- VIM NORMAL -----------------------------------------------------------
-// The mod-taps here share keycodes with ALPHA1 (HRM_*); taphold.c gives their
-// taps the vim meaning when the key was pressed on this layer.
+// The mod-taps here are the Romak home row on both layouts (ZMK: Caster NORMAL
+// is the Romak NORMAL); taphold.c gives their taps the vim meaning when the key was pressed on this layer.
 #define VIM_NORMAL_L1 XXXXXXX,     KC_B,         KC_E,           KC_W,           XXXXXXX
 #define VIM_NORMAL_R1 XXXXXXX,     KC_G,         VIM_O,          KC_U,           XXXXXXX
-#define VIM_NORMAL_L2 VLT_Q,       HRM_N,        HRM_S,          HRM_R,          XXXXXXX
+#define VIM_NORMAL_L2 VLT_Q,       LCTL_T(KC_N), LALT_T(KC_S),   LSFT_T(KC_R),          XXXXXXX
 #define VIM_NORMAL_R2 XXXXXXX,     LSFT_T(KC_H), LALT_T(KC_J),   LCTL_T(KC_K),   VLT_L
-#define VIM_NORMAL_L3 XXXXXXX,     HRM_F,        HRM_C,          LGUI_T(KC_T),   XXXXXXX
+#define VIM_NORMAL_L3 XXXXXXX,     LSG_T(KC_F),  LSG_T(KC_C),    LGUI_T(KC_T),   XXXXXXX
 #define VIM_NORMAL_R3 XXXXXXX,     VMT_I,        VIM_A,          KC_DOT,         XXXXXXX
 #define VIM_NORMAL_L4 XXXXXXX,     L1_KEY,       VLT_SPC
 #define VIM_NORMAL_R4 R0_KEY,      R1_KEY,       XXXXXXX
@@ -63,26 +63,6 @@
 #define NUM_L4        XXXXXXX,     _______,      _______
 #define NUM_R4        HLT_SYM_SPC, LT_N0,        XXXXXXX
 
-// --- SYMBOLS --------------------------------------------------------------
-#define SYM_L1        XXXXXXX,     MC_TILDE,     KC_HASH,        TH(TH_SQO),     XXXXXXX
-#define SYM_R1        XXXXXXX,     TH(TH_PERC),  TH(TH_EQL),     TH(TH_COLON),   XXXXXXX
-#define SYM_L2        KC_AT,       TH(TH_CARET_Z), KC_DLR,       TH(TH_DQO),     XXXXXXX
-#define SYM_R2        XXXXXXX,     TH(TH_QMARK), TH(TH_MINUS),   TH(TH_PLUS),    LT_UNDER
-#define SYM_L3        XXXXXXX,     TH(TH_LT),    TH(TH_GT),      TH(TH_BTI),     XXXXXXX
-#define SYM_R3        XXXXXXX,     TH(TH_EXCL),  TH(TH_SLASH),   TH(TH_STAR),    XXXXXXX
-#define SYM_L4        XXXXXXX,     _______,      HLT_NUMCP_SPC
-#define SYM_R4        XXXXXXX,     _______,      XXXXXXX
-
-// --- Ç EXTENSION (one-shot after ç) ----------------------------------------
-#define CCEDIL_L1     XXXXX_5
-#define CCEDIL_R1     XXXXXXX,     XXXXXXX,      _______,        _______,        XXXXXXX
-#define CCEDIL_L2     XXXXXXX,     XXXXXXX,      XXXXXXX,        MC_AOTIL,       XXXXXXX
-#define CCEDIL_R2     XXXXXXX,     AC_ATIL,      _______,        XXXXXXX,        XXXXXXX
-#define CCEDIL_L3     XXXXXXX,     XXXXXXX,      XXXXXXX,        MC_OTILES,      XXXXXXX
-#define CCEDIL_R3     XXXXXXX,     AC_OTIL,      _______,        _______,        XXXXXXX
-#define CCEDIL_L4     XXXXXXX,     OSL_A2,       _______
-#define CCEDIL_R4     _______,     _______,      XXXXXXX
-
 // --- NAVIGATION -----------------------------------------------------------
 #define NAV_L1        XXXXXXX,     MC_SWAPPER,   MC_TABS,        MC_LAUNCHER,    XXXXXXX
 #define NAV_R1        XXXXXXX,     KC_TAB,       VIM_ENT,        VIM_ESC,        XXXXXXX
@@ -102,16 +82,6 @@
 #define NUM_CP_R3     NUM_R3
 #define NUM_CP_L4     NUM_L4
 #define NUM_CP_R4     HLT_SYMCP_SPC, LT_N0,      XXXXXXX
-
-// --- SYMBOLS (copy above NAV) ---------------------------------------------
-#define SYM_CP_L1     SYM_L1
-#define SYM_CP_R1     SYM_R1
-#define SYM_CP_L2     SYM_L2
-#define SYM_CP_R2     XXXXXXX,     TH(TH_QMARK), TH(TH_MINUS),   TH(TH_PLUS),    KC_UNDS
-#define SYM_CP_L3     SYM_L3
-#define SYM_CP_R3     SYM_R3
-#define SYM_CP_L4     XXXXXXX,     _______,      KC_SPC
-#define SYM_CP_R4     KC_SPC,      _______,      XXXXXXX
 
 // --- MOUSE / MEDIA --------------------------------------------------------
 #define MEDIA_L1      XXXXXXX,     XXXXXXX,      MS_BTN1,        MS_BTN2,        XXXXXXX

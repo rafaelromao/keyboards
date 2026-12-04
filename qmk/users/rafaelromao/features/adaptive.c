@@ -70,11 +70,13 @@ void adaptive_alt_repeat(void) {
             }
             break;
         case KC_Y:
-            tap_letter(KC_D);
+            tap_letter(LAYOUT_ALT_REPEAT_Y);
             return;
+#ifdef LAYOUT_ALT_REPEAT_H
         case KC_H:
-            execute_keycode(MC_OTILES);
+            execute_keycode(LAYOUT_ALT_REPEAT_H);
             return;
+#endif
         case KC_V:
         case KC_X:
         case KC_J:

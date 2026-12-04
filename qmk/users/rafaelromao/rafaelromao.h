@@ -4,5 +4,9 @@
 
 #include "definitions/layers.h"
 #include "definitions/keycodes.h"
-#include "definitions/layouts/romak.h"
+#ifdef LAYOUT_CASTER
+#    include "definitions/layouts/caster.h"
+#else
+#    include "definitions/layouts/romak.h"
+#endif
 #include "definitions/keymap_blocks.h"

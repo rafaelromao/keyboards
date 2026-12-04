@@ -207,10 +207,7 @@ static bool is_hold_preferred(uint16_t keycode) {
         case HLT_SYM_SPC:
         case HLT_NUMCP_SPC:
         case HLT_SYMCP_SPC:
-        case HT_W:
-        case HT_Q:
-        case HT_Z:
-        case HT_Y:
+        LAYOUT_HOLD_PREFERRED_CHORDS
         case HT_MEH_SPC:
         case HT_MEH_ENT:
         case TH_HYPER_SPC:
