@@ -14,7 +14,12 @@
 
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=scripts/layout.sh
+source "$SCRIPT_DIR/layout.sh"
+
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+LAYOUT="romak"
 QMK_MODULE="modules/qmk/qmk_firmware"
 QMK_HOME="$PROJECT_DIR/$QMK_MODULE"
 QMK_USERSPACE="$PROJECT_DIR/qmk"
@@ -26,14 +31,56 @@ REVISION="0.34.4"
 KEYMAP="rafaelromao"
 
 usage() {
-    echo "Usage: $(basename "$0") <bm40|xd75|all> [-p]"
+    echo "Usage: $(basename "$0") <bm40|xd75|all> [-p] [--layout <romak>]"
     echo
     echo "  bm40   kprepublic/bm40hsrgb/rev1"
     echo "  xd75   xiudi/xd75"
     echo "  all    both boards"
     echo "  -p     pristine build (qmk clean first)"
+    echo "  -l, --layout <layout>  keymap layout (default: romak; caster is not implemented yet)"
     exit 1
 }
+
+# Accept --layout before or after the target, then leave the existing
+# target/getopts contract untouched.
+ARGS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+    --layout)
+        if [[ $# -lt 2 || "$2" == -* ]]; then
+            echo "Missing layout value; only 'romak' is supported." >&2
+            exit 2
+        fi
+        LAYOUT="$2"
+        shift 2
+        ;;
+    --layout=*)
+        LAYOUT="${1#*=}"
+        shift
+        ;;
+    -l)
+        if [[ $# -lt 2 || "$2" == -* ]]; then
+            echo "Missing layout value; only 'romak' is supported." >&2
+            exit 2
+        fi
+        LAYOUT="$2"
+        shift 2
+        ;;
+    -l*)
+        LAYOUT="${1#-l}"
+        shift
+        ;;
+    *)
+        ARGS+=("$1")
+        shift
+        ;;
+    esac
+done
+set -- ${ARGS[@]+"${ARGS[@]}"}
+
+if ! layout_validate "$LAYOUT"; then
+    exit 2
+fi
 
 [[ $# -ge 1 ]] || usage
 TARGET="$1"
@@ -100,7 +147,9 @@ for BOARD in "${BOARDS[@]}"; do
     rm -f "$LOG"
     # With an overlay dir, qmk copies the firmware next to qmk.json; keep it
     # with the ZMK artifacts instead.
-    ARTIFACT_NAME="${BOARD//\//_}_${KEYMAP}"
+    # Default layout keeps the historical artifact name; non-default layouts
+    # get their own name so caches and flashes cannot be confused.
+    ARTIFACT_NAME="${BOARD//\//_}_${KEYMAP}$(layout_suffix "$LAYOUT")"
     for f in "$QMK_USERSPACE/$ARTIFACT_NAME".hex "$QMK_HOME/.build/$ARTIFACT_NAME".hex; do
         if [[ -f "$f" ]]; then
             mv -f "$f" "$ARTIFACTS/$ARTIFACT_NAME.hex"

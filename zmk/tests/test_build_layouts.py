@@ -262,5 +262,171 @@ class BuildEntryPointLayoutTests(unittest.TestCase):
         self.assertIn("romak", result.stdout)
 
 
+class QmkBuildLayoutTests(unittest.TestCase):
+    """qmk-build.sh validates before fetching and isolates non-default artifacts."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        (self.root / "scripts").mkdir()
+        shutil.copy(ROOT / "scripts/qmk-build.sh", self.root / "scripts/qmk-build.sh")
+        shutil.copy(HELPER, self.root / "scripts/layout.sh")
+        (self.root / "modules/qmk/qmk_firmware").mkdir(parents=True)
+        (self.root / "modules/qmk/qmk_firmware/Makefile").write_text("")
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.logs = self.root / "logs"
+        self.logs.mkdir()
+        (self.bin / "git").write_text(
+            "#!/bin/bash\n"
+            'printf "git %s\\n" "$*" >> "$STUB_LOG_DIR/git.log"\n'
+            "exit 0\n"
+        )
+        (self.bin / "make").write_text("#!/bin/bash\nexit 0\n")
+        (self.bin / "qmk").write_text(
+            "#!/bin/bash\n"
+            'printf "qmk %s\\n" "$*" >> "$STUB_LOG_DIR/qmk.log"\n'
+            "if [[ \"$1\" == \"compile\" ]]; then\n"
+            "  board=\"\" keymap=\"\"\n"
+            "  while [[ $# -gt 0 ]]; do\n"
+            "    case \"$1\" in\n"
+            "      -kb) board=\"$2\"; shift 2 ;;\n"
+            "      -km) keymap=\"$2\"; shift 2 ;;\n"
+            "      *) shift ;;\n"
+            "    esac\n"
+            "  done\n"
+            "  mkdir -p \"$QMK_USERSPACE\"\n"
+            "  : > \"$QMK_USERSPACE/${board//\\//_}_${keymap}.hex\"\n"
+            "fi\n"
+            "exit 0\n"
+        )
+        for command in ("git", "make", "qmk"):
+            (self.bin / command).chmod(0o755)
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def run_build(self, *args):
+        for log in ("git.log", "qmk.log"):
+            (self.logs / log).unlink(missing_ok=True)
+        result = subprocess.run(
+            ["bash", "scripts/qmk-build.sh", *args],
+            cwd=self.root,
+            text=True,
+            capture_output=True,
+            env={
+                **os.environ,
+                "PATH": f"{self.bin}:{os.environ['PATH']}",
+                "STUB_LOG_DIR": str(self.logs),
+            },
+        )
+        qmk = (self.logs / "qmk.log").read_text() if (self.logs / "qmk.log").exists() else ""
+        git = (self.logs / "git.log").read_text() if (self.logs / "git.log").exists() else ""
+        artifacts = sorted(path.name for path in (self.root / "build/artifacts").glob("*.hex"))
+        return result, qmk, git, artifacts
+
+    def test_default_build_and_explicit_romak_are_equivalent(self):
+        default, default_qmk, default_git, default_artifacts = self.run_build("bm40")
+        explicit, explicit_qmk, explicit_git, explicit_artifacts = self.run_build("bm40", "--layout", "romak")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertEqual(explicit.returncode, 0, explicit.stderr)
+        self.assertEqual(explicit_qmk, default_qmk)
+        self.assertEqual(explicit_git, default_git)
+        self.assertEqual(explicit_artifacts, default_artifacts)
+        self.assertEqual(default_artifacts, ["kprepublic_bm40hsrgb_rev1_rafaelromao.hex"])
+
+    def test_selector_forms_are_accepted_before_and_after_the_target(self):
+        expected = self.run_build("bm40")[1]
+        for args in (
+            ("bm40", "--layout=romak"),
+            ("bm40", "-l", "romak"),
+            ("--layout", "romak", "bm40"),
+        ):
+            with self.subTest(args=args):
+                result, qmk, _, artifacts = self.run_build(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(qmk, expected)
+                self.assertEqual(artifacts, ["kprepublic_bm40hsrgb_rev1_rafaelromao.hex"])
+
+    def test_caster_and_unknown_layouts_fail_before_side_effects(self):
+        for args, message in (
+            (("bm40", "--layout", "caster"), "not implemented"),
+            (("bm40", "--layout", "qwerty"), "Unknown layout"),
+            (("--layout",), "Missing layout value"),
+        ):
+            with self.subTest(args=args):
+                result, qmk, git, artifacts = self.run_build(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(qmk, "")
+                self.assertEqual(git, "")
+                self.assertEqual(artifacts, [])
+
+    def test_usage_documents_the_selector(self):
+        result = subprocess.run(
+            ["bash", "scripts/qmk-build.sh"], cwd=self.root, text=True, capture_output=True
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--layout", result.stdout)
+        self.assertIn("romak", result.stdout)
+
+
+class QmkWrapperLayoutTests(unittest.TestCase):
+    """qmk.sh rejects bad layouts before starting a podman container."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        (self.root / "scripts").mkdir()
+        shutil.copy(ROOT / "scripts/qmk.sh", self.root / "scripts/qmk.sh")
+        shutil.copy(HELPER, self.root / "scripts/layout.sh")
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.logs = self.root / "logs"
+        self.logs.mkdir()
+        (self.bin / "podman").write_text(
+            "#!/bin/bash\n"
+            'printf "podman %s\\n" "$*" >> "$STUB_LOG_DIR/podman.log"\n'
+            "exit 0\n"
+        )
+        (self.bin / "podman").chmod(0o755)
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def run_qmk(self, *args):
+        (self.logs / "podman.log").unlink(missing_ok=True)
+        result = subprocess.run(
+            ["bash", "scripts/qmk.sh", *args],
+            cwd=self.root,
+            text=True,
+            capture_output=True,
+            env={
+                **os.environ,
+                "PATH": f"{self.bin}:{os.environ['PATH']}",
+                "STUB_LOG_DIR": str(self.logs),
+            },
+        )
+        podman = (self.logs / "podman.log").read_text() if (self.logs / "podman.log").exists() else ""
+        return result, podman
+
+    def test_bad_layouts_fail_before_podman_starts(self):
+        for args, message in (
+            (("bm40", "--layout", "caster"), "not implemented"),
+            (("bm40", "--layout", "qwerty"), "Unknown layout"),
+            (("--layout",), "Missing layout value"),
+        ):
+            with self.subTest(args=args):
+                result, podman = self.run_qmk(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(podman, "")
+
+    def test_romak_still_starts_the_container(self):
+        result, podman = self.run_qmk("bm40", "--layout", "romak")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("podman run", podman)
+
+
 if __name__ == "__main__":
     unittest.main()

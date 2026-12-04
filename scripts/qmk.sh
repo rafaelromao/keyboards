@@ -10,14 +10,59 @@
 #   scripts/qmk.sh bm40         build the BM40 (kprepublic/bm40hsrgb/rev1)
 #   scripts/qmk.sh xd75         build the XD75 (xiudi/xd75)
 #   scripts/qmk.sh all [-p]     build both; -p is a pristine (clean) build
+#   [--layout romak]            select the keymap layout; caster is not implemented yet
 #
 # The build itself is scripts/qmk-build.sh, which runs inside the container.
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=scripts/layout.sh
+source "$SCRIPT_DIR/layout.sh"
+
 IMAGE_NAME="ghcr.io/qmk/qmk_cli:latest"
 VOL_MODULES="zmk-modules-cache"
-PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Validate --layout before pulling the image or creating a container, so a bad
+# selection fails immediately instead of after the podman setup.
+layout_args=("$@")
+index=0
+layout="romak"
+while (( index < ${#layout_args[@]} )); do
+    case "${layout_args[index]}" in
+    --layout)
+        if (( index + 1 >= ${#layout_args[@]} )) || [[ "${layout_args[index + 1]}" == -* ]]; then
+            echo "Missing layout value; only 'romak' is supported." >&2
+            exit 2
+        fi
+        layout="${layout_args[index + 1]}"
+        index=$((index + 2))
+        ;;
+    --layout=*)
+        layout="${layout_args[index]#*=}"
+        index=$((index + 1))
+        ;;
+    -l)
+        if (( index + 1 >= ${#layout_args[@]} )) || [[ "${layout_args[index + 1]}" == -* ]]; then
+            echo "Missing layout value; only 'romak' is supported." >&2
+            exit 2
+        fi
+        layout="${layout_args[index + 1]}"
+        index=$((index + 2))
+        ;;
+    -l*)
+        layout="${layout_args[index]#-l}"
+        index=$((index + 1))
+        ;;
+    *)
+        index=$((index + 1))
+        ;;
+    esac
+done
+if ! layout_validate "$layout"; then
+    exit 2
+fi
 
 # --- 1. Image ---
 if ! podman image exists "$IMAGE_NAME"; then
