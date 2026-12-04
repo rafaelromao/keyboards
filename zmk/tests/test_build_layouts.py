@@ -29,12 +29,15 @@ class LayoutHelperTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "")
 
-    def test_caster_is_rejected_as_unimplemented(self):
+    def test_caster_is_supported(self):
         result = run_helper("layout_validate caster")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("caster", result.stderr)
-        self.assertIn("not implemented", result.stderr)
-        self.assertIn("romak", result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+    def test_the_qmk_make_variable_selects_only_non_default_layouts(self):
+        self.assertEqual(run_helper("layout_qmk_flag caster").stdout, "RR_LAYOUT=caster")
+        self.assertEqual(run_helper("layout_qmk_flag romak").stdout, "")
 
     def test_unknown_layout_is_rejected(self):
         result = run_helper("layout_validate qwerty")
@@ -158,12 +161,10 @@ class ZmkLayoutTests(unittest.TestCase):
         self.assertEqual(artifacts, ["diamond_central_left-caster-zmk.uf2"])
         self.assertIn("Layout: caster", result.stdout)
 
-    def test_caster_is_announced_as_zmk_only(self):
+    def test_caster_builds_print_no_pending_note(self):
         result, _, _, _ = self.run_zmk("rafaelromao/diamond", "cl", "--layout", "caster")
-        self.assertIn("ZMK only", result.stderr)
-        self.assertIn("#49", result.stderr)
-        self.assertNotIn("partial", result.stderr)
-        self.assertNotIn("#48", result.stderr)
+        self.assertNotIn("ZMK only", result.stderr)
+        self.assertNotIn("#49", result.stderr)
 
     def test_romak_builds_carry_no_layout_flag_and_no_warning(self):
         result, west, _, _ = self.run_zmk("rafaelromao/diamond", "cl")
@@ -285,16 +286,13 @@ class BuildEntryPointLayoutTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("--layout caster", result.stdout)
 
-    def test_caster_fails_before_any_build_for_the_qmk_boards_and_all(self):
+    def test_caster_is_forwarded_to_the_qmk_boards_and_all(self):
         for keyboard in ("bm40", "xd75", "all"):
             with self.subTest(keyboard=keyboard):
-                self.marker.unlink(missing_ok=True)
                 result = self.run_b(keyboard, "--layout", "caster")
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("not implemented for QMK", result.stderr)
-                self.assertNotIn("ZMK ", result.stdout)
-                self.assertNotIn("QMK ", result.stdout)
-                self.assertFalse(self.marker.exists())
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("QMK ", result.stdout)
+                self.assertIn("--layout caster", result.stdout)
 
     def test_unknown_layouts_fail_before_zmk_runs(self):
         self.marker.unlink(missing_ok=True)
@@ -403,9 +401,24 @@ class QmkBuildLayoutTests(unittest.TestCase):
                 self.assertEqual(qmk, expected)
                 self.assertEqual(artifacts, ["kprepublic_bm40hsrgb_rev1_rafaelromao.hex"])
 
-    def test_caster_and_unknown_layouts_fail_before_side_effects(self):
+    def test_caster_compiles_with_its_make_variable_and_its_own_artifact(self):
+        result, qmk, _, artifacts = self.run_build("bm40", "--layout", "caster")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("-e RR_LAYOUT=caster", qmk)
+        self.assertEqual(artifacts, ["kprepublic_bm40hsrgb_rev1_rafaelromao-caster.hex"])
+        romak_qmk = self.run_build("bm40")[1]
+        self.assertNotIn("RR_LAYOUT", romak_qmk)
+        self.assertNotIn("-e ", romak_qmk)
+
+    def test_switching_layouts_discards_the_previous_layouts_objects(self):
+        objects = self.root / "modules/qmk/qmk_firmware/.build/obj_kprepublic_bm40hsrgb_rev1_rafaelromao"
+        objects.mkdir(parents=True)
+        (objects / "keymap.o").write_text("")
+        self.run_build("bm40", "--layout", "caster")
+        self.assertFalse((objects / "keymap.o").exists())
+
+    def test_unknown_and_missing_layouts_fail_before_side_effects(self):
         for args, message in (
-            (("bm40", "--layout", "caster"), "not implemented"),
             (("bm40", "--layout", "qwerty"), "Unknown layout"),
             (("--layout",), "Missing layout value"),
         ):
@@ -465,9 +478,13 @@ class QmkWrapperLayoutTests(unittest.TestCase):
         podman = (self.logs / "podman.log").read_text() if (self.logs / "podman.log").exists() else ""
         return result, podman
 
+    def test_caster_starts_the_container_with_the_selector(self):
+        result, podman = self.run_qmk("bm40", "--layout", "caster")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("qmk-build.sh bm40 --layout caster", podman)
+
     def test_bad_layouts_fail_before_podman_starts(self):
         for args, message in (
-            (("bm40", "--layout", "caster"), "not implemented"),
             (("bm40", "--layout", "qwerty"), "Unknown layout"),
             (("--layout",), "Missing layout value"),
         ):
@@ -572,7 +589,7 @@ class TestZmkLayoutTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--layout caster", calls)
         self.assertIn("build/zmk-tests-caster", calls)
-        self.assertIn("ZMK only", result.stderr)
+        self.assertNotIn("ZMK only", result.stderr)
 
     def test_unknown_and_missing_layouts_fail_before_python_runs(self):
         for args, message in (

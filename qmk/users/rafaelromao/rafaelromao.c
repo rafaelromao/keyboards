@@ -13,6 +13,17 @@
 // The custom keycodes, whether pressed on a key, emitted by a combo or run
 // from another feature through execute_keycode().
 bool process_custom(uint16_t keycode, bool pressed) {
+    // &key_repeat and reversed_magic on the Alpha 2 thumbs and bottom row
+    if (keycode == MC_REPEAT || keycode == MC_RMAGIC) {
+        if (pressed) {
+            if (keycode == MC_REPEAT) {
+                adaptive_repeat();
+            } else {
+                adaptive_reversed_magic();
+            }
+        }
+        return true;
+    }
     return process_smart(keycode, pressed) || process_accents(keycode, pressed) || process_shortcuts(keycode, pressed) || process_macros(keycode, pressed) || process_select(keycode, pressed) || process_vim_kc(keycode, pressed);
 }
 

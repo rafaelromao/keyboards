@@ -597,8 +597,6 @@ def main():
     parser.add_argument("--update", action="store_true")
     args = parser.parse_args()
     validate_layout(args.layout)
-    if args.layout == "caster":
-        print("NOTE: layout 'caster' is the ZMK port of Magic Caster; the QMK port is pending (#49).")
     app, build = args.zmk_app.resolve(), args.build_dir.resolve()
     config = build / "config"
     cases, focused = fixture(config, args.layout)

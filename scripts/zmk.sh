@@ -44,7 +44,7 @@ usage() {
     echo "  -r <revision>          Specify the zmk revision (default: $REVISION)."
     echo "  -v                     Enable verbose mode (dump the applied Kconfig)."
     echo "  -p                     Pristine build: wipe the zmk build directory first."
-    echo "  -l, --layout <layout>  Select the keymap layout (default: romak; caster is ZMK only; QMK is pending)."
+    echo "  -l, --layout <layout>  Select the keymap layout (default: romak; or caster)."
     echo "  -n <snippets>          Comma-separated list of snippets (replaces the default: ${DEF_SNIPPETS[*]})."
     echo "  -e <extra_shields>     Comma-separated list of additional shields (default: empty)."
     echo "  -d <flags>             Comma-separated list of extra -D flags (default: empty)."

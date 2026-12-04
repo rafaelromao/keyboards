@@ -173,3 +173,6 @@
 #define SYM_CP_R4     KC_SPC,      _______,      XXXXXXX
 
 // clang-format on
+
+// Layer-taps that stand in for a layer LT() cannot carry; none on Romak.
+#define LAYOUT_HIGH_LAYER_CASES

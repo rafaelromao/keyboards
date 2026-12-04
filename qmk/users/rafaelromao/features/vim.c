@@ -152,7 +152,7 @@ void vim_after_symbol(uint16_t keycode) {
 }
 
 bool process_vim_kc(uint16_t keycode, bool pressed) {
-    if (keycode < VIM_ON || keycode > VIM_ENT) return false;
+    if (keycode < VIM_ON || keycode > VIM_LAST) return false;
     if (!pressed) return true;
     uint8_t mods = get_mods() | get_oneshot_mods();
     switch (keycode) {
@@ -241,6 +241,12 @@ bool process_vim_kc(uint16_t keycode, bool pressed) {
             if (vim.mode == VIM_MODE_CMDLINE) set_normal();
             execute_keycode(KC_ENT);
             break;
+#ifdef LAYOUT_CASTER
+        case VIM_COLON:
+            execute_keycode(KC_COLN);
+            vim_after_symbol(KC_COLN);
+            break;
+#endif
     }
     return true;
 }
@@ -298,7 +304,7 @@ void vim_housekeeping(void) {
 
 // Without vim mode the vim keycodes are just the keys they would type.
 bool process_vim_kc(uint16_t keycode, bool pressed) {
-    if (keycode < VIM_ON || keycode > VIM_ENT) return false;
+    if (keycode < VIM_ON || keycode > VIM_LAST) return false;
     if (!pressed) return true;
     switch (keycode) {
         case VIM_ESC:
@@ -307,6 +313,11 @@ bool process_vim_kc(uint16_t keycode, bool pressed) {
         case VIM_ENT:
             execute_keycode(KC_ENT);
             break;
+#ifdef LAYOUT_CASTER
+        case VIM_COLON:
+            execute_keycode(KC_COLN);
+            break;
+#endif
         case VIM_SFT_V:
             execute_keycode(S(KC_V));
             break;

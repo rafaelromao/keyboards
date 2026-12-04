@@ -1,51 +1,31 @@
 #!/bin/bash
 # Shared build-time layout selection.
 #
-# Romak is the default. Caster is complete for ZMK (alpha layers MC-03, Symbols,
-# MEHS and the alpha combos MC-05) but the QMK port is MC-06 (#49). So the ZMK
-# scripts accept it with a note (layout_validate_zmk) while QMK keeps rejecting
-# it (layout_validate): a QMK build would silently carry Romak key positions.
+# Romak is the default. Caster (Magic Caster) is built for ZMK and QMK alike:
+# ZMK selects it with -DLAYOUT_CASTER through the devicetree preprocessor
+# (layout_dts_flag), QMK with RR_LAYOUT=caster, which the userspace rules.mk
+# turns into -DLAYOUT_CASTER (layout_qmk_flag).
 
 layout_validate() {
     local layout="${1:-}"
     case "$layout" in
-    romak)
-        return 0
-        ;;
-    caster)
-        echo "Layout 'caster' is not implemented for QMK yet; only 'romak' is supported." >&2
-        return 2
-        ;;
-    "")
-        echo "Missing layout value; only 'romak' is supported." >&2
-        return 2
-        ;;
-    *)
-        echo "Unknown layout: '$layout'. Supported layouts: romak (default)." >&2
-        return 2
-        ;;
-    esac
-}
-
-# ZMK builds: romak, or the caster layout, announced on stderr so a build log
-# never reads as a layout that exists for QMK too.
-layout_validate_zmk() {
-    local layout="${1:-}"
-    case "$layout" in
-    caster)
-        echo "NOTE: layout 'caster' is ZMK only; the QMK port is pending (#49)." >&2
+    romak | caster)
         return 0
         ;;
     "")
         echo "Missing layout value; supported layouts: romak (default), caster." >&2
         return 2
         ;;
-    romak) return 0 ;;
     *)
         echo "Unknown layout: '$layout'. Supported layouts: romak (default), caster." >&2
         return 2
         ;;
     esac
+}
+
+# ZMK and QMK accept the same layouts; the ZMK scripts keep their own name.
+layout_validate_zmk() {
+    layout_validate "$@"
 }
 
 # The devicetree preprocessor flag that selects a layout's definitions
@@ -63,4 +43,12 @@ layout_suffix() {
         return 0
     fi
     printf -- '-%s' "$layout"
+}
+
+# The make variable that selects a layout's definitions for `qmk compile -e`
+# (qmk/users/rafaelromao/rules.mk); nothing for the default layout.
+layout_qmk_flag() {
+    case "${1:-}" in
+    caster) printf 'RR_LAYOUT=caster' ;;
+    esac
 }

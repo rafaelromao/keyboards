@@ -31,13 +31,13 @@ REVISION="0.34.4"
 KEYMAP="rafaelromao"
 
 usage() {
-    echo "Usage: $(basename "$0") <bm40|xd75|all> [-p] [--layout <romak>]"
+    echo "Usage: $(basename "$0") <bm40|xd75|all> [-p] [--layout <romak|caster>]"
     echo
     echo "  bm40   kprepublic/bm40hsrgb/rev1"
     echo "  xd75   xiudi/xd75"
     echo "  all    both boards"
     echo "  -p     pristine build (qmk clean first)"
-    echo "  -l, --layout <layout>  keymap layout (default: romak; caster is not implemented yet)"
+    echo "  -l, --layout <layout>  keymap layout (default: romak, or caster)"
     exit 1
 }
 
@@ -48,7 +48,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
     --layout)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -60,7 +60,7 @@ while [[ $# -gt 0 ]]; do
         ;;
     -l)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -138,9 +138,22 @@ for BOARD in "${BOARDS[@]}"; do
     if [[ -n "$PRISTINE" ]]; then
         qmk clean
     fi
+    # QMK does not rebuild objects when only a make variable changes, so a
+    # build for another layout than the last one (or an unmarked one) starts
+    # from clean objects.
+    BUILD_OBJ="$QMK_HOME/.build/obj_${BOARD//\//_}_${KEYMAP}"
+    LAYOUT_MARK="$BUILD_OBJ/.rr-layout"
+    if [[ -d "$BUILD_OBJ" && "$(cat "$LAYOUT_MARK" 2>/dev/null)" != "$LAYOUT" ]]; then
+        rm -rf "$BUILD_OBJ"
+    fi
+    QMK_LAYOUT_ARGS=()
+    LAYOUT_FLAG="$(layout_qmk_flag "$LAYOUT")"
+    if [[ -n "$LAYOUT_FLAG" ]]; then
+        QMK_LAYOUT_ARGS=(-e "$LAYOUT_FLAG")
+    fi
     LOG="$(mktemp)"
     set +e
-    qmk compile -kb "$BOARD" -km "$KEYMAP" 2>&1 | tee "$LOG"
+    qmk compile -kb "$BOARD" -km "$KEYMAP" ${QMK_LAYOUT_ARGS[@]+"${QMK_LAYOUT_ARGS[@]}"} 2>&1 | tee "$LOG"
     STATUS=${PIPESTATUS[0]}
     set -e
     SIZE_LINE="$(grep -E 'firmware size|The firmware is too large' "$LOG" | tail -1 || true)"
@@ -149,8 +162,13 @@ for BOARD in "${BOARDS[@]}"; do
     # with the ZMK artifacts instead.
     # Default layout keeps the historical artifact name; non-default layouts
     # get their own name so artifacts of different layouts cannot be confused.
-    ARTIFACT_NAME="${BOARD//\//_}_${KEYMAP}$(layout_suffix "$LAYOUT")"
-    for f in "$QMK_USERSPACE/$ARTIFACT_NAME".hex "$QMK_HOME/.build/$ARTIFACT_NAME".hex; do
+    # qmk always names the hex <board>_<keymap>; rename it for other layouts.
+    BUILT_NAME="${BOARD//\//_}_${KEYMAP}"
+    ARTIFACT_NAME="$BUILT_NAME$(layout_suffix "$LAYOUT")"
+    if [[ $STATUS -eq 0 && -d "$BUILD_OBJ" ]]; then
+        printf '%s' "$LAYOUT" > "$LAYOUT_MARK"
+    fi
+    for f in "$QMK_USERSPACE/$BUILT_NAME".hex "$QMK_HOME/.build/$BUILT_NAME".hex; do
         if [[ -f "$f" ]]; then
             mv -f "$f" "$ARTIFACTS/$ARTIFACT_NAME.hex"
             break
