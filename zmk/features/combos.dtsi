@@ -131,25 +131,25 @@
          * shared their keys with cb_cancel and cb_meh_ent on the caps layers and
          * ZMK only ever fired the earlier combo.
          */
-        COMBO(cb_k,             LTM LTI,         LAYOUT_COMBO_K_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-        COMBO(cb_w,             LHM LHI,         LAYOUT_COMBO_W_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-        COMBO(cb_v,             LBI LBM,         LAYOUT_COMBO_V_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-        COMBO(cb_q,             LHR LHM,         LAYOUT_COMBO_Q_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_k,             LTM LTI,         LAYOUT_COMBO_K_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_w,             LHM LHI,         LAYOUT_COMBO_W_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_v,             LBI LBM,         LAYOUT_COMBO_V_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_q,             LHR LHM,         LAYOUT_COMBO_Q_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
 
-        COMBO(cb_kc,            LTM LTI,         LAYOUT_COMBO_K_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
-        COMBO(cb_wc,            LHM LHI,         LAYOUT_COMBO_W_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
-        COMBO(cb_vc,            LBI LBM,         LAYOUT_COMBO_V_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
-        COMBO(cb_qc,            LHR LHM,         LAYOUT_COMBO_Q_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
+        COMBO(cb_kc,            LTM LTI,         LAYOUT_COMBO_K_CAPS_OUTPUT, CASE_A1 CPLK_A1)
+        COMBO(cb_wc,            LHM LHI,         LAYOUT_COMBO_W_CAPS_OUTPUT, CASE_A1 CPLK_A1)
+        COMBO(cb_vc,            LBI LBM,         LAYOUT_COMBO_V_CAPS_OUTPUT, CASE_A1 CPLK_A1)
+        COMBO(cb_qc,            LHR LHM,         LAYOUT_COMBO_Q_CAPS_OUTPUT, CASE_A1 CPLK_A1)
 
-        COMBO(cb_x,             RTI RTM,         LAYOUT_COMBO_X_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-        COMBO(cb_z,             RHI RHM,         LAYOUT_COMBO_Z_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-        COMBO(cb_j,             RBI RBM,         LAYOUT_COMBO_J_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
-        COMBO(cb_y,             RHM RHR,         LAYOUT_COMBO_Y_OUTPUT,       ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_x,             RTI RTM,         LAYOUT_COMBO_X_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_z,             RHI RHM,         LAYOUT_COMBO_Z_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_j,             RBI RBM,         LAYOUT_COMBO_J_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+        COMBO(cb_y,             RHM RHR,         LAYOUT_COMBO_Y_OUTPUT,      ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
 
-        COMBO(cb_xc,            RTI RTM,         LAYOUT_COMBO_X_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
-        COMBO(cb_zc,            RHI RHM,         LAYOUT_COMBO_Z_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
-        COMBO(cb_jc,            RBI RBM,         LAYOUT_COMBO_J_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
-        COMBO(cb_yc,            RHM RHR,         LAYOUT_COMBO_Y_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
+        COMBO(cb_xc,            RTI RTM,         LAYOUT_COMBO_X_CAPS_OUTPUT, CASE_A1 CPLK_A1)
+        COMBO(cb_zc,            RHI RHM,         LAYOUT_COMBO_Z_CAPS_OUTPUT, CASE_A1 CPLK_A1)
+        COMBO(cb_jc,            RBI RBM,         LAYOUT_COMBO_J_CAPS_OUTPUT, CASE_A1 CPLK_A1)
+        COMBO(cb_yc,            RHM RHR,         LAYOUT_COMBO_Y_CAPS_OUTPUT, CASE_A1 CPLK_A1)
 #endif
 
         COMBO(cb_grv_vim,       LTM LTI,         &kp GRAVE,              VIM_LAYERS_VIM)

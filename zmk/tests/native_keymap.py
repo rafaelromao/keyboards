@@ -313,7 +313,8 @@ def fixture(directory, layout="romak"):
 
         # The same transitions on the shifted and caps-case layers.
         for layer, suffix in (("shifted_alpha2_layer", "shifted"), ("case_alpha2_layer", "case")):
-            start(f"caster {suffix} alpha2 cedilla a tilde", None)
+            shift_key = (7, 0xE1, 0) if suffix == "shifted" else (7, 0xE5, 0)
+            start(f"caster {suffix} alpha2 cedilla a tilde", [(7, 54, 96), tilde, shift_key, a])
             go(layer)
             for position in (22, 6):
                 tap(position)
@@ -325,7 +326,8 @@ def fixture(directory, layout="romak"):
         chord(17, 18)
         finish()
         for layer, suffix in (("shifted_alpha2_layer", "shifted"), ("case_alpha2_layer", "case")):
-            start(f"caster {suffix} alpha2 a grave chord", None)
+            shift_key = (7, 0xE1, 0) if suffix == "shifted" else (7, 0xE5, 0)
+            start(f"caster {suffix} alpha2 a grave chord", [grave, shift_key, a])
             go(layer)
             chord(17, 18)
             finish()
@@ -444,8 +446,6 @@ def main():
         if name in focused:
             expected = focused[name]
             pressed = [tuple(event[1:4]) for event in group if event[0] == "pressed"]
-            if expected is None:
-                continue  # shifted and case variants are reviewed in the snapshot
             if isinstance(expected, dict) and "presses" in expected:
                 layer_on = [event for event in group if event[0] == "layer" and event[1] == expected["layer_on"] and event[2] == 1]
                 if pressed != expected["presses"] or not layer_on:
