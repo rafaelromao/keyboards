@@ -46,7 +46,12 @@
 #define LAYOUT_INSERT_ROW_2 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
 #define LAYOUT_INSERT_ROW_3 &trans &trans &mt_c_ins_vim SGUI 0 &trans &trans &trans &trans &trans &trans &trans
 
-/* Layout-specific outputs; combo masks, chords and ordering stay shared. */
+/*
+ * Layout-specific outputs; combo masks, chords and ordering stay shared. The
+ * alpha letter combos are compiled only for a layout that defines this: their
+ * chord positions and outputs are layout data (Caster gets its own in MC-05).
+ */
+#define LAYOUT_HAS_ALPHA_COMBOS
 #define LAYOUT_COMBO_K_OUTPUT &kp K
 #define LAYOUT_COMBO_W_OUTPUT &ht_w 0 0
 #define LAYOUT_COMBO_V_OUTPUT &kp V

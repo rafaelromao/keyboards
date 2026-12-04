@@ -121,6 +121,7 @@
 
         COMBO(cb_semi,          RBM RBR,         &th_semi 0 0,           ALPHA1_LAYERS NUM_LAYERS VIM_LAYERS)
 
+#ifdef LAYOUT_HAS_ALPHA_COMBOS
         /*
          * The letter chords come in two groups because the layers spell their
          * letters differently: the bases and ALTREP2 (armed for a second after
@@ -149,6 +150,7 @@
         COMBO(cb_zc,            RHI RHM,         LAYOUT_COMBO_Z_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
         COMBO(cb_jc,            RBI RBM,         LAYOUT_COMBO_J_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
         COMBO(cb_yc,            RHM RHR,         LAYOUT_COMBO_Y_CAPS_OUTPUT,  CASE_A1 CPLK_A1)
+#endif
 
         COMBO(cb_grv_vim,       LTM LTI,         &kp GRAVE,              VIM_LAYERS_VIM)
         COMBO(cb_x_vim,         RTI RTM,         &lm_x_vim,              VIM_LAYERS_VIM)
@@ -163,6 +165,7 @@
 
         COMBO(cb_reset_zoom,    LHR LHM,         &mc_reset_zoom,         SHORTS)
 
+#ifdef LAYOUT_HAS_ALPHA_COMBOS
         COMBO(cb_meh_k,         LTI LTM,         LAYOUT_MEHS_COMBO_K_OUTPUT, MEHS)
         COMBO(cb_meh_w,         LHI LHM,         LAYOUT_MEHS_COMBO_W_OUTPUT, MEHS)
         COMBO(cb_meh_v,         LBI LBM,         LAYOUT_MEHS_COMBO_V_OUTPUT, MEHS)
@@ -171,6 +174,7 @@
         COMBO(cb_meh_j,         RBI RBM,         LAYOUT_MEHS_COMBO_J_OUTPUT, MEHS)
         COMBO(cb_meh_q,         LHR LHM,         LAYOUT_MEHS_COMBO_Q_OUTPUT, MEHS)
         COMBO(cb_meh_y,         RHR RHM,         LAYOUT_MEHS_COMBO_Y_OUTPUT, MEHS)
+#endif
         COMBO(cb_numbers_cl,    LBM LBR,         &tc_num_word_cp,        MEHS)
         COMBO(cb_numbers_cr,    RBM RBR,         &tc_num_word_cp,        MEHS)
         COMBO(cb_meh_spc_mc,    LHR LHM LHI,     &mc_meh_space,          MEHS)

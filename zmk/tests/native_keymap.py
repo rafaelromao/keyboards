@@ -2,7 +2,7 @@
 """Exercise every safe binding of the real keymap through native ZMK.
 
 Run in the ZMK toolchain with --zmk-app, --modules-dir, --build-dir and
---layout (romak is the default and the only implemented layout).
+--layout (romak is the default; caster is partial, see zmk/tests/README.md).
 --update intentionally regenerates the checked-in HID snapshots. Production
 keymap files are copied without secret.dtsi; private macros never enter tests.
 """
@@ -26,20 +26,29 @@ LAYOUTS = {
         "layout_data": ROOT / "zmk/definitions/layouts/romak.dtsi",
         "keymap_rel": Path("definitions/keymap.dtsi"),
         "snapshot": SNAPSHOT,
+        "cpp_flags": [],
+    },
+    "caster": {
+        "definitions": ROOT / "zmk/definitions",
+        "features": ROOT / "zmk/features",
+        "keymap": ROOT / "zmk/definitions/keymap.dtsi",
+        "layout_data": ROOT / "zmk/definitions/layouts/caster.dtsi",
+        "keymap_rel": Path("definitions/keymap.dtsi"),
+        "snapshot": Path(__file__).with_name("keymap.caster.snapshot.jsonl"),
+        # The same devicetree preprocessor flag scripts/zmk.sh gives west.
+        "cpp_flags": ["-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER"],
     },
 }
 UNSAFE = {"bootloader", "sys_reset"}
 
 
 def validate_layout(layout):
-    if layout == "caster":
-        raise SystemExit("Layout 'caster' is not implemented yet; only 'romak' is supported.")
     if not layout:
-        raise SystemExit("Missing layout value; only 'romak' is supported.")
+        raise SystemExit("Missing layout value; supported layouts: romak (default), caster.")
     try:
         return LAYOUTS[layout]
     except KeyError:
-        raise SystemExit(f"Unknown layout: '{layout}'. Supported layouts: romak (default).") from None
+        raise SystemExit(f"Unknown layout: '{layout}'. Supported layouts: romak (default), caster.") from None
 
 
 def snapshot_path(layout="romak"):
@@ -114,13 +123,17 @@ def fixture(directory, layout="romak"):
         tap(wait, release_delay=1600)
 
     dot, space, a, b, shifted_a = (7, 0x37, 0), (7, 0x2C, 0), (7, 4, 0), (7, 5, 0), (7, 4, 2)
+    # The positions of a, b and the magic key differ per layout; everything the
+    # scenarios press on the thumbs and the shared layers is the same.
+    caster = layout == "caster"
+    A, B, MAGIC = (18, 26, 23) if caster else (17, 1, 26)
     for name, extra in (("sentence", []), ("sentence ignores shift", [34]), ("sentence ignores repeated shift", [34, 34])):
         start(name, [dot, space, shifted_a, b])
-        for position in [28, 32, *extra, 17, 1]:
+        for position in [28, 32, *extra, A, B]:
             tap(position)
         finish()
     start("sentence repeat", [dot, space, shifted_a, (7, 0x0B, 0)])
-    for position in [28, 32, 17, 31]:
+    for position in [28, 32, A, 31]:
         tap(position)
     finish()
     start("sentence number hold", [dot, space, (7, 0x24, 0), a])
@@ -129,17 +142,17 @@ def fixture(directory, layout="romak"):
     events.append("ZMK_MOCK_PRESS(0,32,200)")
     tap(6)
     events.append("ZMK_MOCK_RELEASE(0,32,10)")
-    tap(17)
+    tap(A)
     finish()
     start("sentence accent", [dot, space, (7, 0x34, 0), (7, 0xE1, 0), a, b])
-    for position in [28, 32, 33, 17, 1]:
+    for position in [28, 32, 33, A, B]:
         tap(position)
     finish()
     start("sentence num word", [dot, space, (7, 0x24, 0), space, a])
     tap(28)
     tap(32)
     events.extend(["ZMK_MOCK_PRESS(0,21,10)", "ZMK_MOCK_PRESS(0,22,10)", "ZMK_MOCK_RELEASE(0,21,10)", "ZMK_MOCK_RELEASE(0,22,10)"])
-    for position in [6, 32, 17]:
+    for position in [6, 32, A]:
         tap(position)
     finish()
     # A sticky shift is not spent by the Alpha 2 thumb, so it used to be
@@ -149,15 +162,15 @@ def fixture(directory, layout="romak"):
         tap(position)
     finish()
     start("magic vowel", [a, (7, 0x19, 0)])
-    tap(17)
-    tap(26)
+    tap(A)
+    tap(MAGIC)
     finish()
     start("alternate repeat", [a, (7, 0x0B, 0)])
-    tap(17)
+    tap(A)
     tap(31)
     finish()
     start("caps word", [(7, 0xE1, 0), (7, 4, 0x20), (7, 5, 0x20)])
-    for position in [34, 34, 17, 1]:
+    for position in [34, 34, A, B]:
         tap(position)
     finish()
     start("media hold", [(7, 0x2B, 0)])
@@ -182,7 +195,7 @@ def fixture(directory, layout="romak"):
 
     for name, thumb in (("left", 31), ("right", 34)):
         start(f"mehs {name} outer thumb tap opens the typing copy", [a, b])
-        for position in [mehs, thumb, 17, 1]:
+        for position in [mehs, thumb, A, B]:
             tap(position)
         finish()
     start("mehs typing copy keeps NUM", [(7, 0x24, 0), a])
@@ -191,7 +204,7 @@ def fixture(directory, layout="romak"):
     events.append("ZMK_MOCK_PRESS(0,32,200)")
     tap(6)  # N7 on NUM
     events.append("ZMK_MOCK_RELEASE(0,32,10)")
-    tap(17)
+    tap(A)
     finish()
     start("mehs typing copy keeps NAV", [nav_left, a])
     for position in [mehs, 31]:
@@ -199,32 +212,34 @@ def fixture(directory, layout="romak"):
     events.append("ZMK_MOCK_PRESS(0,31,200)")
     tap(16)  # Left on NAV
     events.append("ZMK_MOCK_RELEASE(0,31,10)")
-    tap(17)
+    tap(A)
     finish()
-    start("mehs typing copy keeps base combos", [(7, 0x0E, 0), a])
-    for position in [mehs, 31]:
-        tap(position)
-    chord(2, 3)  # K
-    tap(17)
-    finish()
-    start("mehs outer thumb hold opens NAV, not the copy", [nav_left, meh_a])
+    if not caster:  # Caster has no alpha letter combos yet (MC-05)
+        start("mehs typing copy keeps base combos", [(7, 0x0E, 0), a])
+        for position in [mehs, 31]:
+            tap(position)
+        chord(2, 3)  # K
+        tap(A)
+        finish()
+    meh_letter = [] if caster else [meh_a]  # Caster MEHS letters are inert until MC-05
+    start("mehs outer thumb hold opens NAV, not the copy", [nav_left, *meh_letter])
     tap(mehs)
     events.append("ZMK_MOCK_PRESS(0,31,200)")
     tap(16)
     events.append("ZMK_MOCK_RELEASE(0,31,10)")
-    tap(17)
+    tap(A)
     finish()
     start("mehs typing copy survives Enter", [a, enter, a])
-    for position in [mehs, 31, 17]:
+    for position in [mehs, 31, A]:
         tap(position)
     chord(17, 18, 33)
-    tap(17)
+    tap(A)
     finish()
-    start("mehs typing copy ends on Esc", [a, esc, meh_a])
-    for position in [mehs, 31, 17]:
+    start("mehs typing copy ends on Esc", [a, esc, *meh_letter])
+    for position in [mehs, 31, A]:
         tap(position)
     chord(1, 2)
-    tap(17)
+    tap(A)
     finish()
     start("mehs o+u is Backspace", [(7, 0x2A, 0)])
     tap(mehs)
@@ -234,16 +249,13 @@ def fixture(directory, layout="romak"):
     # Arm BASE from SHORTS, release both pinkies, then hold a modifier through
     # the letter. The modifier press must not spend the sticky layer. BASE's
     # mod positions must stay the same regardless of ALT_OS.
-    for name, macos, modifier_position, modifier in (
-        ("base one-shot Linux Ctrl hold on N", False, 11, 0x01),
-        ("base one-shot macOS Ctrl hold on N", True, 11, 0x01),
-        ("base one-shot Linux Shift+GUI hold on F", False, 21, 0x0A),
-        ("base one-shot macOS Shift+GUI hold on F", True, 21, 0x0A),
-        ("base one-shot Linux Ctrl hold on E", False, 18, 0x01),
-        ("base one-shot macOS Ctrl hold on E", True, 18, 0x01),
-        ("base one-shot Linux Shift+GUI hold on C", False, 22, 0x0A),
-        ("base one-shot macOS Shift+GUI hold on C", True, 22, 0x0A),
-    ):
+    base_letters = {11: "S", 21: "F", 18: "A", 22: "M"} if caster else {11: "N", 21: "F", 18: "E", 22: "C"}
+    base_cases = [
+        (f"base one-shot {'macOS' if macos else 'Linux'} {mod_name} hold on {base_letters[position]}", macos, position, modifier)
+        for position, modifier, mod_name in ((11, 0x01, "Ctrl"), (21, 0x0A, "Shift+GUI"), (18, 0x01, "Ctrl"), (22, 0x0A, "Shift+GUI"))
+        for macos in (False, True)
+    ]
+    for name, macos, modifier_position, modifier in base_cases:
         start(name, {
             "letter": (7, 0x14),
             "held_mod": modifier,
@@ -258,6 +270,87 @@ def fixture(directory, layout="romak"):
         events.extend(("ZMK_MOCK_PRESS(0,0,10)", "ZMK_MOCK_RELEASE(0,0,10)"))  # Q on BASE
         events.append(f"ZMK_MOCK_RELEASE(0,{modifier_position},10)")
         finish()
+
+    if caster:
+        names = [layer for layer, _, _ in all_layers]
+
+        def go(layer):  # &to: that layer on top of the default one, nothing else
+            tap(36 + names.index(layer))
+
+        def roll(*positions):  # overlapping presses, released in the same order
+            events.extend(f"ZMK_MOCK_PRESS(0,{position},10)" for position in positions)
+            events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in positions)
+
+        q, u, o, e, h, v, r, s, t = (7, 0x14, 0), (7, 0x18, 0), (7, 0x12, 0), (7, 8, 0), (7, 0x0B, 0), (7, 0x19, 0), (7, 0x15, 0), (7, 0x16, 0), (7, 0x17, 0)
+        tilde, grave, apostrophe = (7, 0x35, 2), (7, 0x35, 0), (7, 0x34, 0)
+        cedilla = (7, 0x36, 0x40)  # AltGr+comma on Linux
+
+        # Alpha 2 is one tap away on R0 and reached from the base layer.
+        for name, keys, expected in (
+            ("caster alpha2 qu", [33, 2], [q, u]),
+            ("caster alpha2 a tilde", [33, 6], [tilde, a]),
+            ("caster alpha2 o acute", [33, 7], [apostrophe, o]),
+            ("caster alpha2 o tilde", [33, 16], [tilde, o]),
+            ("caster alpha2 literal repeat", [A, 33, 34], [a, a]),
+            ("caster alpha2 V* after a is h", [A, 33, 23], [a, h]),
+            ("caster H* defaults to h", [MAGIC], [h]),
+            # Alpha 3, the one-shot layer after ç.
+            ("caster cedilla a tilde", [33, 22, 6], [cedilla, tilde, a]),
+            ("caster cedilla o tilde", [33, 22, 16], [cedilla, tilde, o]),
+            ("caster cedilla falls through to a", [33, 22, A], [cedilla, a]),
+            ("caster cedilla falls through to o", [33, 22, 7], [cedilla, o]),
+            ("caster cedilla falls through to u", [33, 22, 8], [cedilla, u]),
+            ("caster cedilla falls through to comma", [33, 22, 27], [cedilla, (7, 0x36, 0)]),
+            ("caster cedilla falls through to dot", [33, 22, 28], [cedilla, dot]),
+            # L1 re-arms Alpha 2 under the one-shot: the o that fell through is now ó.
+            ("caster cedilla L1 reactivates Alpha 2", [33, 22, 31, 7], [cedilla, apostrophe, o]),
+            ("caster typing continues after cedilla", [33, 22, A, A], [cedilla, a, a]),
+        ):
+            start(name, expected)
+            for position in keys:
+                tap(position)
+            finish()
+
+        # The same transitions on the shifted and caps-case layers.
+        for layer, suffix in (("shifted_alpha2_layer", "shifted"), ("case_alpha2_layer", "case")):
+            start(f"caster {suffix} alpha2 cedilla a tilde", None)
+            go(layer)
+            for position in (22, 6):
+                tap(position)
+            finish()
+
+        # À is the right middle+ring home chord on every Alpha 2 layer.
+        start("caster alpha2 a grave chord", [grave, a])
+        tap(33)
+        chord(17, 18)
+        finish()
+        for layer, suffix in (("shifted_alpha2_layer", "shifted"), ("case_alpha2_layer", "case")):
+            start(f"caster {suffix} alpha2 a grave chord", None)
+            go(layer)
+            chord(17, 18)
+            finish()
+
+        # No letter combo is compiled: rolls type both letters.
+        start("caster roll e a", [e, a])
+        roll(17, 18)
+        finish()
+        start("caster roll s t", [s, t])
+        roll(11, 12)
+        finish()
+
+        # Vim: REPLACE types the Caster base, INSERT and CMDLINE keep Ctrl+C.
+        start("caster vim replace types the base letters", [r, a])
+        tap(38)  # VIM_NORMAL
+        tap(13, release_delay=300)  # r; let its macro arm REPLACE
+        tap(A)
+        finish()
+        for layer in ("vim_insert_layer", "vim_cmdline_layer"):
+            start(f"caster {layer.split('_')[1]} ctrl+c on the c pinky returns to NORMAL", {"presses": [(7, 0xE0, 0), (7, 6, 0)], "layer_on": 2})
+            go(layer)
+            events.append("ZMK_MOCK_PRESS(0,11,350)")  # Ctrl on the s home key
+            tap(10)
+            events.append("ZMK_MOCK_RELEASE(0,11,10)")
+            finish()
 
     for index, (name, _, bindings) in enumerate(all_layers):
         for position, binding in enumerate(bindings):
@@ -308,12 +401,14 @@ def main():
     parser.add_argument("--update", action="store_true")
     args = parser.parse_args()
     validate_layout(args.layout)
+    if args.layout == "caster":
+        print("WARNING: layout 'caster' is partial: alpha layers only; Symbols, MEHS letters and alpha combos are pending (#48).")
     app, build = args.zmk_app.resolve(), args.build_dir.resolve()
     config = build / "config"
     cases, focused = fixture(config, args.layout)
     defaults = re.search(r"^DEF_MODULES=\((.*?)\)$", (ROOT / "scripts/zmk.sh").read_text(), re.M)[1].split()
     modules = [args.modules_dir.resolve() / name for name in defaults] + [ROOT / "zmk/tests/native"]
-    command = ["west", "build", "-s", str(app), "-d", str(build / "firmware"), "-b", "native_sim//zmk_test_mock", "--", f"-DZMK_CONFIG={config}", f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}", "-DCONFIG_ASSERT=y"]
+    command = ["west", "build", "-s", str(app), "-d", str(build / "firmware"), "-b", "native_sim//zmk_test_mock", "--", f"-DZMK_CONFIG={config}", f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}", "-DCONFIG_ASSERT=y", *validate_layout(args.layout)["cpp_flags"]]
     with (build / "build.log").open("w") as log:
         result = subprocess.run(command, cwd=app, stdout=log, stderr=subprocess.STDOUT)
     if result.returncode:
@@ -349,7 +444,14 @@ def main():
         if name in focused:
             expected = focused[name]
             pressed = [tuple(event[1:4]) for event in group if event[0] == "pressed"]
-            if isinstance(expected, dict):
+            if expected is None:
+                continue  # shifted and case variants are reviewed in the snapshot
+            if isinstance(expected, dict) and "presses" in expected:
+                layer_on = [event for event in group if event[0] == "layer" and event[1] == expected["layer_on"] and event[2] == 1]
+                if pressed != expected["presses"] or not layer_on:
+                    failures.append(name)
+                    print(f"FAIL {name}\n  expected {expected}\n  actual   {pressed} layers {[e for e in group if e[0] == 'layer']}")
+            elif isinstance(expected, dict):
                 active_mods = 0
                 modifier_held_for_letter = False
                 for event in group:

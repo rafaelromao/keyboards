@@ -331,5 +331,8 @@
         MODTAP_TP(mt_r_vim, &vim_r_ctrl_r)
 
         LAYERTAP_TP(lt_q_vim       , &lm_q_vim)
+        // The Caster layout types c on the left pinky: its INSERT and CMDLINE Ctrl+C
+        // is the base layer's &lt SHORTS C with mm_c_ins_vim as its tap (features/vim.dtsi).
+        LAYERTAP_TP(lt_c_ins_vim   , &mm_c_ins_vim)
     };
 };

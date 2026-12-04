@@ -118,9 +118,15 @@ zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk
 ```
 
 `zmk`, `b`, `qmk.sh`, `qmk-build.sh` and `test-zmk.sh` accept `--layout <layout>`
-(or `-l <layout>`) to select the keymap layout. The default is `romak`;
-`caster` is recognized but not implemented yet, so selecting it fails before
-any build starts.
+(or `-l <layout>`) to select the keymap layout. The default is `romak`.
+`caster` is partial: the ZMK alpha layers (Alpha 1, Alpha 2, Ç, caps, the
+BASE and typing copies, and Vim Replace/Insert/Cmdline) are implemented, while
+Symbols, MEHS letters and the alpha letter combos follow in #48 and the QMK
+port in #49. `zmk`, `b` (ZMK keyboards) and `test-zmk.sh` accept it and print
+that warning; the QMK scripts, and `b` for `bm40`, `xd75` and `all`, reject it
+before any build starts. A Caster ZMK build selects `zmk/definitions/layouts/caster.dtsi`
+through `-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER`, builds into its own directory and
+writes `*-caster-zmk.uf2`.
 
 ## Diagram
 

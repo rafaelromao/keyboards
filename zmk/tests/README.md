@@ -10,7 +10,9 @@ These validate every layer's 36 positions, layer numbering, combo key positions
 and layer references, sentence-case wiring, snapshot coverage, inert bindings,
 and the expected HID letter/case for every direct letter binding. They also
 check the build-script layout selector contracts (`scripts/layout.sh`, `b.sh`,
-`qmk*.sh`, `test-zmk.sh`) by running those scripts with stubbed tools.
+`qmk*.sh`, `test-zmk.sh`) by running those scripts with stubbed tools. They run
+for both layouts: `test_keymap.py` holds the contracts both snapshots share,
+`test_caster.py` spells out each Magic Caster alpha layer position by position.
 
 Initialize the public sentence-case module before running tests on a fresh clone:
 `git submodule update --init -- modules/rafaelromao/zmk-sentence-case`.
@@ -26,8 +28,14 @@ scripts/test-zmk.sh
 scripts/test-zmk.sh --layout romak
 ```
 
-The fast checks above are Romak-only. The native runner accepts `--layout`;
-`caster` is recognized but not implemented yet and fails before the build.
+The native runner accepts `--layout`. `caster` builds the same production keymap
+with `-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER`, compares against its own
+`keymap.caster.snapshot.jsonl`, and prints a warning that the layout is partial
+(Symbols, MEHS letters and alpha letter combos pending, #48). Its focused
+scenarios cover Alpha 2 (`qu`, accents, literal repeat, the magic keys), the Ç
+transitions and fall-through, À, rolls that must not be eaten by a combo, and
+Vim Replace/Insert/Cmdline. Regenerate a snapshot only for an intentional
+change: `native_keymap.py --layout caster --update`.
 
 The test runner builds and executes the **production keymap**, with all its
 external modules. It taps every binding on every layer and also holds every
