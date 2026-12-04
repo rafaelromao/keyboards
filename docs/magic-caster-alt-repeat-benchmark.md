@@ -254,7 +254,7 @@ Shifted I → ' needs capitals to exist in the text, so it only moves in the cas
 - It never selects the V/X/J re-arm (the Alpha 2 key is taken first), so that rule's gain, if any, is invisible; same-key repeats are excluded
   from SFB and only show in the separate repeat rate.
 - ZMK timings (adaptive-key prior idle 2000 ms, one-shot timeouts, tapping terms) are not modelled; neither is typing speed or rhythm.
-- Magic Caster's Symbols, MEHS and combos are not in the model (the Caster Symbols and Numbers layers are Magic Romak's); they are pending #48.
+- Magic Caster's Symbols, MEHS and letter chords are not in the model (the Caster Symbols and Numbers layers are Magic Romak's); the firmware has them since #48 (see [the chord report](magic-caster-chords.md)).
 - Case: LayerBench writes a rule once per letter and does not model ZMK's separate shifted (`LS`) and caps (`RS`) trigger entries. The firmware
   has all three forms for each rule, the static test pins them, and the native tests exercise the shifted, caps-word and plain forms.
 - The text is news prose in two languages; code, chat and names are not represented, and the sample is 100k symbols (the 500k check agrees).

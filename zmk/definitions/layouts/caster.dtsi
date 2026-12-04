@@ -1,10 +1,10 @@
 /*
- * Magic Caster key bindings (partial: MC-03, alpha layers only).
+ * Magic Caster key bindings (alpha layers MC-03, Symbols, MEHS and the alpha
+ * letter chords MC-05).
  *
  * Selected at build time with -DLAYOUT_CASTER (scripts/zmk.sh --layout caster).
- * Shared layers and behaviors stay in their existing definitions. Symbols,
- * MEHS and the alpha letter combos follow in MC-05 (#48), so MEHS letters are
- * inert here and no letter combo is compiled; the QMK port is MC-06 (#49).
+ * Shared layers and behaviors stay in their existing definitions; the QMK port
+ * is MC-06 (#49).
  *
  * Reachable positions, left to right (H* defaults H and V after a vowel, V*
  * defaults V and H after a vowel):
@@ -24,10 +24,13 @@
 #define LAYOUT_BASE_ROW_2 &kp C &mt LCTL S &mt LALT T &mt LSFT R &kp W &kp Z &mt LSFT N &mt LALT E &mt LCTL A &kp I
 #define LAYOUT_BASE_ROW_3 &kp C &mt LS(LGUI) F &mt LS(LGUI) M &ht_magic LGUI 0 &kp V &kp J &mt LGUI B &th_comma 0 0 &th_dot 0 0 &kp I
 
-/* MEHS typing layer: inert until MC-05 */
-#define LAYOUT_MEHS_ROW_1 &none &none &none &none &none &none &none &none &none &none
-#define LAYOUT_MEHS_ROW_2 &none &none &none &none &none &none &none &none &none &none
-#define LAYOUT_MEHS_ROW_3 &none &none &none &none &none &none &none &none &none &none
+/*
+ * MEHS typing layer: Meh+letter on the Caster letters. The bottom-row letters
+ * keep their LGUI hold, H is plain (no magic key) and V comes from the chord.
+ */
+#define LAYOUT_MEHS_ROW_1 &none &mc_meh_g &mc_meh_d &mc_meh_l &none &none &mc_meh_p &mc_meh_o &mc_meh_u &none
+#define LAYOUT_MEHS_ROW_2 &mc_meh_c &mc_meh_s &mc_meh_t &mc_meh_r &none &none &mc_meh_n &mc_meh_e &mc_meh_a &mc_meh_i
+#define LAYOUT_MEHS_ROW_3 &mc_meh_c &mt_meh_f LGUI 0 &mt_meh_m LGUI 0 &mt_meh_h LGUI 0 &none &none &mt_meh_b LGUI 0 &mt_meh_comm LGUI 0 &mt_meh_dot LGUI 0 &mc_meh_i
 
 /* Caps word and caps line share the same shifted letter rows. */
 #define LAYOUT_CAPS_ROW_1 &kp RS(Q) &kp RS(G) &kp RS(D) &kp RS(L) &kp RS(K) &kp RS(X) &kp RS(P) &kp RS(O) &kp RS(U) &trans
@@ -61,6 +64,67 @@
 #define LAYOUT_CASE_CCEDIL_ROW_2 &none &none &none &none &none &none &ac_otil_c &none &trans &none
 #define LAYOUT_CASE_CCEDIL_ROW_3 &none &none &none &none &none &none &none &trans &trans &none
 
+/*
+ * Symbols, as the diagram:
+ *
+ *        ~ # '       % = @
+ *     ;  ^ $ "       ? - + :
+ *        < > `       ! / *
+ *
+ * The left pinky types ; and holds Functions; the right pinky types the Vim
+ * colon and holds Macros. Both bottom-row pinkies repeat them. Underscore is
+ * on Alpha 2 L0. The typing copy (no layer holds) has plain pinkies.
+ */
+#define LAYOUT_SYMBOLS_ROW_1 &none &mc_tilde &kp HASH &th_sqo 0 0 &none &none &th_perc 0 0 &th_eql 0 0 &kp AT &none
+#define LAYOUT_SYMBOLS_ROW_2 &lt FUN SEMICOLON &th_caret_z 0 0 &kp DOLLAR &th_dqo 0 0 &none &none &th_qmark 0 0 &th_minus 0 0 &th_plus 0 0 &lt_colon_vim MACROS 0
+#define LAYOUT_SYMBOLS_ROW_3 &lt FUN SEMICOLON &th_lt 0 0 &th_gt 0 0 &th_bti 0 0 &none &none &th_excl 0 0 &th_slash 0 0 &th_star 0 0 &lt_colon_vim MACROS 0
+#define LAYOUT_SYMBOLS_COPY_ROW_1 &none &mc_tilde &kp HASH &th_sqo 0 0 &none &none &th_perc 0 0 &th_eql 0 0 &kp AT &none
+#define LAYOUT_SYMBOLS_COPY_ROW_2 &kp SEMICOLON &th_caret_z 0 0 &kp DOLLAR &th_dqo 0 0 &none &none &th_qmark 0 0 &th_minus 0 0 &th_plus 0 0 &lm_colon_vim
+#define LAYOUT_SYMBOLS_COPY_ROW_3 &kp SEMICOLON &th_lt 0 0 &th_gt 0 0 &th_bti 0 0 &none &none &th_excl 0 0 &th_slash 0 0 &th_star 0 0 &lm_colon_vim
+
 /* Vim INSERT and CMDLINE: transparent, except Ctrl+C on the c pinkies. */
 #define LAYOUT_INSERT_ROW_2 &lt_c_ins_vim SHORTS 0 &trans &trans &trans &trans &trans &trans &trans &trans &trans
 #define LAYOUT_INSERT_ROW_3 &lt_c_ins_vim SHORTS 0 &trans &trans &trans &trans &trans &trans &trans &trans &trans
+
+/*
+ * Alpha letter chords. The combo masks, layers and order are shared, and each
+ * hook below is named after the letter Romak types on that mask, so Caster
+ * remaps by physical position:
+ *
+ *   mask (hook)            keys     Caster   hold        MEHS
+ *   LTM LTI (K)            D + L    x        none        Meh+X
+ *   LHM LHI (W)            T + R    j        Shift+Alt   Meh+J
+ *   LBI LBM (V)            H* + M   v        none        Meh+V (H is deterministic)
+ *   RTI RTM (X)            P + O    q        none        Meh+Q
+ *   RHI RHM (Z)            N + E    k        Shift+Alt   Meh+K
+ *   RBI RBM (J)            B + ,    z        none        Meh+Z
+ *   LHR LHM (Q)            S + T    w        Ctrl+Alt    Meh+W
+ *   RHM RHR (Y)            E + A    y        Ctrl+Alt    Meh+Y
+ */
+/* Comma+dot: ;, Shift+tap :, hold append-; and (proposal) Shift+hold append-: */
+#define LAYOUT_COMBO_SEMI_OUTPUT &th_semi_colon 0 0
+#define LAYOUT_HAS_ALPHA_COMBOS
+#define LAYOUT_COMBO_K_OUTPUT &kp X
+#define LAYOUT_COMBO_W_OUTPUT &ht_j 0 0
+#define LAYOUT_COMBO_V_OUTPUT &kp V
+#define LAYOUT_COMBO_Q_OUTPUT &ht_w_ca 0 0
+#define LAYOUT_COMBO_K_CAPS_OUTPUT &kp RS(X)
+#define LAYOUT_COMBO_W_CAPS_OUTPUT &kp RS(J)
+#define LAYOUT_COMBO_V_CAPS_OUTPUT &kp RS(V)
+#define LAYOUT_COMBO_Q_CAPS_OUTPUT &kp RS(W)
+#define LAYOUT_COMBO_X_OUTPUT &kp Q
+#define LAYOUT_COMBO_Z_OUTPUT &ht_k 0 0
+#define LAYOUT_COMBO_J_OUTPUT &kp Z
+#define LAYOUT_COMBO_Y_OUTPUT &ht_y 0 0
+#define LAYOUT_COMBO_X_CAPS_OUTPUT &kp RS(Q)
+#define LAYOUT_COMBO_Z_CAPS_OUTPUT &kp RS(K)
+#define LAYOUT_COMBO_J_CAPS_OUTPUT &kp RS(Z)
+#define LAYOUT_COMBO_Y_CAPS_OUTPUT &kp RS(Y)
+#define LAYOUT_MEHS_COMBO_K_OUTPUT &mc_meh_x
+#define LAYOUT_MEHS_COMBO_W_OUTPUT &mc_meh_j
+#define LAYOUT_MEHS_COMBO_V_OUTPUT &mc_meh_v
+#define LAYOUT_MEHS_COMBO_X_OUTPUT &mc_meh_q
+#define LAYOUT_MEHS_COMBO_Z_OUTPUT &mc_meh_k
+#define LAYOUT_MEHS_COMBO_J_OUTPUT &mc_meh_z
+#define LAYOUT_MEHS_COMBO_Q_OUTPUT &mc_meh_w
+#define LAYOUT_MEHS_COMBO_Y_OUTPUT &mc_meh_y

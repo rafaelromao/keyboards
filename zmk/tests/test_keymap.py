@@ -131,6 +131,19 @@ class KeymapTests(LayoutContract, unittest.TestCase):
         self.assertEqual(base[22].strip(), "&mt LS(LGUI) C")
         self.assertFalse(any(binding.strip().startswith("&base_mod_") for binding in base))
 
+    def test_romak_symbols_layers_are_unchanged(self):
+        """Romak's Symbols rows moved behind layout hooks; their bindings did not change."""
+        by_name = {name: [b.strip() for b in bindings] for name, _, bindings in self.layers}
+        rows = {
+            "symbols_layer": ("&lt MACROS UNDER", "&lt MACROS UNDER"),
+            "symbols_copy_layer": ("&kp UNDER", "&kp UNDER"),
+        }
+        for name, (right_2, right_3) in rows.items():
+            with self.subTest(layer=name):
+                self.assertEqual(by_name[name][:10], ["&none", "&mc_tilde", "&kp HASH", "&th_sqo 0 0", "&none", "&none", "&th_perc 0 0", "&th_eql 0 0", "&th_colon_vim 0 0", "&none"])
+                self.assertEqual(by_name[name][10:20], ["&kp AT", "&th_caret_z 0 0", "&kp DOLLAR", "&th_dqo 0 0", "&none", "&none", "&th_qmark 0 0", "&th_minus 0 0", "&th_plus 0 0", right_2])
+                self.assertEqual(by_name[name][20:30], ["&kp AT", "&th_lt 0 0", "&th_gt 0 0", "&th_bti 0 0", "&none", "&none", "&th_excl 0 0", "&th_slash 0 0", "&th_star 0 0", right_3])
+
     def test_combo_positions_and_layer_references_exist(self):
         config = (ROOT / "zmk/definitions/config.dtsi").read_text()
         combos = (ROOT / "zmk/features/combos.dtsi").read_text()
@@ -140,7 +153,7 @@ class KeymapTests(LayoutContract, unittest.TestCase):
             layout_data,
             re.M,
         ))
-        self.assertEqual(len(layout_outputs), 24)
+        self.assertEqual(len(layout_outputs), 25)  # 24 letter outputs and the semicolon combo's
         symbols = dict(re.findall(r"^\s*#define (\w+) ([^\n/]+)", config + "\n" + combos, re.M))
 
         def expand(name):

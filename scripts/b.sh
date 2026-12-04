@@ -205,7 +205,7 @@ if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "zmk.sh script (ZMK boards) or qmk-build.sh script (QMK boards) with the"
     echo "correct parameters."
     echo "Additional arguments are passed to zmk.sh; the QMK boards only take -p and --layout."
-    echo "The layout defaults to romak. caster is partial (alpha layers only) and ZMK-only:"
+    echo "The layout defaults to romak. caster is ZMK-only (the QMK port is pending, #49):"
     echo "the QMK boards (bm40, xd75, and all) reject it."
     echo
     echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-dongle-oled, prisma-trackball, prisma-trackpad, prisma-trackball-standalone, prisma-trackpad-standalone, zen, dilemma, dilemma-dongle, bm40, xd75"

@@ -46,11 +46,20 @@
 #define LAYOUT_INSERT_ROW_2 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
 #define LAYOUT_INSERT_ROW_3 &trans &trans &mt_c_ins_vim SGUI 0 &trans &trans &trans &trans &trans &trans &trans
 
+/* Symbols and the Symbols typing copy */
+#define LAYOUT_SYMBOLS_ROW_1 &none &mc_tilde &kp HASH &th_sqo 0 0 &none &none &th_perc 0 0 &th_eql 0 0 &th_colon_vim 0 0 &none
+#define LAYOUT_SYMBOLS_ROW_2 &kp AT &th_caret_z 0 0 &kp DOLLAR &th_dqo 0 0 &none &none &th_qmark 0 0 &th_minus 0 0 &th_plus 0 0 &lt MACROS UNDER
+#define LAYOUT_SYMBOLS_ROW_3 &kp AT &th_lt 0 0 &th_gt 0 0 &th_bti 0 0 &none &none &th_excl 0 0 &th_slash 0 0 &th_star 0 0 &lt MACROS UNDER
+#define LAYOUT_SYMBOLS_COPY_ROW_1 &none &mc_tilde &kp HASH &th_sqo 0 0 &none &none &th_perc 0 0 &th_eql 0 0 &th_colon_vim 0 0 &none
+#define LAYOUT_SYMBOLS_COPY_ROW_2 &kp AT &th_caret_z 0 0 &kp DOLLAR &th_dqo 0 0 &none &none &th_qmark 0 0 &th_minus 0 0 &th_plus 0 0 &kp UNDER
+#define LAYOUT_SYMBOLS_COPY_ROW_3 &kp AT &th_lt 0 0 &th_gt 0 0 &th_bti 0 0 &none &none &th_excl 0 0 &th_slash 0 0 &th_star 0 0 &kp UNDER
+
 /*
  * Layout-specific outputs; combo masks, chords and ordering stay shared. The
  * alpha letter combos are compiled only for a layout that defines this: their
  * chord positions and outputs are layout data (Caster gets its own in MC-05).
  */
+#define LAYOUT_COMBO_SEMI_OUTPUT &th_semi 0 0
 #define LAYOUT_HAS_ALPHA_COMBOS
 #define LAYOUT_COMBO_K_OUTPUT &kp K
 #define LAYOUT_COMBO_W_OUTPUT &ht_w 0 0

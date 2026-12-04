@@ -119,7 +119,7 @@
         COMBO(cb_meh_ent,       RHI RHM RHR,     &ht_meh_ent 0 0,        ALPHA1_LAYERS VIM_LAYERS)
         COMBO(cb_hyp_ent,       RBI RBM RBR,     &th_hyper_enter 0 0,    ALPHA1_LAYERS VIM_LAYERS_BASE)
 
-        COMBO(cb_semi,          RBM RBR,         &th_semi 0 0,           ALPHA1_LAYERS NUM_LAYERS VIM_LAYERS)
+        COMBO(cb_semi,          RBM RBR,         LAYOUT_COMBO_SEMI_OUTPUT, ALPHA1_LAYERS NUM_LAYERS VIM_LAYERS)
 
 #ifdef LAYOUT_HAS_ALPHA_COMBOS
         /*
@@ -278,6 +278,11 @@
         COMBO_MUST_TAP(ht_q       , &kp LCTL &kp LALT          , &kp Q)
         COMBO_MUST_TAP(ht_z       , &kp LSFT &kp LALT          , &kp Z)
         COMBO_MUST_TAP(ht_y       , &kp LALT &kp LCTL          , &kp Y)
+        // Magic Caster: the same physical holds under other letters. W takes
+        // Ctrl+Alt (S+T), J and K Shift+Alt (T+R, N+E); Y is ht_y.
+        COMBO_MUST_TAP(ht_j       , &kp LSFT &kp LALT          , &kp J)
+        COMBO_MUST_TAP(ht_k       , &kp LSFT &kp LALT          , &kp K)
+        COMBO_MUST_TAP(ht_w_ca    , &kp LCTL &kp LALT          , &kp W)
         COMBO_MUST_TAP(ht_meh_spc , &kp LCTL &kp LALT &kp LSFT , &mc_meh_space)
         COMBO_MUST_TAP(ht_meh_ent , &kp LCTL &kp LALT &kp LSFT , &mc_meh_enter)
     };

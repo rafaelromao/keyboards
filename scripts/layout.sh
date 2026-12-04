@@ -1,11 +1,10 @@
 #!/bin/bash
 # Shared build-time layout selection.
 #
-# Romak is the default and the only complete layout. Caster is partial: its ZMK
-# alpha layers exist (MC-03), but Symbols, MEHS letters and the alpha combos
-# follow (MC-05, #48) and the QMK port is MC-06 (#49). So the ZMK scripts accept
-# it with a warning (layout_validate_zmk) while QMK keeps rejecting it
-# (layout_validate): a QMK build would silently carry Romak key positions.
+# Romak is the default. Caster is complete for ZMK (alpha layers MC-03, Symbols,
+# MEHS and the alpha combos MC-05) but the QMK port is MC-06 (#49). So the ZMK
+# scripts accept it with a note (layout_validate_zmk) while QMK keeps rejecting
+# it (layout_validate): a QMK build would silently carry Romak key positions.
 
 layout_validate() {
     local layout="${1:-}"
@@ -28,14 +27,13 @@ layout_validate() {
     esac
 }
 
-# ZMK builds: romak, or the partial caster layout, announced on stderr so a
-# build log never reads as a finished layout.
+# ZMK builds: romak, or the caster layout, announced on stderr so a build log
+# never reads as a layout that exists for QMK too.
 layout_validate_zmk() {
     local layout="${1:-}"
     case "$layout" in
     caster)
-        echo "WARNING: layout 'caster' is partial. Only its alpha layers are implemented (MC-03):" >&2
-        echo "  Symbols, MEHS letters and the alpha letter combos are pending (#48); QMK is pending (#49)." >&2
+        echo "NOTE: layout 'caster' is ZMK only; the QMK port is pending (#49)." >&2
         return 0
         ;;
     "")

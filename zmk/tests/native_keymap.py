@@ -2,7 +2,7 @@
 """Exercise every safe binding of the real keymap through native ZMK.
 
 Run in the ZMK toolchain with --zmk-app, --modules-dir, --build-dir and
---layout (romak is the default; caster is partial, see zmk/tests/README.md).
+--layout (romak is the default; caster is the Magic Caster ZMK port, see zmk/tests/README.md).
 --update intentionally regenerates the checked-in HID snapshots. Production
 keymap files are copied without secret.dtsi; private macros never enter tests.
 """
@@ -267,14 +267,13 @@ def fixture(directory, layout="romak"):
     events.append("ZMK_MOCK_RELEASE(0,31,10)")
     tap(A)
     finish()
-    if not caster:  # Caster has no alpha letter combos yet (MC-05)
-        start("mehs typing copy keeps base combos", [(7, 0x0E, 0), a])
-        for position in [mehs, 31]:
-            tap(position)
-        chord(2, 3)  # K
-        tap(A)
-        finish()
-    meh_letter = [] if caster else [meh_a]  # Caster MEHS letters are inert until MC-05
+    start("mehs typing copy keeps base combos", [(7, 0x1B if caster else 0x0E, 0), a])
+    for position in [mehs, 31]:
+        tap(position)
+    chord(2, 3)  # D+L is x on Caster, M+G is k on Romak: the chord of the layout
+    tap(A)
+    finish()
+    meh_letter = [meh_a]
     start("mehs outer thumb hold opens NAV, not the copy", [nav_left, *meh_letter])
     tap(mehs)
     events.append("ZMK_MOCK_PRESS(0,31,200)")
@@ -330,10 +329,6 @@ def fixture(directory, layout="romak"):
         def go(layer):  # &to: that layer on top of the default one, nothing else
             tap(36 + names.index(layer))
 
-        def roll(*positions):  # overlapping presses, released in the same order
-            events.extend(f"ZMK_MOCK_PRESS(0,{position},10)" for position in positions)
-            events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in positions)
-
         q, u, o, e, h, v, r, s, t = (7, 0x14, 0), (7, 0x18, 0), (7, 0x12, 0), (7, 8, 0), (7, 0x0B, 0), (7, 0x19, 0), (7, 0x15, 0), (7, 0x16, 0), (7, 0x17, 0)
         tilde, grave, apostrophe = (7, 0x35, 2), (7, 0x35, 0), (7, 0x34, 0)
         cedilla = (7, 0x36, 0x40)  # AltGr+comma on Linux
@@ -385,12 +380,158 @@ def fixture(directory, layout="romak"):
             chord(17, 18)
             finish()
 
-        # No letter combo is compiled: rolls type both letters.
-        start("caster roll e a", [e, a])
-        roll(17, 18)
+        # A chord is two keys pressed within COMBO_TERM (30 ms); a slower roll types both letters.
+        def slow_roll(*positions):
+            events.extend(f"ZMK_MOCK_PRESS(0,{position},50)" for position in positions)
+            events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in positions)
+
+        start("caster slow roll e a types both letters", [e, a])
+        slow_roll(17, 18)
         finish()
-        start("caster roll s t", [s, t])
-        roll(11, 12)
+        start("caster slow roll s t types both letters", [s, t])
+        slow_roll(11, 12)
+        finish()
+
+        # The eight approved alpha chords, by the keys they press, in every typing state. Each
+        # entry is (positions, letter usage, hold modifiers or None).
+        chords = {
+            "x": ((2, 3), 0x1B, None),      # D+L
+            "j": ((12, 13), 0x0D, 0x06),    # T+R: Shift+Alt
+            "v": ((22, 23), 0x19, None),    # M+H*
+            "q": ((6, 7), 0x14, None),      # P+O
+            "k": ((16, 17), 0x0E, 0x06),    # N+E: Shift+Alt
+            "z": ((26, 27), 0x1D, None),    # B+comma
+            "w": ((11, 12), 0x1A, 0x05),    # S+T: Ctrl+Alt
+            "y": ((17, 18), 0x1C, 0x05),    # E+A: Ctrl+Alt
+        }
+        for letter, (positions, usage, _) in chords.items():
+            for layer in ("default_layer", "alt_os_layer", "alpha1_cp_layer", "secondary_alternate_repeat_layer",
+                          "vim_insert_layer", "vim_replace_layer", "vim_cmdline_layer"):
+                start(f"caster chord {letter} on {layer.removesuffix('_layer')}", [(7, usage, 0)])
+                go(layer)
+                chord(*positions)
+                finish()
+            for layer in ("capsword_layer", "capsline_layer"):
+                start(f"caster chord {letter} on {layer.removesuffix('_layer')}", [(7, usage, 0x20)])
+                go(layer)
+                chord(*positions)
+                finish()
+            start(f"caster chord {letter} on mehs", [(7, usage, 0x07)])  # Meh+letter
+            go("mehs_layer")
+            chord(*positions)
+            finish()
+
+        # Held past the tapping term, the chords with a physical hold give those modifiers and no letter,
+        # whichever key is released first, and let go of every modifier. The caps and MEHS layers type
+        # their letter without a hold, so the holds belong to the base typing states.
+        for letter, (positions, usage, mods) in chords.items():
+            if mods is None:
+                continue
+            for layer in ("default_layer", "alt_os_layer", "alpha1_cp_layer", "secondary_alternate_repeat_layer",
+                          "vim_insert_layer", "vim_replace_layer", "vim_cmdline_layer"):
+                for order, release in (("first key first", positions), ("second key first", positions[::-1])):
+                    start(f"caster chord {letter} hold on {layer.removesuffix('_layer')} releases {order}", {"held": mods})
+                    go(layer)
+                    events.append(f"ZMK_MOCK_PRESS(0,{positions[0]},10)")
+                    events.append(f"ZMK_MOCK_PRESS(0,{positions[1]},350)")
+                    events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in release)
+                    finish()
+
+        # Letter chords on the vim command layers keep their vim outputs (no letter combo applies there).
+        for name, positions, expected in (
+            ("grave", (2, 3), [grave]),
+            ("m", (12, 13), [(7, 0x10, 0)]),
+            ("z", (11, 12), [(7, 0x1D, 0)]),
+        ):
+            start(f"caster vim normal chord {name}", expected)
+            tap(38)
+            chord(*positions)
+            finish()
+
+        # Symbols: the pinkies tap ; and the Vim colon and hold Functions and Macros. Layer
+        # indexes follow keymap.dtsi (FUNCTIONS is 28, MACROS 29).
+        semicolon, colon, end = (7, 0x33, 0), (7, 0x33, 2), (7, 0x4D, 0)
+        at, f7, o_key, esc_key = (7, 0x1F, 2), (7, 0x40, 0), (7, 0x12, 0), (7, 0x29, 0)
+
+        def hold_pinky(position, key):  # hold a pinky of the current layer, tap `key` on the layer it opens
+            events.append(f"ZMK_MOCK_PRESS(0,{position},350)")
+            tap(key)
+            events.append(f"ZMK_MOCK_RELEASE(0,{position},10)")
+
+        for name, layer, keys, expected in (
+            ("left pinky taps a semicolon", "symbols_layer", [10], [semicolon]),
+            ("bottom left pinky taps a semicolon", "symbols_layer", [20], [semicolon]),
+            ("right pinky taps a colon", "symbols_layer", [19], [colon]),
+            ("bottom right pinky taps a colon", "symbols_layer", [29], [colon]),
+            ("copy left pinky taps a semicolon", "symbols_copy_layer", [10], [semicolon]),
+            ("copy right pinky taps a colon", "symbols_copy_layer", [19], [colon]),
+            ("at sign on the right ring", "symbols_layer", [8], [at]),
+            ("underscore stays on alpha 2 L0", "alpha2_layer", [32], [(7, 0x2D, 2)]),
+        ):
+            start(f"caster symbols {name}", expected)
+            go(layer)
+            for position in keys:
+                tap(position)
+            finish()
+        start("caster symbols left pinky hold opens functions", [f7])
+        go("symbols_layer")
+        hold_pinky(10, 6)  # F7
+        finish()
+        start("caster symbols right pinky hold opens macros", [o_key, esc_key])
+        go("symbols_layer")
+        hold_pinky(19, 7)  # O, Esc
+        finish()
+        start("caster symbols pinky holds type nothing themselves", [])
+        go("symbols_layer")
+        for position in (10, 20, 19, 29):
+            events.append(f"ZMK_MOCK_PRESS(0,{position},350)")
+            events.append(f"ZMK_MOCK_RELEASE(0,{position},10)")
+        finish()
+
+        # Comma+dot: tap ; (Shift+tap :), hold appends ;. The Shift+hold append-colon is a proposal:
+        # End must not carry the Shift, and no modifier may stay down.
+        start("caster semicolon combo taps a semicolon", [semicolon])
+        chord(27, 28)
+        finish()
+        for order, release in (("first key first", (27, 28)), ("second key first", (28, 27))):
+            start(f"caster semicolon combo holds append semicolon releasing {order}", [end, semicolon])
+            events.extend(["ZMK_MOCK_PRESS(0,27,10)", "ZMK_MOCK_PRESS(0,28,350)"])
+            events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in release)
+            finish()
+        start("caster semicolon combo with shift taps a colon", {"keys": [(7, 0xE1, 0, 0), (7, 0x33, 2, 0)]})
+        events.append("ZMK_MOCK_PRESS(0,13,350)")  # hold R: Shift
+        chord(27, 28)
+        events.append("ZMK_MOCK_RELEASE(0,13,10)")
+        finish()
+        start("caster semicolon combo with shift held appends a colon", {"keys": [(7, 0xE1, 0, 0), (7, 0x4D, 0, 0), (7, 0x33, 2, 0)]})
+        events.append("ZMK_MOCK_PRESS(0,13,350)")  # hold R: Shift
+        events.extend(["ZMK_MOCK_PRESS(0,27,10)", "ZMK_MOCK_PRESS(0,28,350)", "ZMK_MOCK_RELEASE(0,27,10)", "ZMK_MOCK_RELEASE(0,28,10)"])
+        events.append("ZMK_MOCK_RELEASE(0,13,10)")
+        finish()
+
+        # Vim: the right pinky colon opens the command line from the command layers (NUM is held
+        # on L0, then SYM on R0), and the comma+dot combo keeps its tap and append-; there.
+        start("caster vim normal right pinky colon opens the command line", {"presses": [colon], "layer_on": 7})
+        tap(38)
+        events.append("ZMK_MOCK_PRESS(0,32,300)")
+        events.append("ZMK_MOCK_PRESS(0,33,300)")
+        tap(19)
+        events.extend(["ZMK_MOCK_RELEASE(0,33,10)", "ZMK_MOCK_RELEASE(0,32,10)"])
+        finish()
+        start("caster vim normal right pinky colon on the symbols copy opens the command line", {"presses": [colon], "layer_on": 7})
+        tap(38)
+        events.append("ZMK_MOCK_PRESS(0,31,300)")  # NAV on L1
+        events.append("ZMK_MOCK_PRESS(0,33,300)")  # SYM_CP on R0
+        tap(19)
+        events.extend(["ZMK_MOCK_RELEASE(0,33,10)", "ZMK_MOCK_RELEASE(0,31,10)"])
+        finish()
+        start("caster vim normal comma dot combo taps a semicolon", [semicolon])
+        tap(38)
+        chord(27, 28)
+        finish()
+        start("caster vim normal comma dot combo holds append semicolon", [end, semicolon])
+        tap(38)
+        events.extend(["ZMK_MOCK_PRESS(0,27,10)", "ZMK_MOCK_PRESS(0,28,350)", "ZMK_MOCK_RELEASE(0,27,10)", "ZMK_MOCK_RELEASE(0,28,10)"])
         finish()
 
         # Vim: REPLACE types the Caster base, INSERT and CMDLINE keep Ctrl+C.
@@ -457,7 +598,7 @@ def main():
     args = parser.parse_args()
     validate_layout(args.layout)
     if args.layout == "caster":
-        print("WARNING: layout 'caster' is partial: alpha layers only; Symbols, MEHS letters and alpha combos are pending (#48).")
+        print("NOTE: layout 'caster' is the ZMK port of Magic Caster; the QMK port is pending (#49).")
     app, build = args.zmk_app.resolve(), args.build_dir.resolve()
     config = build / "config"
     cases, focused = fixture(config, args.layout)
@@ -504,6 +645,27 @@ def main():
                 if pressed != expected["presses"] or not layer_on:
                     failures.append(name)
                     print(f"FAIL {name}\n  expected {expected}\n  actual   {pressed} layers {[e for e in group if e[0] == 'layer']}")
+            elif isinstance(expected, dict) and "held" in expected:
+                # A chord's physical hold: its modifiers go down together, no letter is typed and
+                # every modifier is up again at the end.
+                mods = [event[1] for event in group if event[0] == "mods"]
+                letters = [event for event in pressed if event[0] == 7 and event[1] < 0xE0]
+                if letters or not any(m & expected["held"] == expected["held"] for m in mods) or not mods or mods[-1] != 0:
+                    failures.append(name)
+                    print(f"FAIL {name}\n  expected modifiers 0x{expected['held']:02x} held and released with no letter; presses {pressed} mods {mods}")
+            elif isinstance(expected, dict) and "keys" in expected:
+                # Exact presses with the modifiers held when each went out (the host applies both the
+                # key's own and these), and no modifier left down at the end.
+                keys, active = [], 0
+                for event in group:
+                    if event[0] == "mods":
+                        active = event[1]
+                    elif event[0] == "pressed":
+                        keys.append((event[1], event[2], event[3], active))
+                mods = [event[1] for event in group if event[0] == "mods"]
+                if keys != expected["keys"] or (mods and mods[-1] != 0):
+                    failures.append(name)
+                    print(f"FAIL {name}\n  expected {expected['keys']} with no modifier left down\n  actual   {keys} mods {mods}")
             elif isinstance(expected, dict):
                 active_mods = 0
                 modifier_held_for_letter = False

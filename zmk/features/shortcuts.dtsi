@@ -41,6 +41,8 @@
         MODTAP_TP(mt_meh_p,              &mc_meh_p)
         MACRO(mc_meh_h,                  &macro_tap &kp LC(LA(LS(H))))
         MODTAP_TP(mt_meh_h,              &mc_meh_h)
+        MODTAP_TP(mt_meh_m,              &mc_meh_m)
+        MODTAP_TP(mt_meh_b,              &mc_meh_b)
         MACRO(mc_meh_w,                  &macro_tap &kp LC(LA(LS(W))))
         MACRO(mc_meh_v,                  &macro_tap &kp LC(LA(LS(V))))
         MACRO(mc_meh_z,                  &macro_tap &kp LC(LA(LS(Z))))
