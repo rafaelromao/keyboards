@@ -128,7 +128,7 @@ class KeymapTests(unittest.TestCase):
         combos = (ROOT / "zmk/features/combos.dtsi").read_text()
         layout_data = (ROOT / "zmk/definitions/layouts/romak.dtsi").read_text()
         layout_outputs = dict(re.findall(
-            r"^#define (ROMAK_(?:MEHS_)?COMBO_[A-Z_]+_OUTPUT)\s+(.+)$",
+            r"^#define (LAYOUT_(?:MEHS_)?COMBO_[A-Z_]+_OUTPUT)\s+(.+)$",
             layout_data,
             re.M,
         ))
@@ -149,7 +149,7 @@ class KeymapTests(unittest.TestCase):
         self.assertGreater(len(matches), 90)
         self.assertEqual(len({name for name, _, _, _ in matches}), len(matches))
         self.assertEqual(
-            {output.strip() for _, _, output, _ in matches if output.strip().startswith("ROMAK_")},
+            {output.strip() for _, _, output, _ in matches if output.strip().startswith("LAYOUT_")},
             set(layout_outputs),
         )
         for name, positions, _, active_layers in matches:

@@ -50,7 +50,7 @@ def layers(layout="romak"):
     paths = validate_layout(layout)
     keymap = paths["keymap"].read_text()
     layout_macros = re.findall(
-        r"^#define\s+(ROMAK_[A-Z0-9_]+)\s+(.+)$",
+        r"^#define\s+(LAYOUT_[A-Z0-9_]+)\s+(.+)$",
         paths["layout_data"].read_text(),
         re.M,
     )

@@ -16,9 +16,9 @@
                 default_layer {
                      display-name = "OMARCHY";
                      bindings = <
-   ROMAK_ALPHA1_ROW_1
-   ROMAK_ALPHA1_ROW_2
-   ROMAK_ALPHA1_ROW_3
+   LAYOUT_ALPHA1_ROW_1
+   LAYOUT_ALPHA1_ROW_2
+   LAYOUT_ALPHA1_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_shift MEDIA 0         &mkp LCLK
                          >;
                 };
@@ -68,8 +68,8 @@
                      display-name = "INSERT";
                      bindings = <
    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans
-   &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans
-   &trans                    &trans                    &mt_c_ins_vim SGUI 0      &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+   LAYOUT_INSERT_ROW_2
+   LAYOUT_INSERT_ROW_3
                                                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
                         >;
                 };
@@ -82,9 +82,9 @@
                 vim_replace_layer {
                      display-name = "REPLACE";
                      bindings = <
-   ROMAK_ALPHA1_ROW_1
-   ROMAK_BASE_ROW_2
-   ROMAK_BASE_ROW_3
+   LAYOUT_ALPHA1_ROW_1
+   LAYOUT_BASE_ROW_2
+   LAYOUT_BASE_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_sft_vim MEDIA 0       &mkp LCLK
                          >;
                 };
@@ -93,8 +93,8 @@
                      display-name = "CMDLINE";
                      bindings = <
    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans
-   &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans
-   &trans                    &trans                    &mt_c_ins_vim SGUI 0      &trans                    &trans                    &trans                    &trans                    &trans                    &trans                    &trans
+   LAYOUT_INSERT_ROW_2
+   LAYOUT_INSERT_ROW_3
                                                        &trans                    &trans                    &trans                    &trans                    &trans                    &trans
                         >;
                 };
@@ -103,9 +103,9 @@
                 mehs_layer {
                      display-name = "MEHS";
                      bindings = <
-   ROMAK_MEHS_ROW_1
-   ROMAK_MEHS_ROW_2
-   ROMAK_MEHS_ROW_3
+   LAYOUT_MEHS_ROW_1
+   LAYOUT_MEHS_ROW_2
+   LAYOUT_MEHS_ROW_3
                                                        &none                     &ht_alpha1_cp NAV 0       &mt_meh_spc LGUI 0        &mt_meh_ent LGUI 0        &ht_alpha1_cp MEDIA 0     &none
                          >;
                 };
@@ -118,9 +118,9 @@
                 alpha1_cp_layer {
                      display-name = "ALPHA1 CP";
                      bindings = <
-   ROMAK_ALPHA1_ROW_1
-   ROMAK_ALPHA1_ROW_2
-   ROMAK_ALPHA1_ROW_3
+   LAYOUT_ALPHA1_ROW_1
+   LAYOUT_ALPHA1_ROW_2
+   LAYOUT_ALPHA1_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_shift MEDIA 0         &mkp LCLK
                          >;
                 };
@@ -129,18 +129,18 @@
                 capsword_layer {
                      display-name = "CAPSWORD";
                      bindings = <
-   ROMAK_CAPS_ROW_1
-   ROMAK_CAPS_ROW_2
-   ROMAK_CAPS_ROW_3
+   LAYOUT_CAPS_ROW_1
+   LAYOUT_CAPS_ROW_2
+   LAYOUT_CAPS_ROW_3
                                                        &trans                    &trans                    &msk_spc NUM 0            &msl_case2 SYM 0          &lt_cancel MEDIA 0        &trans
                          >;
                 };
                 capsline_layer {
                      display-name = "CAPSLINE";
                      bindings = <
-   ROMAK_CAPS_ROW_1
-   ROMAK_CAPS_ROW_2
-   ROMAK_CAPS_ROW_3
+   LAYOUT_CAPS_ROW_1
+   LAYOUT_CAPS_ROW_2
+   LAYOUT_CAPS_ROW_3
                                                        &trans                    &trans                    &trans                    &msl_case2 SYM 0          &lt_cancel MEDIA 0        &trans
 
                          >;
@@ -173,10 +173,10 @@
                 alpha2_layer {
                      display-name = "ALPHA2";
                      bindings = <
-   ROMAK_ALPHA2_ROW_1
-   ROMAK_ALPHA2_ROW_2
-   ROMAK_ALPHA2_ROW_3
-                                                       &none                     &key_repeat               &kp UNDER                 &kp SPACE                 &mc_sqo                   &none
+   LAYOUT_ALPHA2_ROW_1
+   LAYOUT_ALPHA2_ROW_2
+   LAYOUT_ALPHA2_ROW_3
+                                                       LAYOUT_ALPHA2_THUMBS
                          >;
                 };
 
@@ -202,36 +202,36 @@
                 ccedil_layer {
                      display-name = "Ç EXTENSION";
                      bindings = <
-   &none                     &none                     &none                     &none                     &none                     &none                     &none                     &trans                    &trans                    &none
-   &none                     &none                     &none                     &mc_aotil                 &none                     &none                     &ac_atil                  &trans                    &none                     &none
-   &none                     &none                     &none                     &mc_otiles                &none                     &none                     &ac_otil                  &trans                    &trans                    &none
+   LAYOUT_CCEDIL_ROW_1
+   LAYOUT_CCEDIL_ROW_2
+   LAYOUT_CCEDIL_ROW_3
                                                        &none                     &sl ALPHA2                &trans                    &trans                    &trans                    &none
                         >;
                 };
                 shifted_alpha2_layer {
                      display-name = "SHIFTED ALPHA2";
                      bindings = <
-   ROMAK_SHIFTED_ALPHA2_ROW_1
-   ROMAK_SHIFTED_ALPHA2_ROW_2
-   ROMAK_SHIFTED_ALPHA2_ROW_3
-                                                       &none                     &key_repeat               &kp UNDER                 &kp SPACE                 &mc_sqo                   &none
+   LAYOUT_SHIFTED_ALPHA2_ROW_1
+   LAYOUT_SHIFTED_ALPHA2_ROW_2
+   LAYOUT_SHIFTED_ALPHA2_ROW_3
+                                                       LAYOUT_ALPHA2_THUMBS
                          >;
                 };
                 case_alpha2_layer {
                      display-name = "CASE ALPHA2";
                      bindings = <
-   ROMAK_CASE_ALPHA2_ROW_1
-   ROMAK_CASE_ALPHA2_ROW_2
-   ROMAK_CASE_ALPHA2_ROW_3
-                                                       &none                     &key_repeat               &kp UNDER                 &kp SPACE                 &mc_sqo                   &none
+   LAYOUT_CASE_ALPHA2_ROW_1
+   LAYOUT_CASE_ALPHA2_ROW_2
+   LAYOUT_CASE_ALPHA2_ROW_3
+                                                       LAYOUT_ALPHA2_THUMBS
                          >;
                 };
                 case_ccedil_layer {
                      display-name = "CASE Ç EXTENSION";
                      bindings = <
-   &none                     &none                     &none                     &none                     &none                     &none                     &none                     &trans                    &trans                    &none
-   &none                     &none                     &none                     &mc_aotil_c               &none                     &none                     &ac_atil_c                &trans                    &none                     &none
-   &none                     &none                     &none                     &mc_otiles_c              &none                     &none                     &ac_otil_c                &trans                    &trans                    &none
+   LAYOUT_CASE_CCEDIL_ROW_1
+   LAYOUT_CASE_CCEDIL_ROW_2
+   LAYOUT_CASE_CCEDIL_ROW_3
                                                        &none                     &sl CASE_A2               &trans                    &trans                    &trans                    &none
                         >;
                 };
@@ -334,9 +334,9 @@
                 held_base_layer {
                      display-name = "BASE";
                      bindings = <
-   ROMAK_ALPHA1_ROW_1
-   ROMAK_BASE_ROW_2
-   ROMAK_BASE_ROW_3
+   LAYOUT_ALPHA1_ROW_1
+   LAYOUT_BASE_ROW_2
+   LAYOUT_BASE_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_shift MEDIA 0         &mkp LCLK
                          >;
                 };
