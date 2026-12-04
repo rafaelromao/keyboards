@@ -422,16 +422,20 @@ def fixture(directory, layout="romak"):
             finish()
 
         # Held past the tapping term, the chords with a physical hold give those modifiers and no letter,
-        # whichever key is released first, and let go of every modifier.
+        # whichever key is released first, and let go of every modifier. The caps and MEHS layers type
+        # their letter without a hold, so the holds belong to the base typing states.
         for letter, (positions, usage, mods) in chords.items():
             if mods is None:
                 continue
-            for order, release in (("first key first", positions), ("second key first", positions[::-1])):
-                start(f"caster chord {letter} hold releases {order}", {"held": mods})
-                events.append(f"ZMK_MOCK_PRESS(0,{positions[0]},10)")
-                events.append(f"ZMK_MOCK_PRESS(0,{positions[1]},350)")
-                events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in release)
-                finish()
+            for layer in ("default_layer", "alt_os_layer", "alpha1_cp_layer", "secondary_alternate_repeat_layer",
+                          "vim_insert_layer", "vim_replace_layer", "vim_cmdline_layer"):
+                for order, release in (("first key first", positions), ("second key first", positions[::-1])):
+                    start(f"caster chord {letter} hold on {layer.removesuffix('_layer')} releases {order}", {"held": mods})
+                    go(layer)
+                    events.append(f"ZMK_MOCK_PRESS(0,{positions[0]},10)")
+                    events.append(f"ZMK_MOCK_PRESS(0,{positions[1]},350)")
+                    events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in release)
+                    finish()
 
         # Letter chords on the vim command layers keep their vim outputs (no letter combo applies there).
         for name, positions, expected in (
@@ -489,9 +493,11 @@ def fixture(directory, layout="romak"):
         start("caster semicolon combo taps a semicolon", [semicolon])
         chord(27, 28)
         finish()
-        start("caster semicolon combo holds append semicolon", [end, semicolon])
-        events.extend(["ZMK_MOCK_PRESS(0,27,10)", "ZMK_MOCK_PRESS(0,28,350)", "ZMK_MOCK_RELEASE(0,27,10)", "ZMK_MOCK_RELEASE(0,28,10)"])
-        finish()
+        for order, release in (("first key first", (27, 28)), ("second key first", (28, 27))):
+            start(f"caster semicolon combo holds append semicolon releasing {order}", [end, semicolon])
+            events.extend(["ZMK_MOCK_PRESS(0,27,10)", "ZMK_MOCK_PRESS(0,28,350)"])
+            events.extend(f"ZMK_MOCK_RELEASE(0,{position},10)" for position in release)
+            finish()
         start("caster semicolon combo with shift taps a colon", {"keys": [(7, 0xE1, 0, 0), (7, 0x33, 2, 0)]})
         events.append("ZMK_MOCK_PRESS(0,13,350)")  # hold R: Shift
         chord(27, 28)
@@ -511,6 +517,13 @@ def fixture(directory, layout="romak"):
         events.append("ZMK_MOCK_PRESS(0,33,300)")
         tap(19)
         events.extend(["ZMK_MOCK_RELEASE(0,33,10)", "ZMK_MOCK_RELEASE(0,32,10)"])
+        finish()
+        start("caster vim normal right pinky colon on the symbols copy opens the command line", {"presses": [colon], "layer_on": 7})
+        tap(38)
+        events.append("ZMK_MOCK_PRESS(0,31,300)")  # NAV on L1
+        events.append("ZMK_MOCK_PRESS(0,33,300)")  # SYM_CP on R0
+        tap(19)
+        events.extend(["ZMK_MOCK_RELEASE(0,33,10)", "ZMK_MOCK_RELEASE(0,31,10)"])
         finish()
         start("caster vim normal comma dot combo taps a semicolon", [semicolon])
         tap(38)
