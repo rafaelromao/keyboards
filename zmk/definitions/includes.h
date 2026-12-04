@@ -5,6 +5,7 @@
 
 #include "helpers.h"
 #include "config.dtsi"
+#include "layouts/romak.dtsi"
 
 #include "../features/mouse.dtsi"
 #include "../features/vim.dtsi"

@@ -159,66 +159,66 @@
     MEHX(numword_cp_r,  MEHS_L,                       MC_NUMWORD_CP,        P_RBM, P_RBR) \
     X(f13,              FUN_L,                        KC_F13,               P_RBM, P_RBR) \
     /* --- the letter chords and what the same chords do on other layers --- */ \
-    X(k,                ALPHA1_L,                     KC_K,                 P_LTM, P_LTI) \
+    X(k,                ALPHA1_L,                     ROMAK_K_OUTPUT,       P_LTM, P_LTI) \
     X(braces,           NUM_L,                        TH(TH_BRACES),        P_LTM, P_LTI) \
     X(hcurly,           SYM_L,                        MC_HCURLY,            P_LTM, P_LTI) \
     VIMX(vim_grv,       VIM_CMD,                      KC_GRV,               P_LTM, P_LTI) \
-    MEHX(meh_k,         MEHS_L,                       MEH(KC_K),            P_LTM, P_LTI) \
+    MEHX(meh_k,         MEHS_L,                       ROMAK_MEH_K_OUTPUT,   P_LTM, P_LTI) \
     X(dquo,             ALPHA2_L,                     KC_DQUO,              P_LTM, P_LTI) \
-    X(w,                ALPHA1_L,                     HT_W,                 P_LHM, P_LHI) \
+    X(w,                ALPHA1_L,                     ROMAK_W_OUTPUT,       P_LHM, P_LHI) \
     X(pars,             NUM_L,                        TH(TH_PARS),          P_LHM, P_LHI) \
     X(dcurly,           SYM_L,                        MC_DCURLY,            P_LHM, P_LHI) \
     VIMX(vim_m,         VIM_CMD,                      KC_M,                 P_LHM, P_LHI) \
-    MEHX(meh_w,         MEHS_L,                       MEH(KC_W),            P_LHM, P_LHI) \
+    MEHX(meh_w,         MEHS_L,                       ROMAK_MEH_W_OUTPUT,   P_LHM, P_LHI) \
     X(quot,             ALPHA2_L,                     KC_QUOT,              P_LHM, P_LHI) \
-    X(v,                ALPHA1_L,                     KC_V,                 P_LBI, P_LBM) \
+    X(v,                ALPHA1_L,                     ROMAK_V_OUTPUT,       P_LBI, P_LBM) \
     X(brackets,         NUM_L,                        TH(TH_BRACKETS),      P_LBI, P_LBM) \
     X(forward,          SYM_L,                        TH(TH_FORWARD),       P_LBI, P_LBM) \
     VIMX(vim_at,        VIM_CMD,                      VIM_AT,               P_LBI, P_LBM) \
-    MEHX(meh_v,         MEHS_L,                       MEH(KC_V),            P_LBI, P_LBM) \
+    MEHX(meh_v,         MEHS_L,                       ROMAK_MEH_V_OUTPUT,   P_LBI, P_LBM) \
     X(tild,             ALPHA2_L,                     KC_TILD,              P_LBI, P_LBM) \
-    X(q,                ALPHA1_L,                     HT_Q,                 P_LHR, P_LHM) \
+    X(q,                ALPHA1_L,                     ROMAK_Q_OUTPUT,       P_LHR, P_LHM) \
     X(and,              NUM_L,                        TH(TH_AND),           P_LHR, P_LHM) \
     X(sarrow,           SYM_L,                        TH(TH_SARROW),        P_LHR, P_LHM) \
     VIMX(vim_z,         VIM_CMD,                      KC_Z,                 P_LHR, P_LHM) \
-    MEHX(meh_q,         MEHS_L,                       MEH(KC_Q),            P_LHR, P_LHM) \
+    MEHX(meh_q,         MEHS_L,                       ROMAK_MEH_Q_OUTPUT,   P_LHR, P_LHM) \
     X(circ,             ALPHA2_L,                     KC_CIRC,              P_LHR, P_LHM) \
     X(reset_zoom,       SHORTS_L,                     MC_RESET_ZOOM,        P_LHR, P_LHM) \
     X(nav_ca,           NAV_L,                        C(KC_LALT),           P_LHR, P_LHM) \
-    X(x,                ALPHA1_L,                     KC_X,                 P_RTI, P_RTM) \
+    X(x,                ALPHA1_L,                     ROMAK_X_OUTPUT,       P_RTI, P_RTM) \
     X(g_sft,            NUM_L,                        S(KC_G),              P_RTI, P_RTM) \
     X(pcurly,           SYM_L,                        MC_PCURLY,            P_RTI, P_RTM) \
     VIMX(vim_x,         VIM_CMD,                      VIM_X,                P_RTI, P_RTM) \
-    MEHX(meh_x,         MEHS_L,                       MEH(KC_X),            P_RTI, P_RTM) \
+    MEHX(meh_x,         MEHS_L,                       ROMAK_MEH_X_OUTPUT,   P_RTI, P_RTM) \
     X(mins,             ALPHA2_L,                     KC_MINS,              P_RTI, P_RTM) \
     MACX(macros_vim_on, MACROS_L,                     VIM_ON,               P_RTI, P_RTM) \
     X(up_end_del,       NAV_L,                        KC_NO,                P_RTI, P_RTM) \
     X(hand,             MEDIA_L,                      MC_HAND,              P_RTI, P_RTM) \
     X(f12,              FUN_L,                        KC_F12,               P_RTI, P_RTM) \
-    X(z,                ALPHA1_L,                     HT_Z,                 P_RHI, P_RHM) \
+    X(z,                ALPHA1_L,                     ROMAK_Z_OUTPUT,       P_RHI, P_RHM) \
     X(j_num,            NUM_L,                        KC_J,                 P_RHI, P_RHM) \
     X(backward,         SYM_L,                        TH(TH_BACKWARD),      P_RHI, P_RHM) \
     VIMX(vim_p,         VIM_CMD,                      VIM_P,                P_RHI, P_RHM) \
-    MEHX(meh_z,         MEHS_L,                       MEH(KC_Z),            P_RHI, P_RHM) \
+    MEHX(meh_z,         MEHS_L,                       ROMAK_MEH_Z_OUTPUT,   P_RHI, P_RHM) \
     X(ques,             ALPHA2_L,                     KC_QUES,              P_RHI, P_RHM) \
     X(o_esc,            TEXT_L,                       MC_O_ESC,             P_RHI, P_RHM) \
     X(pgdn,             NAV_L,                        KC_PGDN,              P_RHI, P_RHM) \
     X(btn1,             MEDIA_L,                      MS_BTN1,              P_RHI, P_RHM) \
     X(f11,              FUN_L,                        KC_F11,               P_RHI, P_RHM) \
-    X(j,                ALPHA1_L,                     KC_J,                 P_RBI, P_RBM) \
+    X(j,                ALPHA1_L,                     ROMAK_J_OUTPUT,       P_RBI, P_RBM) \
     X(pipe,             NUM_L,                        KC_PIPE,              P_RBI, P_RBM) \
     X(dcolon,           SYM_L,                        TH(TH_DCOLON),        P_RBI, P_RBM) \
     VIMX(vim_v,         VIM_CMD,                      VIM_V,                P_RBI, P_RBM) \
-    MEHX(meh_j,         MEHS_L,                       MEH(KC_J),            P_RBI, P_RBM) \
+    MEHX(meh_j,         MEHS_L,                       ROMAK_MEH_J_OUTPUT,   P_RBI, P_RBM) \
     X(exlm,             ALPHA2_L,                     KC_EXLM,              P_RBI, P_RBM) \
     X(text_cv,          TEXT_L,                       C(KC_V),              P_RBI, P_RBM) \
     X(down_end,         NAV_L,                        KC_NO,                P_RBI, P_RBM) \
     X(f10,              FUN_L,                        KC_F10,               P_RBI, P_RBM) \
-    X(y,                ALPHA1_L,                     HT_Y,                 P_RHM, P_RHR) \
+    X(y,                ALPHA1_L,                     ROMAK_Y_OUTPUT,       P_RHM, P_RHR) \
     X(k_num,            NUM_L,                        KC_K,                 P_RHM, P_RHR) \
     X(eqeq,             SYM_L,                        TH(TH_EQEQ),          P_RHM, P_RHR) \
     VIMX(vim_y,         VIM_CMD,                      VIM_Y,                P_RHM, P_RHR) \
-    MEHX(meh_y,         MEHS_L,                       MEH(KC_Y),            P_RHM, P_RHR) \
+    MEHX(meh_y,         MEHS_L,                       ROMAK_MEH_Y_OUTPUT,   P_RHM, P_RHR) \
     X(agrv,             ALPHA2_L,                     AC_AGRV,              P_RHM, P_RHR) \
     X(sft_o_esc,        TEXT_L,                       MC_SFT_O_ESC,         P_RHM, P_RHR) \
     X(pgup,             NAV_L,                        KC_PGUP,              P_RHM, P_RHR) \

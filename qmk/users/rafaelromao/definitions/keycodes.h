@@ -239,19 +239,6 @@ enum custom_keycodes {
 #define R1_KEY LT(_MEDIA, ID_SHIFT)
 #define MAGIC_KEY LGUI_T(ID_MAGIC)  // ht_magic LGUI
 
-// Home-row mods (every mod is a left mod on both hands, as in ZMK)
-#define HRM_N LCTL_T(KC_N)
-#define HRM_S LALT_T(KC_S)
-#define HRM_T LSFT_T(KC_T)
-#define HRM_F LSG_T(KC_F)
-#define HRM_C LSG_T(KC_C)
-#define HRM_P LGUI_T(KC_P)
-#define HRM_R LSFT_T(KC_R)
-#define HRM_A LALT_T(KC_A)
-#define HRM_E LCTL_T(KC_E)
-#define LT_D LT(_SHORTS, KC_D)
-#define LT_I LT(_SHORTS, KC_I)
-
 // Vim normal layer keys whose tap gets the vim meaning (resolved by layer).
 // The pinkies hold SHORTCUTS, as on ALPHA1; a tap on SHORTS arms BASE for one
 // key.

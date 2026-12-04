@@ -1,10 +1,8 @@
 #pragma once
 
-// The 36-position layout of the ZMK keymap (zmk/definitions/keymap.dtsi),
-// one block per row and hand, in the order the boards' LAYER() wrappers take
-// them: L1 R1 L2 R2 L3 R3 L4 R4. Rows are 5 keys per hand, thumbs 3 per hand
-// (L2 L1 L0 | R0 R1 R2, innermost thumbs L0/R0). Every binding mirrors the
-// ZMK one; see keycodes.h for the aliases.
+// Shared 36-position layer blocks, in the order the boards' LAYER() wrappers
+// take them: L1 R1 L2 R2 L3 R3 L4 R4. Romak rows and aliases live in
+// definitions/layouts/romak.h; shared aliases live in keycodes.h.
 
 // clang-format off
 
@@ -12,16 +10,6 @@
 #define XXXXX_3 XXXXXXX, XXXXXXX, XXXXXXX
 #define _____5  _______, _______, _______, _______, _______
 #define _____3  _______, _______, _______
-
-// --- ALPHA1 (OMARCHY) ---------------------------------------------------
-#define ALPHA1_L1     KC_Q,        KC_B,         KC_M,           KC_G,           KC_K
-#define ALPHA1_R1     KC_X,        KC_L,         KC_O,           KC_U,           KC_SCLN
-#define ALPHA1_L2     LT_D,        HRM_N,        HRM_S,          HRM_T,          KC_W
-#define ALPHA1_R2     KC_Z,        HRM_R,        HRM_A,          HRM_E,          LT_I
-#define ALPHA1_L3     KC_Y,        HRM_F,        HRM_C,          HRM_P,          KC_V
-#define ALPHA1_R3     KC_J,        MAGIC_KEY,    TH(TH_COMMA),   TH(TH_DOT),     KC_SLSH
-#define ALPHA1_L4     MS_BTN2,     L1_KEY,       L0_KEY
-#define ALPHA1_R4     R0_KEY,      R1_KEY,       MS_BTN1
 
 // --- VIM NORMAL -----------------------------------------------------------
 // The mod-taps here share keycodes with ALPHA1 (HRM_*); taphold.c gives their
@@ -64,37 +52,6 @@
 #define TOGS_R3       XXXXXXX,     TG_MEHS,      XXXXXXX,        QK_BOOT,        XXXXXXX
 #define TOGS_L4       XXXXXXX,     KC_CAPS,      KC_NUM
 #define TOGS_R4       MC_LOCK,     MC_SLEEP,     XXXXXXX
-
-// --- MEHS -----------------------------------------------------------------
-#define MEHS_L1       XXXXXXX,     MEH(KC_B),    MEH(KC_M),      MEH(KC_G),      XXXXXXX
-#define MEHS_R1       XXXXXXX,     MEH(KC_L),    MEH(KC_O),      MEH(KC_U),      XXXXXXX
-#define MEHS_L2       MEH(KC_D),   MEH(KC_N),    MEH(KC_S),      MEH(KC_T),      XXXXXXX
-#define MEHS_R2       XXXXXXX,     MEH(KC_R),    MEH(KC_A),      MEH(KC_E),      MEH(KC_I)
-#define MEHS_L3       XXXXXXX,     MEH_MT(KC_F), MEH_MT(KC_C),   MEH_MT(KC_P),   XXXXXXX
-#define MEHS_R3       XXXXXXX,     MEH_MT(KC_H), MEH_MT(KC_COMM),MEH_MT(KC_DOT), XXXXXXX
-#define MEHS_L4       XXXXXXX,     LT_CP_NAV,    MEH_MT(KC_SPC)
-#define MEHS_R4       MEH_MT(KC_ENT), LT_CP_MEDIA, XXXXXXX
-
-// --- ALPHA1 CP ------------------------------------------------------------
-// The base layout again, over MEHS (ZMK alpha1_cp_layer).
-#define ALPHA1_CP_L1  ALPHA1_L1
-#define ALPHA1_CP_R1  ALPHA1_R1
-#define ALPHA1_CP_L2  ALPHA1_L2
-#define ALPHA1_CP_R2  ALPHA1_R2
-#define ALPHA1_CP_L3  ALPHA1_L3
-#define ALPHA1_CP_R3  ALPHA1_R3
-#define ALPHA1_CP_L4  ALPHA1_L4
-#define ALPHA1_CP_R4  ALPHA1_R4
-
-// --- ALPHA2 ---------------------------------------------------------------
-#define ALPHA2_L1     XXXXXXX,     KC_Q,         MC_QU,          KC_K,           XXXXXXX
-#define ALPHA2_R1     XXXXXXX,     AC_OCIR,      AC_OACU,        AC_UACU,        XXXXXXX
-#define ALPHA2_L2     KC_Y,        KC_Z,         KC_X,           KC_W,           XXXXXXX
-#define ALPHA2_R2     XXXXXXX,     AC_ATIL,      AC_AACU,        AC_EACU,        AC_IACU
-#define ALPHA2_L3     XXXXXXX,     KC_J,         MC_CED,         MC_RMAGIC,      XXXXXXX
-#define ALPHA2_R3     XXXXXXX,     AC_OTIL,      AC_ACIR,        AC_ECIR,        XXXXXXX
-#define ALPHA2_L4     XXXXXXX,     MC_REPEAT,    KC_UNDS
-#define ALPHA2_R4     KC_SPC,      MC_SQO,       XXXXXXX
 
 // --- NUMBERS --------------------------------------------------------------
 #define NUM_L1        XXXXXXX,     KC_BSLS,      TH(TH_LBRC),    TH(TH_RBRC),    XXXXXXX
@@ -205,17 +162,5 @@
 #define MACROS_R3     XXXXXXX,     VIM_CTL_V,    MC_DQTPLUSP,    MC_DQTPLUSY,    XXXXXXX
 #define MACROS_L4     XXXXXXX,     XXXXXXX,      MC_SPC_ESC
 #define MACROS_R4     XXXXX_3
-
-// --- BASE -----------------------------------------------------------------
-// ALPHA1 for one key above SHORTCUTS. Its N/E/F/C mod-taps are OS-aware.
-// The pinkies stay plain d/i/y/slash here.
-#define BASE_L1       ALPHA1_L1
-#define BASE_R1       ALPHA1_R1
-#define BASE_L2       KC_D,        HRM_N,        HRM_S,          HRM_T,          KC_W
-#define BASE_R2       KC_Z,        HRM_R,        HRM_A,          HRM_E,          KC_I
-#define BASE_L3       ALPHA1_L3
-#define BASE_R3       ALPHA1_R3
-#define BASE_L4       ALPHA1_L4
-#define BASE_R4       ALPHA1_R4
 
 // clang-format on

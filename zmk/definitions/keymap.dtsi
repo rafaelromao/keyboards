@@ -16,11 +16,11 @@
                 default_layer {
                      display-name = "OMARCHY";
                      bindings = <
-   &kp Q                     &kp B                     &kp M                     &kp G                     &kp K                     &kp X                     &kp L                     &kp O                     &kp U                     &kp SEMICOLON
-   &lt SHORTS D              &mt LCTL N                &mt LALT S                &mt LSFT T                &kp W                     &kp Z                     &mt LSFT R                &mt LALT A                &mt LCTL E                &lt SHORTS I
-   &lt SHORTS D              &mt LS(LGUI) F            &mt LS(LGUI) C            &mt LGUI P                &kp V                     &kp J                     &ht_magic LGUI 0          &th_comma 0 0             &th_dot 0 0               &lt SHORTS I
+   ROMAK_ALPHA1_ROW_1
+   ROMAK_ALPHA1_ROW_2
+   ROMAK_ALPHA1_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_shift MEDIA 0         &mkp LCLK
-                        >;
+                         >;
                 };
 
                 alt_os_layer {
@@ -82,11 +82,11 @@
                 vim_replace_layer {
                      display-name = "REPLACE";
                      bindings = <
-   &kp Q                     &kp B                     &kp M                     &kp G                     &kp K                     &kp X                     &kp L                     &kp O                     &kp U                     &kp SEMICOLON
-   &kp D                     &mt LCTL N                &mt LALT S                &mt LSFT T                &kp W                     &kp Z                     &mt LSFT R                &mt LALT A                &mt LCTL E                &kp I
-   &kp D                     &mt LS(LGUI) F            &mt LS(LGUI) C            &mt LGUI P                &kp V                     &kp J                     &ht_magic LGUI 0          &th_comma 0 0             &th_dot 0 0               &kp I
+   ROMAK_ALPHA1_ROW_1
+   ROMAK_BASE_ROW_2
+   ROMAK_BASE_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_sft_vim MEDIA 0       &mkp LCLK
-                        >;
+                         >;
                 };
 
                 vim_cmdline_layer {
@@ -103,11 +103,11 @@
                 mehs_layer {
                      display-name = "MEHS";
                      bindings = <
-   &none                     &mc_meh_b                 &mc_meh_m                 &mc_meh_g                 &none                     &none                     &mc_meh_l                 &mc_meh_o                 &mc_meh_u                 &none
-   &mc_meh_d                 &mc_meh_n                 &mc_meh_s                 &mc_meh_t                 &none                     &none                     &mc_meh_r                 &mc_meh_a                 &mc_meh_e                 &mc_meh_i
-   &mc_meh_d                 &mt_meh_f LGUI 0          &mt_meh_c LGUI 0          &mt_meh_p LGUI 0          &none                     &none                     &mt_meh_h LGUI 0          &mt_meh_comm LGUI 0       &mt_meh_dot LGUI 0        &mc_meh_i
+   ROMAK_MEHS_ROW_1
+   ROMAK_MEHS_ROW_2
+   ROMAK_MEHS_ROW_3
                                                        &none                     &ht_alpha1_cp NAV 0       &mt_meh_spc LGUI 0        &mt_meh_ent LGUI 0        &ht_alpha1_cp MEDIA 0     &none
-                        >;
+                         >;
                 };
 
                 /*
@@ -118,32 +118,32 @@
                 alpha1_cp_layer {
                      display-name = "ALPHA1 CP";
                      bindings = <
-   &kp Q                     &kp B                     &kp M                     &kp G                     &kp K                     &kp X                     &kp L                     &kp O                     &kp U                     &kp SEMICOLON
-   &lt SHORTS D              &mt LCTL N                &mt LALT S                &mt LSFT T                &kp W                     &kp Z                     &mt LSFT R                &mt LALT A                &mt LCTL E                &lt SHORTS I
-   &lt SHORTS D              &mt LS(LGUI) F            &mt LS(LGUI) C            &mt LGUI P                &kp V                     &kp J                     &ht_magic LGUI 0          &th_comma 0 0             &th_dot 0 0               &lt SHORTS I
+   ROMAK_ALPHA1_ROW_1
+   ROMAK_ALPHA1_ROW_2
+   ROMAK_ALPHA1_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_shift MEDIA 0         &mkp LCLK
-                        >;
+                         >;
                 };
 
 
                 capsword_layer {
                      display-name = "CAPSWORD";
                      bindings = <
-   &kp RS(Q)                 &kp RS(B)                 &kp RS(M)                 &kp RS(G)                 &kp RS(K)                 &kp RS(X)                 &kp RS(L)                 &kp RS(O)                 &kp RS(U)                 &trans
-   &lt SHORTS RS(D)          &mt LCTL RS(N)            &mt LALT RS(S)            &mt LSFT RS(T)            &kp RS(W)                 &kp RS(Z)                 &mt LSFT RS(R)            &mt LALT RS(A)            &mt LCTL RS(E)            &lt SHORTS RS(I)
-   &lt SHORTS RS(D)          &mt LS(LGUI) RS(F)        &mt LS(LGUI) RS(C)        &mt LGUI RS(P)            &kp RS(V)                 &kp RS(J)                 &ht_magic_c LGUI 0        &th_comma 0 0             &th_dot 0 0               &lt SHORTS RS(I)
+   ROMAK_CAPS_ROW_1
+   ROMAK_CAPS_ROW_2
+   ROMAK_CAPS_ROW_3
                                                        &trans                    &trans                    &msk_spc NUM 0            &msl_case2 SYM 0          &lt_cancel MEDIA 0        &trans
-                        >;
+                         >;
                 };
                 capsline_layer {
                      display-name = "CAPSLINE";
                      bindings = <
-   &kp RS(Q)                 &kp RS(B)                 &kp RS(M)                 &kp RS(G)                 &kp RS(K)                 &kp RS(X)                 &kp RS(L)                 &kp RS(O)                 &kp RS(U)                 &trans
-   &lt SHORTS RS(D)          &mt LCTL RS(N)            &mt LALT RS(S)            &mt LSFT RS(T)            &kp RS(W)                 &kp RS(Z)                 &mt LSFT RS(R)            &mt LALT RS(A)            &mt LCTL RS(E)            &lt SHORTS RS(I)
-   &lt SHORTS RS(D)          &mt LS(LGUI) RS(F)        &mt LS(LGUI) RS(C)        &mt LGUI RS(P)            &kp RS(V)                 &kp RS(J)                 &ht_magic_c LGUI 0        &th_comma 0 0             &th_dot 0 0               &lt SHORTS RS(I)
+   ROMAK_CAPS_ROW_1
+   ROMAK_CAPS_ROW_2
+   ROMAK_CAPS_ROW_3
                                                        &trans                    &trans                    &trans                    &msl_case2 SYM 0          &lt_cancel MEDIA 0        &trans
-                                           
-                        >;
+
+                         >;
                 };
 
 
@@ -173,11 +173,11 @@
                 alpha2_layer {
                      display-name = "ALPHA2";
                      bindings = <
-   &none                     &kp Q                     &mc_qu                    &kp K                     &none                     &none                     &ac_ocir                  &ac_oacu                  &ac_uacu                  &none
-   &kp Y                     &kp Z                     &kp X                     &kp W                     &none                     &none                     &ac_atil                  &ac_aacu                  &ac_eacu                  &ac_iacu
-   &kp Y                     &kp J                     &mc_ced                   &reversed_magic           &none                     &none                     &ac_otil                  &ac_acir                  &ac_ecir                  &ac_iacu
+   ROMAK_ALPHA2_ROW_1
+   ROMAK_ALPHA2_ROW_2
+   ROMAK_ALPHA2_ROW_3
                                                        &none                     &key_repeat               &kp UNDER                 &kp SPACE                 &mc_sqo                   &none
-                        >;
+                         >;
                 };
 
                 numbers_layer {
@@ -211,20 +211,20 @@
                 shifted_alpha2_layer {
                      display-name = "SHIFTED ALPHA2";
                      bindings = <
-   &none                     &kp LS(Q)                 &mc_qu_s                  &kp LS(K)                 &none                     &none                     &ac_ocir_s                &ac_oacu_s                &ac_uacu_s                &none
-   &kp LS(Y)                 &kp LS(Z)                 &kp LS(X)                 &kp LS(W)                 &none                     &none                     &ac_atil_s                &ac_aacu_s                &ac_eacu_s                &ac_iacu_s
-   &kp LS(Y)                 &kp LS(J)                 &mc_ced_s                 &reversed_magic_c         &none                     &none                     &ac_otil_s                &ac_acir_s                &ac_ecir_s                &ac_iacu_s
+   ROMAK_SHIFTED_ALPHA2_ROW_1
+   ROMAK_SHIFTED_ALPHA2_ROW_2
+   ROMAK_SHIFTED_ALPHA2_ROW_3
                                                        &none                     &key_repeat               &kp UNDER                 &kp SPACE                 &mc_sqo                   &none
-                        >;
+                         >;
                 };
                 case_alpha2_layer {
                      display-name = "CASE ALPHA2";
                      bindings = <
-   &none                     &kp RS(Q)                 &mc_qu_c                  &kp RS(K)                 &none                     &none                     &ac_ocir_c                &ac_oacu_c                &ac_uacu_c                &none
-   &kp RS(Y)                 &kp RS(Z)                 &kp RS(X)                 &kp RS(W)                 &none                     &none                     &ac_atil_c                &ac_aacu_c                &ac_eacu_c                &ac_iacu_c
-   &kp RS(Y)                 &kp RS(J)                 &mc_ced_c                 &reversed_magic_c         &none                     &none                     &ac_otil_c                &ac_acir_c                &ac_ecir_c                &ac_iacu_c
+   ROMAK_CASE_ALPHA2_ROW_1
+   ROMAK_CASE_ALPHA2_ROW_2
+   ROMAK_CASE_ALPHA2_ROW_3
                                                        &none                     &key_repeat               &kp UNDER                 &kp SPACE                 &mc_sqo                   &none
-                        >;
+                         >;
                 };
                 case_ccedil_layer {
                      display-name = "CASE Ç EXTENSION";
@@ -334,11 +334,11 @@
                 held_base_layer {
                      display-name = "BASE";
                      bindings = <
-   &kp Q                     &kp B                     &kp M                     &kp G                     &kp K                     &kp X                     &kp L                     &kp O                     &kp U                     &kp SEMICOLON
-   &kp D                     &mt LCTL N                &mt LALT S                &mt LSFT T                &kp W                     &kp Z                     &mt LSFT R                &mt LALT A                &mt LCTL E                &kp I
-   &kp D                     &mt LS(LGUI) F            &mt LS(LGUI) C            &mt LGUI P                &kp V                     &kp J                     &ht_magic LGUI 0          &th_comma 0 0             &th_dot 0 0               &kp I
+   ROMAK_ALPHA1_ROW_1
+   ROMAK_BASE_ROW_2
+   ROMAK_BASE_ROW_3
                                                        &mkp RCLK                 &ht_repeat NAV 0          &ltn_num_spc 0 0          &sentence_alpha2          &ht_shift MEDIA 0         &mkp LCLK
-                        >;
+                         >;
                 };
 
 

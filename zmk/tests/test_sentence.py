@@ -7,22 +7,28 @@ import re
 import unittest
 from pathlib import Path
 
+import native_keymap
+
 
 ROOT = Path(__file__).resolve().parents[2]
-KEYMAP = (ROOT / "zmk/definitions/keymap.dtsi").read_text()
+LAYERS = native_keymap.layers()
 SMART = (ROOT / "zmk/features/smart.dtsi").read_text()
 SENTENCE = (ROOT / "zmk/features/sentence.dtsi").read_text()
 
 
 def bindings(layer):
-    body = re.search(rf"\b{layer}\s*\{{.*?bindings\s*=\s*<(.*?)>;", KEYMAP, re.S)[1]
-    return [entry.strip() for entry in re.findall(r"&([^&]+)", body)]
+    return [
+        entry.strip().removeprefix("&")
+        for entry in next(entries for name, _, entries in LAYERS if name == layer)
+    ]
 
 
 class SentenceCaseTests(unittest.TestCase):
     def test_no_sentence_layer_or_layer_only_workarounds_remain(self):
         for directory in ("definitions", "features"):
-            for path in (ROOT / "zmk" / directory).glob("*"):
+            for path in (ROOT / "zmk" / directory).rglob("*"):
+                if not path.is_file():
+                    continue
                 text = path.read_text()
                 for obsolete in ("SEN_CASE", "ht_sentence", "ltn_numcp_spc", "ak_space"):
                     self.assertNotIn(obsolete, text, str(path))
@@ -57,8 +63,7 @@ class SentenceCaseTests(unittest.TestCase):
     def test_layer_indices_match_keymap_order(self):
         config = (ROOT / "zmk/definitions/config.dtsi").read_text()
         indices = [int(n) for n in re.findall(r"^#define \w+ (\d+)$", config.split("// Settings")[0], re.M)]
-        layers = re.findall(r"display-name =", KEYMAP)
-        self.assertEqual(indices, list(range(len(layers))))
+        self.assertEqual(indices, list(range(len(LAYERS))))
 
     def test_caps_shift_release_fix_is_preserved(self):
         for macro, layer in (("tc_smart_word", "CASE_A1"), ("tc_smart_line", "CPLK_A1")):
