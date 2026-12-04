@@ -1,7 +1,11 @@
 #!/bin/bash
 PROJECT_DIR="$(pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/layout.sh
+source "$SCRIPT_DIR/layout.sh"
 
 # Initialize default values
+LAYOUT="romak"
 CONFIG=""
 SHIELD=""
 BOARD="nice_nano//zmk"
@@ -28,7 +32,7 @@ DEF_SNIPPETS=(layer-hud-usb-uart)
 
 # Function to display usage
 usage() {
-    echo "Usage: zmk [<config> <shield>] [-k <config>] [-s <shield>] [-b <board=$BOARD>] [-z <zmk=$ZMK>] [-r <revision=$REVISION>] [-v] [-p] [-e <extra_shield1,extra_shield2,...>] [-d <flag1,flag2,...>] [-m <module1,module2,...>] [-n <snippet1,snippet2,...>] [-h | --help]"
+    echo "Usage: zmk [<config> <shield>] [-k <config>] [-s <shield>] [-b <board=$BOARD>] [-z <zmk=$ZMK>] [-r <revision=$REVISION>] [-v] [-p] [-e <extra_shield1,extra_shield2,...>] [-d <flag1,flag2,...>] [-m <module1,module2,...>] [-n <snippet1,snippet2,...>] [--layout <romak>] [-h | --help]"
     echo
     echo "Parameters:"
     echo "  <config>               Specify the zmk config."
@@ -40,6 +44,7 @@ usage() {
     echo "  -r <revision>          Specify the zmk revision (default: $REVISION)."
     echo "  -v                     Enable verbose mode (dump the applied Kconfig)."
     echo "  -p                     Pristine build: wipe the zmk build directory first."
+    echo "  -l, --layout <layout>  Select the keymap layout (default: romak; caster is not implemented yet)."
     echo "  -n <snippets>          Comma-separated list of snippets (replaces the default: ${DEF_SNIPPETS[*]})."
     echo "  -e <extra_shields>     Comma-separated list of additional shields (default: empty)."
     echo "  -d <flags>             Comma-separated list of extra -D flags (default: empty)."
@@ -48,6 +53,47 @@ usage() {
     echo "  -h, --help             Display this help message."
     exit 1
 }
+
+# The layout selector is a build-wide option, so accept it anywhere in the
+# command line rather than letting getopts stop at the first positional.
+ARGS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+    --layout)
+        if [[ $# -lt 2 || "$2" == -* ]]; then
+            echo "Missing layout value; only 'romak' is supported." >&2
+            exit 2
+        fi
+        LAYOUT="$2"
+        shift 2
+        ;;
+    --layout=*)
+        LAYOUT="${1#*=}"
+        shift
+        ;;
+    -l)
+        if [[ $# -lt 2 || "$2" == -* ]]; then
+            echo "Missing layout value; only 'romak' is supported." >&2
+            exit 2
+        fi
+        LAYOUT="$2"
+        shift 2
+        ;;
+    -l*)
+        LAYOUT="${1#-l}"
+        shift
+        ;;
+    *)
+        ARGS+=("$1")
+        shift
+        ;;
+    esac
+done
+set -- ${ARGS[@]+"${ARGS[@]}"}
+
+if ! layout_validate "$LAYOUT"; then
+    exit 2
+fi
 
 # Check for help flags or insufficient parameters
 if [[ "$1" == "-h" || "$1" == "--help" || "$#" -lt 1 ]]; then
@@ -165,6 +211,7 @@ for DEF_MODULE in "${DEF_MODULES[@]}"; do
 done
 
 # Print the parameters for verification
+echo "Layout: $LAYOUT"
 echo "Config: $CONFIG"
 echo "Shield: $SHIELD"
 echo "Board: $BOARD"
@@ -315,6 +362,9 @@ else
 fi
 
 ARTIFACT="${ARTIFACT//\/\/zmk/}"
+# Non-default layouts get their own build directory and artifact name so one
+# layout's caches never get reused by another. Romak keeps the historical path.
+ARTIFACT="${ARTIFACT}$(layout_suffix "$LAYOUT")"
 
 # Build the project
 cd "$PROJECT_DIR/$ZMK_MODULE" || exit 1
