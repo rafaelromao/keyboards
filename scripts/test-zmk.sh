@@ -34,7 +34,7 @@ while [[ $# -gt 0 ]]; do
         shift
         ;;
     -h | --help)
-        echo "Usage: $(basename "$0") [--layout <romak>]"
+        echo "Usage: $(basename "$0") [--layout|-l <layout>]"
         echo
         echo "Runs the test suite. The fast suite is Romak-only; the native ZMK"
         echo "test accepts a layout (default: romak; caster is not implemented yet)."
@@ -53,7 +53,7 @@ fi
 
 APP="${ZMK_APP:-$ROOT/modules/zmkfirmware/zmk/app}"
 MODULES="${ZMK_MODULES_DIR:-$ROOT/modules}"
-OUTPUT="${ZMK_TEST_BUILD_DIR:-$ROOT/build/zmk-tests}$(layout_suffix "$LAYOUT")"
+OUTPUT="${ZMK_TEST_BUILD_DIR:-$ROOT/build/zmk-tests$(layout_suffix "$LAYOUT")}"
 
 python3 -m unittest discover -s "$ROOT/zmk/tests" -v
 python3 "$MODULES/rafaelromao/zmk-sentence-case/tests/run.py" \

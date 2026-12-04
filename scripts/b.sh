@@ -203,7 +203,7 @@ LAYOUT=""
 LAYOUT_SET=false
 
 if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-    echo "Usage: $(basename "$0") <keyboard> [-c|--complete] [--layout <romak>] [zmk.sh options]"
+    echo "Usage: $(basename "$0") <keyboard> [-c|--complete] [--layout|-l <romak>] [zmk.sh options]"
     echo
     echo "This script builds the firmware for a given keyboard, calling the underlying"
     echo "zmk.sh script (ZMK boards) or qmk-build.sh script (QMK boards) with the"
@@ -218,6 +218,7 @@ if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "  $(basename "$0") rommana -c"
     echo "  $(basename "$0") rommana -c -v"
     echo "  $(basename "$0") rommana -c --layout romak"
+    echo "  $(basename "$0") rommana -c -l romak"
     echo "  $(basename "$0") bm40 -p"
     echo "  $(basename "$0") dilemma-dongle"
     exit 1

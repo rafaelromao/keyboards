@@ -6,6 +6,10 @@ on:
       - "zmk/**"
       - "scripts/zmk.sh"
       - "scripts/test-zmk.sh"
+      - "scripts/layout.sh"
+      - "scripts/b.sh"
+      - "scripts/qmk.sh"
+      - "scripts/qmk-build.sh"
       - ".github/workflows/zmk-tests.yml"
   push:
     branches: [main]
@@ -13,6 +17,10 @@ on:
       - "zmk/**"
       - "scripts/zmk.sh"
       - "scripts/test-zmk.sh"
+      - "scripts/layout.sh"
+      - "scripts/b.sh"
+      - "scripts/qmk.sh"
+      - "scripts/qmk-build.sh"
       - ".github/workflows/zmk-tests.yml"
 
 jobs:

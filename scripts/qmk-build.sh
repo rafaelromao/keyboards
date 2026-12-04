@@ -148,7 +148,7 @@ for BOARD in "${BOARDS[@]}"; do
     # With an overlay dir, qmk copies the firmware next to qmk.json; keep it
     # with the ZMK artifacts instead.
     # Default layout keeps the historical artifact name; non-default layouts
-    # get their own name so caches and flashes cannot be confused.
+    # get their own name so artifacts of different layouts cannot be confused.
     ARTIFACT_NAME="${BOARD//\//_}_${KEYMAP}$(layout_suffix "$LAYOUT")"
     for f in "$QMK_USERSPACE/$ARTIFACT_NAME".hex "$QMK_HOME/.build/$ARTIFACT_NAME".hex; do
         if [[ -f "$f" ]]; then

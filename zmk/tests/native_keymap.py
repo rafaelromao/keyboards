@@ -33,6 +33,8 @@ UNSAFE = {"bootloader", "sys_reset"}
 def validate_layout(layout):
     if layout == "caster":
         raise SystemExit("Layout 'caster' is not implemented yet; only 'romak' is supported.")
+    if not layout:
+        raise SystemExit("Missing layout value; only 'romak' is supported.")
     try:
         return LAYOUTS[layout]
     except KeyError:

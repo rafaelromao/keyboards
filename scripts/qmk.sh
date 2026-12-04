@@ -10,7 +10,7 @@
 #   scripts/qmk.sh bm40         build the BM40 (kprepublic/bm40hsrgb/rev1)
 #   scripts/qmk.sh xd75         build the XD75 (xiudi/xd75)
 #   scripts/qmk.sh all [-p]     build both; -p is a pristine (clean) build
-#   [--layout romak]            select the keymap layout; caster is not implemented yet
+#   [--layout|-l <layout>]     select the keymap layout; caster is not implemented yet
 #
 # The build itself is scripts/qmk-build.sh, which runs inside the container.
 

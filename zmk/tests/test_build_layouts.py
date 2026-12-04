@@ -243,6 +243,29 @@ class BuildEntryPointLayoutTests(unittest.TestCase):
                 self.assertIn("--layout romak", result.stdout)
                 self.assertEqual(result.stdout.count("ZMK "), 1)
 
+    def test_complete_build_preserves_layout_around_complete_flag(self):
+        default = self.run_b("rommana", "-c")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        default_calls = [line for line in default.stdout.splitlines() if line.startswith("ZMK ")]
+        self.assertGreaterEqual(len(default_calls), 1)
+        for args in (
+            ("rommana", "-c", "--layout", "romak"),
+            ("rommana", "-c", "--layout=romak"),
+            ("--layout", "romak", "rommana", "-c"),
+            ("-l", "romak", "rommana", "-c"),
+        ):
+            with self.subTest(args=args):
+                result = self.run_b(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                explicit_calls = [line for line in result.stdout.splitlines() if line.startswith("ZMK ")]
+                self.assertEqual(len(explicit_calls), len(default_calls))
+                for line in explicit_calls:
+                    self.assertTrue(line.endswith(" --layout romak"), line)
+                self.assertEqual(
+                    [line[: -len(" --layout romak")] for line in explicit_calls],
+                    default_calls,
+                )
+
     def test_caster_and_unknown_layouts_fail_before_zmk_runs(self):
         for layout, message in (("caster", "not implemented"), ("qwerty", "Unknown layout")):
             with self.subTest(layout=layout):
@@ -253,10 +276,11 @@ class BuildEntryPointLayoutTests(unittest.TestCase):
                 self.assertFalse(self.marker.exists())
 
     def test_qmk_path_preserves_layout_and_pristine(self):
-        result = self.run_b("bm40", "-p", "--layout", "romak")
+        result = self.run_b("bm40", "-p", "-v", "--layout", "romak")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("QMK bm40 -p --layout romak", result.stdout)
         self.assertNotIn("ZMK ", result.stdout)
+        self.assertNotIn("-v", result.stdout)
 
     def test_usage_documents_the_selector(self):
         result = self.run_b("-h")
@@ -453,6 +477,11 @@ class NativeKeymapLayoutTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as raised:
             native_keymap.validate_layout("qwerty")
         self.assertIn("Unknown layout", str(raised.exception))
+
+    def test_missing_layout_is_rejected(self):
+        with self.assertRaises(SystemExit) as raised:
+            native_keymap.validate_layout("")
+        self.assertIn("Missing layout value", str(raised.exception))
 
 
 class TestZmkLayoutTests(unittest.TestCase):
