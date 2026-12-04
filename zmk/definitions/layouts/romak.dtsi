@@ -1,0 +1,58 @@
+/*
+ * Romak-specific key bindings and letter combos.
+ * Shared layers and behaviors stay in their existing definitions.
+ */
+
+/* Base and typing-copy rows */
+#define ROMAK_ALPHA1_ROW_1 &kp Q &kp B &kp M &kp G &kp K &kp X &kp L &kp O &kp U &kp SEMICOLON
+#define ROMAK_ALPHA1_ROW_2 &lt SHORTS D &mt LCTL N &mt LALT S &mt LSFT T &kp W &kp Z &mt LSFT R &mt LALT A &mt LCTL E &lt SHORTS I
+#define ROMAK_ALPHA1_ROW_3 &lt SHORTS D &mt LS(LGUI) F &mt LS(LGUI) C &mt LGUI P &kp V &kp J &ht_magic LGUI 0 &th_comma 0 0 &th_dot 0 0 &lt SHORTS I
+#define ROMAK_BASE_ROW_2 &kp D &mt LCTL N &mt LALT S &mt LSFT T &kp W &kp Z &mt LSFT R &mt LALT A &mt LCTL E &kp I
+#define ROMAK_BASE_ROW_3 &kp D &mt LS(LGUI) F &mt LS(LGUI) C &mt LGUI P &kp V &kp J &ht_magic LGUI 0 &th_comma 0 0 &th_dot 0 0 &kp I
+
+/* MEHS typing layer */
+#define ROMAK_MEHS_ROW_1 &none &mc_meh_b &mc_meh_m &mc_meh_g &none &none &mc_meh_l &mc_meh_o &mc_meh_u &none
+#define ROMAK_MEHS_ROW_2 &mc_meh_d &mc_meh_n &mc_meh_s &mc_meh_t &none &none &mc_meh_r &mc_meh_a &mc_meh_e &mc_meh_i
+#define ROMAK_MEHS_ROW_3 &mc_meh_d &mt_meh_f LGUI 0 &mt_meh_c LGUI 0 &mt_meh_p LGUI 0 &none &none &mt_meh_h LGUI 0 &mt_meh_comm LGUI 0 &mt_meh_dot LGUI 0 &mc_meh_i
+
+/* Caps word and caps line share the same shifted letter rows. */
+#define ROMAK_CAPS_ROW_1 &kp RS(Q) &kp RS(B) &kp RS(M) &kp RS(G) &kp RS(K) &kp RS(X) &kp RS(L) &kp RS(O) &kp RS(U) &trans
+#define ROMAK_CAPS_ROW_2 &lt SHORTS RS(D) &mt LCTL RS(N) &mt LALT RS(S) &mt LSFT RS(T) &kp RS(W) &kp RS(Z) &mt LSFT RS(R) &mt LALT RS(A) &mt LCTL RS(E) &lt SHORTS RS(I)
+#define ROMAK_CAPS_ROW_3 &lt SHORTS RS(D) &mt LS(LGUI) RS(F) &mt LS(LGUI) RS(C) &mt LGUI RS(P) &kp RS(V) &kp RS(J) &ht_magic_c LGUI 0 &th_comma 0 0 &th_dot 0 0 &lt SHORTS RS(I)
+
+/* Portuguese secondary-alpha rows */
+#define ROMAK_ALPHA2_ROW_1 &none &kp Q &mc_qu &kp K &none &none &ac_ocir &ac_oacu &ac_uacu &none
+#define ROMAK_ALPHA2_ROW_2 &kp Y &kp Z &kp X &kp W &none &none &ac_atil &ac_aacu &ac_eacu &ac_iacu
+#define ROMAK_ALPHA2_ROW_3 &kp Y &kp J &mc_ced &reversed_magic &none &none &ac_otil &ac_acir &ac_ecir &ac_iacu
+#define ROMAK_SHIFTED_ALPHA2_ROW_1 &none &kp LS(Q) &mc_qu_s &kp LS(K) &none &none &ac_ocir_s &ac_oacu_s &ac_uacu_s &none
+#define ROMAK_SHIFTED_ALPHA2_ROW_2 &kp LS(Y) &kp LS(Z) &kp LS(X) &kp LS(W) &none &none &ac_atil_s &ac_aacu_s &ac_eacu_s &ac_iacu_s
+#define ROMAK_SHIFTED_ALPHA2_ROW_3 &kp LS(Y) &kp LS(J) &mc_ced_s &reversed_magic_c &none &none &ac_otil_s &ac_acir_s &ac_ecir_s &ac_iacu_s
+#define ROMAK_CASE_ALPHA2_ROW_1 &none &kp RS(Q) &mc_qu_c &kp RS(K) &none &none &ac_ocir_c &ac_oacu_c &ac_uacu_c &none
+#define ROMAK_CASE_ALPHA2_ROW_2 &kp RS(Y) &kp RS(Z) &kp RS(X) &kp RS(W) &none &none &ac_atil_c &ac_aacu_c &ac_eacu_c &ac_iacu_c
+#define ROMAK_CASE_ALPHA2_ROW_3 &kp RS(Y) &kp RS(J) &mc_ced_c &reversed_magic_c &none &none &ac_otil_c &ac_acir_c &ac_ecir_c &ac_iacu_c
+
+/* Letter chords; entries remain at their original positions in combos.dtsi. */
+#define ROMAK_COMBO_K COMBO(cb_k, LTM LTI, &kp K, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_W COMBO(cb_w, LHM LHI, &ht_w 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_V COMBO(cb_v, LBI LBM, &kp V, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_Q COMBO(cb_q, LHR LHM, &ht_q 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_K_CAPS COMBO(cb_kc, LTM LTI, &kp RS(K), CASE_A1 CPLK_A1)
+#define ROMAK_COMBO_W_CAPS COMBO(cb_wc, LHM LHI, &kp RS(W), CASE_A1 CPLK_A1)
+#define ROMAK_COMBO_V_CAPS COMBO(cb_vc, LBI LBM, &kp RS(V), CASE_A1 CPLK_A1)
+#define ROMAK_COMBO_Q_CAPS COMBO(cb_qc, LHR LHM, &kp RS(Q), CASE_A1 CPLK_A1)
+#define ROMAK_COMBO_X COMBO(cb_x, RTI RTM, &kp X, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_Z COMBO(cb_z, RHI RHM, &ht_z 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_J COMBO(cb_j, RBI RBM, &kp J, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_Y COMBO(cb_y, RHM RHR, &ht_y 0 0, ALPHA1_BASE ALTREP2 VIM_LAYERS_BASE)
+#define ROMAK_COMBO_X_CAPS COMBO(cb_xc, RTI RTM, &kp RS(X), CASE_A1 CPLK_A1)
+#define ROMAK_COMBO_Z_CAPS COMBO(cb_zc, RHI RHM, &kp RS(Z), CASE_A1 CPLK_A1)
+#define ROMAK_COMBO_J_CAPS COMBO(cb_jc, RBI RBM, &kp RS(J), CASE_A1 CPLK_A1)
+#define ROMAK_COMBO_Y_CAPS COMBO(cb_yc, RHM RHR, &kp RS(Y), CASE_A1 CPLK_A1)
+#define ROMAK_MEHS_COMBO_K COMBO(cb_meh_k, LTI LTM, &mc_meh_k, MEHS)
+#define ROMAK_MEHS_COMBO_W COMBO(cb_meh_w, LHI LHM, &mc_meh_w, MEHS)
+#define ROMAK_MEHS_COMBO_V COMBO(cb_meh_v, LBI LBM, &mc_meh_v, MEHS)
+#define ROMAK_MEHS_COMBO_X COMBO(cb_meh_x, RTI RTM, &mc_meh_x, MEHS)
+#define ROMAK_MEHS_COMBO_Z COMBO(cb_meh_z, RHI RHM, &mc_meh_z, MEHS)
+#define ROMAK_MEHS_COMBO_J COMBO(cb_meh_j, RBI RBM, &mc_meh_j, MEHS)
+#define ROMAK_MEHS_COMBO_Q COMBO(cb_meh_q, LHR LHM, &mc_meh_q, MEHS)
+#define ROMAK_MEHS_COMBO_Y COMBO(cb_meh_y, RHR RHM, &mc_meh_y, MEHS)

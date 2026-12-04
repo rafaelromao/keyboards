@@ -23,6 +23,7 @@ LAYOUTS = {
         "definitions": ROOT / "zmk/definitions",
         "features": ROOT / "zmk/features",
         "keymap": ROOT / "zmk/definitions/keymap.dtsi",
+        "layout_data": ROOT / "zmk/definitions/layouts/romak.dtsi",
         "keymap_rel": Path("definitions/keymap.dtsi"),
         "snapshot": SNAPSHOT,
     },
@@ -46,7 +47,15 @@ def snapshot_path(layout="romak"):
 
 
 def layers(layout="romak"):
-    keymap = validate_layout(layout)["keymap"].read_text()
+    paths = validate_layout(layout)
+    keymap = paths["keymap"].read_text()
+    layout_macros = re.findall(
+        r"^#define\s+(ROMAK_[A-Z0-9_]+)\s+(.+)$",
+        paths["layout_data"].read_text(),
+        re.M,
+    )
+    for name, bindings in layout_macros:
+        keymap = re.sub(rf"\b{name}\b", bindings, keymap)
     return [
         (name, display, re.findall(r"&[^&]+", body))
         for name, display, body in re.findall(
