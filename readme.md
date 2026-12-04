@@ -117,6 +117,11 @@ b wd # builds the left side of the wired diamond keyboard, equivalent to the com
 zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk
 ```
 
+`zmk`, `b`, `qmk.sh`, `qmk-build.sh` and `test-zmk.sh` accept `--layout <layout>`
+(or `-l <layout>`) to select the keymap layout. The default is `romak`;
+`caster` is recognized but not implemented yet, so selecting it fails before
+any build starts.
+
 ## Diagram
 
 The diagrams for my keymap were created using [Keymap Drawer](https://github.com/caksoylar/keymap-drawer).

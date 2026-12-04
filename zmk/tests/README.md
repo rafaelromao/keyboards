@@ -20,7 +20,12 @@ been initialized by a firmware build:
 
 ```sh
 scripts/test-zmk.sh
+# Or select a layout explicitly; romak is the default:
+scripts/test-zmk.sh --layout romak
 ```
+
+The fast checks above are Romak-only. The native runner accepts `--layout`;
+`caster` is recognized but not implemented yet and fails before the build.
 
 The test runner builds and executes the **production keymap**, with all its
 external modules. It taps every binding on every layer and also holds every
