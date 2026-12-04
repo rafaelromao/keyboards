@@ -15,10 +15,10 @@ The **Conservative set** for Magic Caster, with V/X/J → Alpha 2 and the shared
 | Shifted I → ' | **yes** | Lowers effort in English (−0.07, 18 to 21 uses per 100k), nothing in Portuguese. `ii` stays a literal repeat; only the shifted `I` changes. |
 | Accent-specific repeat | **keep** (shared, unchanged: `a2_alt_repeat` in `zmk/features/adaptive.dtsi`, on the `ALTREP2` layer that accents and `qu` arm) | −0.27 effort in Portuguese (28 uses per 100k), 0 in English, no conflicts. |
 | V/X/J → Alpha 2 | **keep** (shared, unchanged) | The model never picks it (128 PT pairs per 100k are available), so no gain is measured. V, X and J never double, so it displaces no literal repeat. |
-| R → L | not proposed | The sign flips with the doubled-letter assumption: PT+EN +0.38 effort / +0.094 SFB when `rr` goes through Alpha 2's repeat, −0.72 / −0.035 when `rr` is tapped twice. It displaces 130 PT and 98 EN `rr` per 100k symbols for 11 and 63 uses. |
-| H → R | not proposed | EN only (74 uses, PT 1). Trades +0.20 effort for −0.04 SFB under both assumptions. |
-| L → H | not proposed | Strongest Portuguese gain (SFB −0.169, 190 uses, avoids `lh`) but displaces 547 English `ll` per 100k symbols: PT+EN +1.43 effort, SFB +0.221 (Alpha 2 repeat) or −0.107 (tap twice). |
-| G → S | not proposed | EN only (62 uses). +0.26 effort for −0.03 to −0.04 SFB. |
+| R → L | not adopted | The sign flips with the doubled-letter assumption: PT+EN +0.38 effort / +0.094 SFB when `rr` goes through Alpha 2's repeat, −0.72 / −0.035 when `rr` is tapped twice. It displaces 130 PT and 98 EN `rr` per 100k symbols for 11 and 63 uses. |
+| H → R | not adopted | EN only (74 uses, PT 1). Trades +0.20 effort for −0.04 SFB under both assumptions. |
+| L → H | not adopted | Strongest Portuguese gain (SFB −0.169, 190 uses, avoids `lh`) but displaces 547 English `ll` per 100k symbols: PT+EN +1.43 effort, SFB +0.221 (Alpha 2 repeat) or −0.107 (tap twice). |
+| G → S | not adopted | EN only (62 uses). +0.26 effort for −0.03 to −0.04 SFB. |
 | Y → D, H → ões | not carried | As the issue asks; Romak keeps them. |
 
 The three candidates share Conservative's rules, so what separates them is R → L, H → R, L → H and G → S. Those four are the
@@ -269,5 +269,5 @@ already has the rule as `R_L`. Romak's snapshot, `keymap.snapshot.jsonl`, must n
 
 ## Verification
 
-Commands run for this change and their outcomes are in the pull request. Not verified: a hardware build and typing test of the proposed
+Commands run for this change and their outcomes are in the pull request. Not verified: a hardware build and typing test of the adopted
 rules on a board, the 1.09% SFB of the reference screenshot, and the V/X/J → Alpha 2 and Y → C gains, which the model cannot see.

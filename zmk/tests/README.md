@@ -37,7 +37,7 @@ with `-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER`, compares against its own
 (Symbols, MEHS letters and alpha letter combos pending, #48). Its focused
 scenarios cover Alpha 2 (`qu`, accents, literal repeat, the magic keys), the Ç
 transitions and fall-through, À, rolls that must not be eaten by a combo,
-Vim Replace/Insert/Cmdline, and the alternate repeat key's proposed rules (A→H,
+Vim Replace/Insert/Cmdline, and the alternate repeat key's approved rules (A→H,
 Y→C, shifted I→', V/X/J→Alpha 2, literal repeat elsewhere). Regenerate a snapshot only for an intentional
 change: `native_keymap.py --layout caster --update`.
 
