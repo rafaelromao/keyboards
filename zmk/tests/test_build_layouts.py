@@ -179,5 +179,88 @@ class ZmkLayoutTests(unittest.TestCase):
         self.assertIn("romak", result.stdout)
 
 
+class BuildEntryPointLayoutTests(unittest.TestCase):
+    """b.sh stays self-contained while forwarding the explicit selector."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        (self.root / "scripts").mkdir()
+        shutil.copy(ROOT / "scripts/b.sh", self.root / "scripts/b.sh")
+        (self.root / "scripts/zmk.sh").write_text(
+            "#!/bin/bash\n"
+            '[[ -n "${STUB_MARKER:-}" ]] && : > "$STUB_MARKER"\n'
+            'printf "ZMK %s\\n" "$*"\n'
+        )
+        (self.root / "scripts/qmk-build.sh").write_text(
+            "#!/bin/bash\n"
+            'printf "QMK %s\\n" "$*"\n'
+        )
+        for script in ("zmk.sh", "qmk-build.sh"):
+            (self.root / "scripts" / script).chmod(0o755)
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        (self.bin / "qmk").write_text("#!/bin/bash\nexit 0\n")
+        (self.bin / "qmk").chmod(0o755)
+        self.marker = self.root / "zmk-ran"
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def run_b(self, *args):
+        return subprocess.run(
+            ["bash", "scripts/b.sh", *args],
+            cwd=self.root,
+            text=True,
+            capture_output=True,
+            env={
+                **os.environ,
+                "PATH": f"{self.bin}:{os.environ['PATH']}",
+                "ZMK_DONGLE_DISPLAY_MODULE": "/display-module",
+                "STUB_MARKER": str(self.marker),
+            },
+        )
+
+    def test_default_invocation_does_not_add_a_layout_argument(self):
+        result = self.run_b("rommana")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("--layout", result.stdout)
+        self.assertNotIn("-l ", result.stdout)
+
+    def test_explicit_romak_is_forwarded_to_zmk(self):
+        for args in (
+            ("rommana", "--layout", "romak"),
+            ("rommana", "--layout=romak"),
+            ("--layout", "romak", "rommana"),
+            ("rommana", "-l", "romak"),
+        ):
+            with self.subTest(args=args):
+                result = self.run_b(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--layout romak", result.stdout)
+                self.assertEqual(result.stdout.count("ZMK "), 1)
+
+    def test_caster_and_unknown_layouts_fail_before_zmk_runs(self):
+        for layout, message in (("caster", "not implemented"), ("qwerty", "Unknown layout")):
+            with self.subTest(layout=layout):
+                self.marker.unlink(missing_ok=True)
+                result = self.run_b("rommana", "--layout", layout)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertFalse(self.marker.exists())
+
+    def test_qmk_path_preserves_layout_and_pristine(self):
+        result = self.run_b("bm40", "-p", "--layout", "romak")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("QMK bm40 -p --layout romak", result.stdout)
+        self.assertNotIn("ZMK ", result.stdout)
+
+    def test_usage_documents_the_selector(self):
+        result = self.run_b("-h")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--layout", result.stdout)
+        self.assertIn("romak", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
