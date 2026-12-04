@@ -3,15 +3,19 @@
 import json
 import re
 import unittest
-from native_keymap import ROOT, SNAPSHOT, UNSAFE, hold_taps, layers
+from native_keymap import ROOT, UNSAFE, hold_taps, layers, snapshot_path
 
 
-class KeymapTests(unittest.TestCase):
+class LayoutContract:
+    """Contracts every layout's keymap and native snapshot must satisfy."""
+
+    layout = "romak"
+
     @classmethod
     def setUpClass(cls):
-        cls.layers = layers()
-        cls.hold_behaviors = hold_taps()
-        cls.snapshots = [json.loads(line) for line in SNAPSHOT.read_text().splitlines()]
+        cls.layers = layers(cls.layout)
+        cls.hold_behaviors = hold_taps(cls.layout)
+        cls.snapshots = [json.loads(line) for line in snapshot_path(cls.layout).read_text().splitlines()]
         cls.records = {record["case"]: record["events"] for record in cls.snapshots}
 
     def test_every_layer_has_all_36_positions(self):
@@ -20,7 +24,7 @@ class KeymapTests(unittest.TestCase):
             with self.subTest(layer=name):
                 self.assertEqual(len(bindings), 36)
 
-    def test_layer_ids_and_order_match_the_romak_contract(self):
+    def test_layer_ids_and_order_match_the_layout_contract(self):
         self.assertEqual(
             [name for name, _, _ in self.layers],
             [
@@ -85,14 +89,6 @@ class KeymapTests(unittest.TestCase):
             checked += 1
         self.assertGreaterEqual(checked, 26)
 
-    def test_base_modtap_modifiers_match_the_unmorphed_base_layout(self):
-        base = next(bindings for name, _, bindings in self.layers if name == "held_base_layer")
-        self.assertEqual(base[11].strip(), "&mt LCTL N")
-        self.assertEqual(base[18].strip(), "&mt LCTL E")
-        self.assertEqual(base[21].strip(), "&mt LS(LGUI) F")
-        self.assertEqual(base[22].strip(), "&mt LS(LGUI) C")
-        self.assertFalse(any(binding.strip().startswith("&base_mod_") for binding in base))
-
     def test_mehs_typing_copy_is_the_base_layout_above_mehs(self):
         by_name = {name: bindings for name, _, bindings in self.layers}
         names = [name for name, _, _ in self.layers]
@@ -123,12 +119,24 @@ class KeymapTests(unittest.TestCase):
                 self.assertIn(event[0], widths, name)
                 self.assertEqual(len(event), widths[event[0]], name)
 
+
+class KeymapTests(LayoutContract, unittest.TestCase):
+    layout = "romak"
+
+    def test_base_modtap_modifiers_match_the_unmorphed_base_layout(self):
+        base = next(bindings for name, _, bindings in self.layers if name == "held_base_layer")
+        self.assertEqual(base[11].strip(), "&mt LCTL N")
+        self.assertEqual(base[18].strip(), "&mt LCTL E")
+        self.assertEqual(base[21].strip(), "&mt LS(LGUI) F")
+        self.assertEqual(base[22].strip(), "&mt LS(LGUI) C")
+        self.assertFalse(any(binding.strip().startswith("&base_mod_") for binding in base))
+
     def test_combo_positions_and_layer_references_exist(self):
         config = (ROOT / "zmk/definitions/config.dtsi").read_text()
         combos = (ROOT / "zmk/features/combos.dtsi").read_text()
         layout_data = (ROOT / "zmk/definitions/layouts/romak.dtsi").read_text()
         layout_outputs = dict(re.findall(
-            r"^#define (ROMAK_(?:MEHS_)?COMBO_[A-Z_]+_OUTPUT)\s+(.+)$",
+            r"^#define (LAYOUT_(?:MEHS_)?COMBO_[A-Z_]+_OUTPUT)\s+(.+)$",
             layout_data,
             re.M,
         ))
@@ -149,7 +157,7 @@ class KeymapTests(unittest.TestCase):
         self.assertGreater(len(matches), 90)
         self.assertEqual(len({name for name, _, _, _ in matches}), len(matches))
         self.assertEqual(
-            {output.strip() for _, _, output, _ in matches if output.strip().startswith("ROMAK_")},
+            {output.strip() for _, _, output, _ in matches if output.strip().startswith("LAYOUT_")},
             set(layout_outputs),
         )
         for name, positions, _, active_layers in matches:
@@ -167,6 +175,10 @@ class KeymapTests(unittest.TestCase):
             self.assertIsNotNone(match, name)
             self.assertIn("VIM_LAYERS", match[1], name)
         self.assertRegex(combos, r"#define VIM_LAYERS\s+VIM_LAYERS_BASE VIM_LAYERS_VIM")
+
+
+class CasterKeymapTests(LayoutContract, unittest.TestCase):
+    layout = "caster"
 
 
 if __name__ == "__main__":

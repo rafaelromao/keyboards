@@ -1,0 +1,66 @@
+/*
+ * Magic Caster key bindings (partial: MC-03, alpha layers only).
+ *
+ * Selected at build time with -DLAYOUT_CASTER (scripts/zmk.sh --layout caster).
+ * Shared layers and behaviors stay in their existing definitions. Symbols,
+ * MEHS and the alpha letter combos follow in MC-05 (#48), so MEHS letters are
+ * inert here and no letter combo is compiled; the QMK port is MC-06 (#49).
+ *
+ * Reachable positions, left to right (H* defaults H and V after a vowel, V*
+ * defaults V and H after a vowel):
+ *
+ *   Alpha 1       g d l      p o u         Alpha 2      q qu x     ã ó ú
+ *              c s t r      n e a i                  y z w k     õ é á í
+ *                f m H*     b , .                      j ç V*     ô ê â
+ *
+ * Positions the diagram does not reach keep their Romak bindings; the pinky
+ * duplicates on the bottom row follow the Caster pinkies.
+ */
+
+/* Base and typing-copy rows */
+#define LAYOUT_ALPHA1_ROW_1 &kp Q &kp G &kp D &kp L &kp K &kp X &kp P &kp O &kp U &kp SEMICOLON
+#define LAYOUT_ALPHA1_ROW_2 &lt SHORTS C &mt LCTL S &mt LALT T &mt LSFT R &kp W &kp Z &mt LSFT N &mt LALT E &mt LCTL A &lt SHORTS I
+#define LAYOUT_ALPHA1_ROW_3 &lt SHORTS C &mt LS(LGUI) F &mt LS(LGUI) M &ht_magic LGUI 0 &kp V &kp J &mt LGUI B &th_comma 0 0 &th_dot 0 0 &lt SHORTS I
+#define LAYOUT_BASE_ROW_2 &kp C &mt LCTL S &mt LALT T &mt LSFT R &kp W &kp Z &mt LSFT N &mt LALT E &mt LCTL A &kp I
+#define LAYOUT_BASE_ROW_3 &kp C &mt LS(LGUI) F &mt LS(LGUI) M &ht_magic LGUI 0 &kp V &kp J &mt LGUI B &th_comma 0 0 &th_dot 0 0 &kp I
+
+/* MEHS typing layer: inert until MC-05 */
+#define LAYOUT_MEHS_ROW_1 &none &none &none &none &none &none &none &none &none &none
+#define LAYOUT_MEHS_ROW_2 &none &none &none &none &none &none &none &none &none &none
+#define LAYOUT_MEHS_ROW_3 &none &none &none &none &none &none &none &none &none &none
+
+/* Caps word and caps line share the same shifted letter rows. */
+#define LAYOUT_CAPS_ROW_1 &kp RS(Q) &kp RS(G) &kp RS(D) &kp RS(L) &kp RS(K) &kp RS(X) &kp RS(P) &kp RS(O) &kp RS(U) &trans
+#define LAYOUT_CAPS_ROW_2 &lt SHORTS RS(C) &mt LCTL RS(S) &mt LALT RS(T) &mt LSFT RS(R) &kp RS(W) &kp RS(Z) &mt LSFT RS(N) &mt LALT RS(E) &mt LCTL RS(A) &lt SHORTS RS(I)
+#define LAYOUT_CAPS_ROW_3 &lt SHORTS RS(C) &mt LS(LGUI) RS(F) &mt LS(LGUI) RS(M) &ht_magic_c LGUI 0 &kp RS(V) &kp RS(J) &mt LGUI RS(B) &th_comma 0 0 &th_dot 0 0 &lt SHORTS RS(I)
+
+/* Alpha 2 rows: plain, shifted and caps-case */
+#define LAYOUT_ALPHA2_ROW_1 &none &kp Q &mc_qu &kp X &none &none &ac_atil &ac_oacu &ac_uacu &none
+#define LAYOUT_ALPHA2_ROW_2 &kp Y &kp Z &kp W &kp K &none &none &ac_otil &ac_eacu &ac_aacu &ac_iacu
+#define LAYOUT_ALPHA2_ROW_3 &kp Y &kp J &mc_ced &reversed_magic &none &none &ac_ocir &ac_ecir &ac_acir &ac_iacu
+#define LAYOUT_SHIFTED_ALPHA2_ROW_1 &none &kp LS(Q) &mc_qu_s &kp LS(X) &none &none &ac_atil_s &ac_oacu_s &ac_uacu_s &none
+#define LAYOUT_SHIFTED_ALPHA2_ROW_2 &kp LS(Y) &kp LS(Z) &kp LS(W) &kp LS(K) &none &none &ac_otil_s &ac_eacu_s &ac_aacu_s &ac_iacu_s
+#define LAYOUT_SHIFTED_ALPHA2_ROW_3 &kp LS(Y) &kp LS(J) &mc_ced_s &reversed_magic_c &none &none &ac_ocir_s &ac_ecir_s &ac_acir_s &ac_iacu_s
+#define LAYOUT_CASE_ALPHA2_ROW_1 &none &kp RS(Q) &mc_qu_c &kp RS(X) &none &none &ac_atil_c &ac_oacu_c &ac_uacu_c &none
+#define LAYOUT_CASE_ALPHA2_ROW_2 &kp RS(Y) &kp RS(Z) &kp RS(W) &kp RS(K) &none &none &ac_otil_c &ac_eacu_c &ac_aacu_c &ac_iacu_c
+#define LAYOUT_CASE_ALPHA2_ROW_3 &kp RS(Y) &kp RS(J) &mc_ced_c &reversed_magic_c &none &none &ac_ocir_c &ac_ecir_c &ac_acir_c &ac_iacu_c
+
+/* Alpha 2 thumbs: apostrophe, underscore, Space, literal repeat */
+#define LAYOUT_ALPHA2_THUMBS &none &mc_sqo &kp UNDER &kp SPACE &key_repeat &none
+
+/*
+ * Alpha 3, the one-shot layer after ç: ã on the right index top and õ on the
+ * right index home, as on Alpha 2. o u a , . fall through to Alpha 1; the
+ * thumbs fall through too and L1 (set in keymap.dtsi) reactivates Alpha 2.
+ * The ão and ões macros stay in features/accents.dtsi for the Romak layout.
+ */
+#define LAYOUT_CCEDIL_ROW_1 &none &none &none &none &none &none &ac_atil &trans &trans &none
+#define LAYOUT_CCEDIL_ROW_2 &none &none &none &none &none &none &ac_otil &none &trans &none
+#define LAYOUT_CCEDIL_ROW_3 &none &none &none &none &none &none &none &trans &trans &none
+#define LAYOUT_CASE_CCEDIL_ROW_1 &none &none &none &none &none &none &ac_atil_c &trans &trans &none
+#define LAYOUT_CASE_CCEDIL_ROW_2 &none &none &none &none &none &none &ac_otil_c &none &trans &none
+#define LAYOUT_CASE_CCEDIL_ROW_3 &none &none &none &none &none &none &none &trans &trans &none
+
+/* Vim INSERT and CMDLINE: transparent, except Ctrl+C on the c pinkies. */
+#define LAYOUT_INSERT_ROW_2 &lt_c_ins_vim SHORTS 0 &trans &trans &trans &trans &trans &trans &trans &trans &trans
+#define LAYOUT_INSERT_ROW_3 &lt_c_ins_vim SHORTS 0 &trans &trans &trans &trans &trans &trans &trans &trans &trans

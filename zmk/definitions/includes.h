@@ -5,7 +5,13 @@
 
 #include "helpers.h"
 #include "config.dtsi"
+// Romak is the default layout. scripts/zmk.sh --layout caster passes
+// -DLAYOUT_CASTER to the devicetree preprocessor (DTS_EXTRA_CPPFLAGS).
+#ifdef LAYOUT_CASTER
+#include "layouts/caster.dtsi"
+#else
 #include "layouts/romak.dtsi"
+#endif
 
 #include "../features/mouse.dtsi"
 #include "../features/vim.dtsi"

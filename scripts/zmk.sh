@@ -44,7 +44,7 @@ usage() {
     echo "  -r <revision>          Specify the zmk revision (default: $REVISION)."
     echo "  -v                     Enable verbose mode (dump the applied Kconfig)."
     echo "  -p                     Pristine build: wipe the zmk build directory first."
-    echo "  -l, --layout <layout>  Select the keymap layout (default: romak; caster is not implemented yet)."
+    echo "  -l, --layout <layout>  Select the keymap layout (default: romak; caster is partial: alpha layers only)."
     echo "  -n <snippets>          Comma-separated list of snippets (replaces the default: ${DEF_SNIPPETS[*]})."
     echo "  -e <extra_shields>     Comma-separated list of additional shields (default: empty)."
     echo "  -d <flags>             Comma-separated list of extra -D flags (default: empty)."
@@ -61,7 +61,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
     --layout)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -73,7 +73,7 @@ while [[ $# -gt 0 ]]; do
         ;;
     -l)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -91,7 +91,7 @@ while [[ $# -gt 0 ]]; do
 done
 set -- ${ARGS[@]+"${ARGS[@]}"}
 
-if ! layout_validate "$LAYOUT"; then
+if ! layout_validate_zmk "$LAYOUT"; then
     exit 2
 fi
 
@@ -154,6 +154,13 @@ done
 
 # Shift processed options away
 shift $((OPTIND - 1))
+
+# A non-default layout selects its definitions through the devicetree
+# preprocessor (zmk/definitions/includes.h).
+LAYOUT_FLAG="$(layout_dts_flag "$LAYOUT")"
+if [[ -n "$LAYOUT_FLAG" ]]; then
+    FLAGS+=("$LAYOUT_FLAG")
+fi
 
 # The operating system used to be a third positional argument. getopts stops at
 # the first non-option, so a leftover "MACOS" here would swallow every flag that

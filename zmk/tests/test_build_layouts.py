@@ -150,14 +150,26 @@ class ZmkLayoutTests(unittest.TestCase):
                 self.assertEqual(west, expected)
                 self.assertEqual(artifacts, ["diamond_central_left-zmk.uf2"])
 
-    def test_caster_fails_before_any_build_side_effect(self):
-        result, west, git, artifacts = self.run_zmk("rafaelromao/diamond", "cl", "--layout", "caster")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("caster", result.stderr)
-        self.assertIn("not implemented", result.stderr)
-        self.assertEqual(west, "")
-        self.assertEqual(git, "")
-        self.assertEqual(artifacts, [])
+    def test_caster_builds_with_the_layout_flag_and_its_own_paths(self):
+        result, west, _, artifacts = self.run_zmk("rafaelromao/diamond", "cl", "--layout", "caster")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER", west)
+        self.assertIn("build/diamond_central_left-caster", west)
+        self.assertEqual(artifacts, ["diamond_central_left-caster-zmk.uf2"])
+        self.assertIn("Layout: caster", result.stdout)
+
+    def test_caster_is_announced_as_partial(self):
+        result, _, _, _ = self.run_zmk("rafaelromao/diamond", "cl", "--layout", "caster")
+        self.assertIn("partial", result.stderr)
+        self.assertIn("alpha layers", result.stderr)
+        self.assertIn("#48", result.stderr)
+        self.assertIn("#49", result.stderr)
+
+    def test_romak_builds_carry_no_layout_flag_and_no_warning(self):
+        result, west, _, _ = self.run_zmk("rafaelromao/diamond", "cl")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("LAYOUT_CASTER", west)
+        self.assertNotIn("partial", result.stderr)
 
     def test_unknown_and_missing_layouts_fail_before_any_build_side_effect(self):
         for args, message in (
@@ -266,14 +278,30 @@ class BuildEntryPointLayoutTests(unittest.TestCase):
                     default_calls,
                 )
 
-    def test_caster_and_unknown_layouts_fail_before_zmk_runs(self):
-        for layout, message in (("caster", "not implemented"), ("qwerty", "Unknown layout")):
-            with self.subTest(layout=layout):
+    def test_caster_is_forwarded_to_zmk_keyboards(self):
+        for args in (("rommana", "--layout", "caster"), ("--layout=caster", "rommana"), ("rommana", "-l", "caster")):
+            with self.subTest(args=args):
+                result = self.run_b(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--layout caster", result.stdout)
+
+    def test_caster_fails_before_any_build_for_the_qmk_boards_and_all(self):
+        for keyboard in ("bm40", "xd75", "all"):
+            with self.subTest(keyboard=keyboard):
                 self.marker.unlink(missing_ok=True)
-                result = self.run_b("rommana", "--layout", layout)
+                result = self.run_b(keyboard, "--layout", "caster")
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn(message, result.stderr)
+                self.assertIn("not implemented for QMK", result.stderr)
+                self.assertNotIn("ZMK ", result.stdout)
+                self.assertNotIn("QMK ", result.stdout)
                 self.assertFalse(self.marker.exists())
+
+    def test_unknown_layouts_fail_before_zmk_runs(self):
+        self.marker.unlink(missing_ok=True)
+        result = self.run_b("rommana", "--layout", "qwerty")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unknown layout", result.stderr)
+        self.assertFalse(self.marker.exists())
 
     def test_qmk_path_preserves_layout_and_pristine(self):
         result = self.run_b("bm40", "-p", "-v", "--layout", "romak")
@@ -461,17 +489,16 @@ class NativeKeymapLayoutTests(unittest.TestCase):
         self.assertEqual(native_keymap.snapshot_path("romak"), native_keymap.SNAPSHOT)
         self.assertEqual(len(native_keymap.layers("romak")), 31)
 
-    def test_caster_is_rejected_by_every_native_helper(self):
-        for call in (
-            lambda: native_keymap.validate_layout("caster"),
-            lambda: native_keymap.layers("caster"),
-            lambda: native_keymap.snapshot_path("caster"),
-            lambda: native_keymap.fixture(Path("/tmp/unused-layout-fixture"), "caster"),
-        ):
-            with self.subTest(call=call), self.assertRaises(SystemExit) as raised:
-                call()
-            self.assertIn("caster", str(raised.exception))
-            self.assertIn("not implemented", str(raised.exception))
+    def test_caster_resolves_its_own_keymap_and_snapshot(self):
+        self.assertEqual(native_keymap.snapshot_path("caster").name, "keymap.caster.snapshot.jsonl")
+        self.assertEqual(len(native_keymap.layers("caster")), 31)
+        self.assertNotEqual(native_keymap.layers("caster"), native_keymap.layers("romak"))
+
+    def test_native_build_and_script_select_caster_with_the_same_flag(self):
+        flag = native_keymap.validate_layout("caster")["cpp_flags"]
+        self.assertEqual(native_keymap.validate_layout("romak")["cpp_flags"], [])
+        self.assertEqual(flag, ["-D" + run_helper("layout_dts_flag caster").stdout])
+        self.assertEqual(run_helper("layout_dts_flag romak").stdout, "")
 
     def test_unknown_layout_is_rejected(self):
         with self.assertRaises(SystemExit) as raised:
@@ -540,9 +567,15 @@ class TestZmkLayoutTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("--layout romak", calls)
 
-    def test_caster_and_unknown_layouts_fail_before_python_runs(self):
+    def test_caster_runs_the_native_test_with_its_own_build_dir(self):
+        result, calls = self.run_tests("--layout", "caster")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--layout caster", calls)
+        self.assertIn("build/zmk-tests-caster", calls)
+        self.assertIn("partial", result.stderr)
+
+    def test_unknown_and_missing_layouts_fail_before_python_runs(self):
         for args, message in (
-            (("--layout", "caster"), "not implemented"),
             (("--layout", "qwerty"), "Unknown layout"),
             (("--layout",), "Missing layout value"),
         ):

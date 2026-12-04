@@ -180,17 +180,13 @@ build_xd75() {
 # zmk.sh beside it, so it validates the layout without sourcing layout.sh.
 b_layout_validate() {
     case "$1" in
-    romak) return 0 ;;
-    caster)
-        echo "Layout 'caster' is not implemented yet; only 'romak' is supported." >&2
-        return 2
-        ;;
+    romak | caster) return 0 ;;
     "")
-        echo "Missing layout value; only 'romak' is supported." >&2
+        echo "Missing layout value; supported layouts: romak (default), caster." >&2
         return 2
         ;;
     *)
-        echo "Unknown layout: '$1'. Supported layouts: romak (default)." >&2
+        echo "Unknown layout: '$1'. Supported layouts: romak (default), caster." >&2
         return 2
         ;;
     esac
@@ -209,7 +205,8 @@ if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "zmk.sh script (ZMK boards) or qmk-build.sh script (QMK boards) with the"
     echo "correct parameters."
     echo "Additional arguments are passed to zmk.sh; the QMK boards only take -p and --layout."
-    echo "The layout defaults to romak; caster is not implemented yet."
+    echo "The layout defaults to romak. caster is partial (alpha layers only) and ZMK-only:"
+    echo "the QMK boards (bm40, xd75, and all) reject it."
     echo
     echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-dongle-oled, prisma-trackball, prisma-trackpad, prisma-trackball-standalone, prisma-trackpad-standalone, zen, dilemma, dilemma-dongle, bm40, xd75"
     echo
@@ -230,7 +227,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
     --layout)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -244,7 +241,7 @@ while [[ $# -gt 0 ]]; do
         ;;
     -l)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -280,6 +277,16 @@ if [[ "${2:-}" == "-c" || "${2:-}" == "--complete" ]]; then
 else
     KEYBOARD="$1"
     shift 1
+fi
+
+# The Caster keymap exists for ZMK only; fail before building anything.
+if [[ "$LAYOUT" == caster ]]; then
+    case "$KEYBOARD" in
+    all | a | bm40 | xd75)
+        echo "Layout 'caster' is not implemented for QMK yet; only 'romak' is supported for $KEYBOARD." >&2
+        exit 2
+        ;;
+    esac
 fi
 
 # Forward one normalized form so both build paths see the same selector.

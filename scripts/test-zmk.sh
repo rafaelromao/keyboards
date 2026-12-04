@@ -11,7 +11,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
     --layout)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
         ;;
     -l)
         if [[ $# -lt 2 || "$2" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         LAYOUT="$2"
@@ -36,8 +36,8 @@ while [[ $# -gt 0 ]]; do
     -h | --help)
         echo "Usage: $(basename "$0") [--layout|-l <layout>]"
         echo
-        echo "Runs the test suite. The fast suite is Romak-only; the native ZMK"
-        echo "test accepts a layout (default: romak; caster is not implemented yet)."
+        echo "Runs the test suite. The fast suite covers every layout; the native ZMK"
+        echo "test accepts a layout (default: romak; caster is partial: alpha layers only)."
         exit 1
         ;;
     *)
@@ -47,7 +47,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if ! layout_validate "$LAYOUT"; then
+if ! layout_validate_zmk "$LAYOUT"; then
     exit 2
 fi
 

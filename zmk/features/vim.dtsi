@@ -201,6 +201,8 @@
         // The base layer's &mt LS(LGUI) C, with mm_c_ins_vim as its tap. The
         // timing is &mt's own (definitions/config.dtsi) and there is no
         // require-prior-idle, so typing in INSERT feels exactly as on the base.
+        // The Caster layout types c on a pinky instead: lt_c_ins_vim does the
+        // same for its &lt SHORTS C (features/symbols.dtsi).
         mt_c_ins_vim: mt_c_ins_vim {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
