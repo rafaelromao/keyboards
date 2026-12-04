@@ -12,7 +12,10 @@ and the expected HID letter/case for every direct letter binding. They also
 check the build-script layout selector contracts (`scripts/layout.sh`, `b.sh`,
 `qmk*.sh`, `test-zmk.sh`) by running those scripts with stubbed tools. They run
 for both layouts: `test_keymap.py` holds the contracts both snapshots share,
-`test_caster.py` spells out each Magic Caster alpha layer position by position.
+`test_caster.py` spells out each Magic Caster alpha layer position by position,
+`test_alt_repeat.py` pins the alternate repeat key's rules per layout (Romak's are
+unchanged) and `test_alt_repeat_benchmark.py` keeps `scripts/alt-repeat-benchmark`
+and `docs/magic-caster-alt-repeat-benchmark.md` consistent with the firmware.
 
 Initialize the public sentence-case module before running tests on a fresh clone:
 `git submodule update --init -- modules/rafaelromao/zmk-sentence-case`.
@@ -33,8 +36,9 @@ with `-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER`, compares against its own
 `keymap.caster.snapshot.jsonl`, and prints a warning that the layout is partial
 (Symbols, MEHS letters and alpha letter combos pending, #48). Its focused
 scenarios cover Alpha 2 (`qu`, accents, literal repeat, the magic keys), the Ç
-transitions and fall-through, À, rolls that must not be eaten by a combo, and
-Vim Replace/Insert/Cmdline. Regenerate a snapshot only for an intentional
+transitions and fall-through, À, rolls that must not be eaten by a combo,
+Vim Replace/Insert/Cmdline, and the alternate repeat key's proposed rules (A→H,
+Y→C, shifted I→', V/X/J→Alpha 2, literal repeat elsewhere). Regenerate a snapshot only for an intentional
 change: `native_keymap.py --layout caster --update`.
 
 The test runner builds and executes the **production keymap**, with all its
