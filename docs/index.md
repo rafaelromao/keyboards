@@ -4,6 +4,8 @@ A split keyboard layout optimized for Portuguese, English, working with numbers 
 
 To see the implementation of this keymap, using ZMK, check the [GitHub Repo](https://github.com/rafaelromao/keyboards).
 
+There are two alpha layouts on the same 36 key positions: **Magic Romak**, the default, which most of this page describes, and **Magic Caster**, an alternative chosen when the firmware is built (`--layout caster`). Layers, combos, Vim mode, shortcuts and host integrations are shared. [Magic Caster](#magic-caster) lists what it changes, with its own diagrams, and [Layouts and Builds](#layouts-and-builds) explains how to build and flash either one.
+
 # Overview
 
 This keymap is the result of a few years of iterative improvements with my keyboard layout, targeting what is best for my workflows.
@@ -122,6 +124,84 @@ To avoid that, a third alpha layer, containing macros for these two accented vow
 ![img](img/diagrams/cedil.png)
 
 It is also quite common to have it followed by either `ão` or `ões`, so macros can be used to type these two sentences easier as ç extensions.
+
+### Magic Caster
+
+Magic Caster is the alternative alpha layout. It keeps the two alpha layers, the Ç extension, the magic and repeat keys, sticky shift, caps word, sentence case and every other layer of Magic Romak, and moves the letters. Romak stays the default: Caster is only built when asked for. The diagrams in this section are Caster's own; the other diagrams of this page are shared by both layouts.
+
+![img](img/diagrams/caster/alphas.png)
+
+Reading the two layers left to right (`H*` is the magic key, `V*` the reversed one):
+
+| | Left hand | Right hand |
+| --- | --- | --- |
+| Alpha 1 | `g d l` / `c s t r` / `f m H*` | `p o u` / `n e a i` / `b , .` |
+| Alpha 2 | `q qu x` / `y z w k` / `j ç V*` | `ã ó ú` / `õ é á í` / `ô ê â` |
+
+#### Positional Mods
+
+The home row keeps the Romak shape: Ctrl, Alt and Shift on `s t r` and, mirrored, `n e a` hold-tap to the same mods, and Gui sits on the bottom row (`f` and `m` hold Shift+Gui, `H*` and `b` hold Gui). The outer pinkies, `c` and `i`, hold the *shortcuts* layer. The mods are holds only: the letter is what a tap types.
+
+![img](img/diagrams/caster/alpha1.png)
+
+#### Alpha 2, Case and Ç
+
+The thumbs of Alpha 2 are `'`, `_`, Space and the literal repeat. The shifted layer and the caps layers have their own copies of Alpha 2, so `Ç`, `Ã` and the other accents are capitalized the same way as in Romak.
+
+![img](img/diagrams/caster/shifted.png)
+
+After `ç`, the Ç extension is armed for one shot, but in Caster it only holds `ã` and `õ`, where Alpha 2 has them. Every other key falls through, so `açude` still types normally. Romak's `ão` and `ões` macros stay in Romak.
+
+![img](img/diagrams/caster/cedil.png)
+
+#### Letter Chords
+
+Romak types its rare letters from combos. Caster has eight, on the same key pairs as Romak's, with the letters of its own layout:
+
+| Keys | Types | Hold (the mods of its home-row keys) |
+| --- | --- | --- |
+| `d` + `l` | x | none |
+| `t` + `r` | j | Shift+Alt |
+| `m` + `H*` | v | none |
+| `p` + `o` | q | none |
+| `n` + `e` | k | Shift+Alt |
+| `b` + `,` | z | none |
+| `s` + `t` | w | Ctrl+Alt |
+| `e` + `a` | y | Ctrl+Alt |
+
+A chord fires when its keys go down within 30 ms, so a fast roll of the same two letters can type the chord's letter. The [chord report](https://github.com/rafaelromao/keyboards/blob/main/docs/magic-caster-chords.md) counts how often each pair appears in Portuguese and English text and lists what to change if one misfires; nothing was changed, because the owner's own rolls were not measured.
+
+#### Alternate Repeat
+
+The adaptive repeat key was measured, not guessed. [LayerBench](https://github.com/rafaelromao/layerbench) typed Portuguese and English news text on Magic Romak and on Caster with each candidate rule set, and the owner approved the **Conservative** set: after `a` the key types `h`, after `y` it types `c`, after a shifted `i` it types `'`, and everywhere else it repeats the last key, as in Romak. The accent-specific repeat and the `v`, `x`, `j` to Alpha 2 rules are shared and unchanged. The two larger sets, Balanced and Aggressive, add rules such as `r` to `l` and `l` to `h`: they lower some same-finger bigrams at the cost of effort, and whether they pay off depends on how a doubled `rr` or `ll` is typed. Conservative is the only set that is neutral or better either way. All the numbers, the rules that were not adopted and how to reproduce them are in the [benchmark](https://github.com/rafaelromao/keyboards/blob/main/docs/magic-caster-alt-repeat-benchmark.md).
+
+#### Symbols
+
+The *symbols* layer moves three keys: `;` is on the left pinky and holds *func*, `:` is on the right pinky and holds *macros*, and `@` moved to the top row. Underscore, which Romak also has on the right pinky of this layer, is only on Alpha 2. Everything else is where Romak has it.
+
+![img](img/diagrams/caster/symbols.png)
+
+#### MEHS and Editors
+
+The *mehs* layer sends Meh and a letter, so on Caster each action is on the key of its letter. The editors bind chords by letter, so nothing changed on the host: the [editor keymaps](https://github.com/rafaelromao/keyboards/tree/main/editors) are the same for both layouts, and these diagrams show where each action sits on Caster.
+
+![img](img/diagrams/caster/mehs.png)
+
+![img](img/diagrams/caster/intellij.png)
+
+![img](img/diagrams/caster/vscode.png)
+
+![img](img/diagrams/caster/nvim.png)
+
+![img](img/diagrams/caster/mehs_excalidraw.png)
+
+#### VIM
+
+The Vim *normal*, *visual* and *change* layers are shared. *replace* types the Caster letters, and in *insert* and *cmdline* the Ctrl+C layer-tap that sits on the key that types `c` in Romak sits on Caster's `c` pinkies.
+
+![img](img/diagrams/caster/vim.png)
+
+The complete Caster diagram, with every layer, is [here](img/diagrams/caster/all.png), next to the [overview](img/diagrams/caster/overview.png).
 
 ### Sticky Shift
 
@@ -487,6 +567,25 @@ This is a mode, not a momentary layer, so it stays on until I press *omarchy*. I
 Better still, I usually do not have to say it at all. [zmk-os-detection](https://github.com/rafaelromao/zmk-os-detection) asks the host which operating system it is and sets the mode to match on connect, so plugging into a Mac is right the first time rather than the second. The two keys stay, because they are the answer when detection is wrong or silent — the module never contests a host it could not identify.
 
 ![img](img/diagrams/toggles.png)
+
+## Tap, Hold, One Shot and Adaptive
+
+The same four words describe what a key can do in both layouts:
+
+- **Tap**: pressed and released quickly, it types its legend. A letter, a symbol, a combo output.
+- **Hold**: kept down, it does something else, and the diagrams draw it under the legend. Home row mods hold Ctrl, Alt, Shift or Gui, a pinky opens *shortcuts*, and the thumbs open *nav*, *numbers*, *symbols* and *media*.
+- **One shot**: it affects only the next key and then ends by itself. The thumb that taps *alpha2*, sticky shift, the Ç extension after `ç`, the one-shot base in *shortcuts*, and sentence case are all one shots; the diagrams mark them as *sticky*, *auto-sticky* or *auto-layer*.
+- **Adaptive**: the output depends on what was typed before. The magic key types `h` or `v`, the reversed magic key the other one, and the alternate repeat key repeats the last key unless a rule says otherwise.
+
+The thumbs are the same in both layouts: repeat and *nav* on the left outer thumb, Space and *numbers* on the left inner one, *alpha2* and *symbols* on the right inner one, sticky shift and *media* on the right outer one.
+
+## Layouts and Builds
+
+Romak is the default: a build without `--layout` is Romak, as it always was. `--layout caster` builds Magic Caster instead, for ZMK and QMK. Every firmware file is named after its layout, so the two never overwrite each other: `<name>-zmk.uf2` and `<name>-caster-zmk.uf2` for ZMK, `<board>_rafaelromao.hex` and `<board>_rafaelromao-caster.hex` for QMK, all in `build/artifacts`. Flashing is the same for both, with the same bootloader; flash both halves and the dongle with the same layout. The [readme](https://github.com/rafaelromao/keyboards#layouts-and-builds) has the commands.
+
+What was checked, and what was not, is in the [validation report](https://github.com/rafaelromao/keyboards/blob/main/docs/magic-caster-validation.md): the fast contract tests, the native ZMK keymap test (taps and holds of every binding, and the focused scenarios), the QMK host tests and the firmware builds of each keyboard, for both layouts. Those are simulations and builds. Nothing was flashed or typed on a keyboard, and the report holds the checklist to run on real hardware, the keyboards that were not built and the limits of each test.
+
+The [layer HUD](https://github.com/rafaelromao/zmk-layer-hud) needs nothing from the layout: the keyboard sends layer changes and key positions, never labels, and both layouts have the same layers, in the same order, with the same names (a test checks it; the HUD itself was not run on hardware). Drawing Caster's legends in the HUD needs a complete Caster drawing, which `draw --layout caster` leaves in `tmp/keymap-drawer-caster.yaml`; that is a setting of the HUD, recorded in the report as a downstream item.
 
 # QMK
 
