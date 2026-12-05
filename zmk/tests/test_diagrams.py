@@ -23,7 +23,7 @@ from test_caster import CASTER_DTSI, ROMAK_DTSI, combo_table
 
 DRAWER = ROOT / "docs/img/diagrams/keymap-drawer"
 BASE = yaml.safe_load((DRAWER / "keymap-drawer.yaml").read_text())
-OVERLAY = yaml.safe_load((DRAWER / "keymap-drawer-caster.yaml").read_text()) if (DRAWER / "keymap-drawer-caster.yaml").exists() else {}
+OVERLAY = yaml.safe_load((DRAWER / "keymap-drawer-caster.yaml").read_text())
 
 # The diagram draws 24 of the 36 positions: no inner index columns, no outer thumbs.
 ROW_1, ROW_2, ROW_3, THUMBS = [1, 2, 3, 6, 7, 8], [10, 11, 12, 13, 16, 17, 18, 19], [21, 22, 23, 26, 27, 28], [31, 32, 33, 34]

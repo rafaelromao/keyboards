@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 DRAWER = "docs/img/diagrams/keymap-drawer"
 
@@ -80,6 +82,25 @@ class DrawTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Unknown layout", result.stderr)
         self.assertEqual(calls, [])
+
+
+    def test_the_real_yq_merge_equals_the_merge_the_diagram_tests_read(self):
+        """Runs draw.sh with the real yq (mikefarah, as in the toolchain container and CI); skipped where yq is another tool."""
+        yq = shutil.which("yq")
+        if not yq or "mikefarah" not in subprocess.run([yq, "--version"], text=True, capture_output=True).stdout:
+            self.skipTest("mikefarah yq not installed")
+        for tool in ("keymap", "inkscape"):
+            (self.bin / tool).write_text("#!/bin/bash\nexit 0\n")
+        (self.bin / "yq").unlink()
+        (self.bin / "yq").symlink_to(yq)
+        result, _ = self.draw("--layout", "caster")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        import test_diagrams
+
+        drawn = yaml.safe_load((self.root / "tmp/keymap-drawer-caster.yaml").read_text())
+        merged = test_diagrams.merged()
+        self.assertEqual(drawn["layers"], merged["layers"])
+        self.assertEqual(drawn["combos"], merged["combos"])
 
 
 if __name__ == "__main__":
