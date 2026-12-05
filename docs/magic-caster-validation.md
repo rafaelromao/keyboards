@@ -12,7 +12,7 @@ Run on a branch of `feature/magic-caster` that already has MC-01 to MC-07 (#44 t
 | Native ZMK production keymap (taps and holds of every binding, focused scenarios, sentence-case module) | `scripts/test-zmk.sh --layout <layout>` in the toolchain container | pass, 1363 bindings, snapshot matches | pass, 1565 bindings, snapshot matches |
 | QMK host tests (base, Vim, layout tables, behavior) | `scripts/test-qmk-{base,vim,layout,behavior}.sh` (each runs both layouts) | pass | pass |
 | Diagrams and docs (drawings equal to the layout bindings, `draw.sh` calls, links and images) | `python3 -m unittest discover -s zmk/tests -v` (`test_diagrams.py`, `test_draw.py`, `test_docs.py`; needs PyYAML) | pass | pass |
-| Diagram rendering | `scripts/draw.sh [--layout caster]` in the toolchain container | not re-run (the PNGs are unchanged; the script's Romak calls are pinned with stub tools) | rendered, 13 PNGs in `docs/img/diagrams/caster`, looked at by eye |
+| Diagram rendering | `scripts/draw.sh [--layout caster]` in the toolchain container | rendered again: all 25 PNGs byte-identical to the committed ones | rendered, 13 PNGs in `docs/img/diagrams/caster`, looked at by eye |
 | QMK firmware | `scripts/qmk.sh all [--layout caster]` | BM40 27264/28672 B, XD75 28326/28672 B | BM40 27380/28672 B, XD75 28442/28672 B (230 B free) |
 
 The Caster differences are pinned once, in `LayoutParityTests` (`zmk/tests/test_caster.py`): every other layer, position and combo (keys and layers) is equal on both layouts, so a dropped capability or an unlisted difference fails the suite. Intentional differences, for the owner's review:

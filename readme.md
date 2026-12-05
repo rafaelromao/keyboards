@@ -160,7 +160,7 @@ Everything lands in `build/artifacts`, and a Caster file never overwrites a Roma
 
 #### Flashing
 
-Flashing is the same procedure for both layouts, with the same bootloader and the same boards: copy the `.uf2` to the board in bootloader mode, or use `qmk flash` or QMK Toolbox for the `.hex`. A layout is a different firmware file, not a setting, so switching layouts means flashing the other file, and switching back means flashing the Romak file again. Flash every part of a keyboard (both halves, and the dongle if there is one) with the same layout. Host-side tools, namely Vim mode, the editor keymaps, OS detection and the [layer HUD](https://github.com/rafaelromao/zmk-layer-hud), see the same layers and positions. Both layouts were built and simulated, not flashed: see the [validation report](docs/magic-caster-validation.md) for the exact boards built, the checks that were not run and the checklist for a real keyboard.
+Flashing is the same procedure for both layouts, with the same bootloader and the same boards: copy the `.uf2` to the board in bootloader mode, or use `qmk flash` or QMK Toolbox for the `.hex`. A layout is a different firmware file, not a setting, so switching layouts means flashing the other file, and switching back means flashing the Romak file again. Flash every part of a keyboard (both halves, and the dongle if there is one) with the same layout. Host-side tools, namely Vim mode, the editor keymaps, OS detection and the [layer HUD](https://github.com/rafaelromao/zmk-layer-hud), see the same layers and positions. Both layouts were built and simulated, not flashed. Built for both: Diamond and Wired Diamond, Prisma (with its dongle, OLED, trackball and trackpad variants), Dilemma, and the QMK BM40 and XD75; Rommana, Wired Rommana, Choc Diamond and Zen were not built for either. See the [validation report](docs/magic-caster-validation.md) for the exact targets built, the checks that were not run and the checklist for a real keyboard.
 
 #### Tests
 
@@ -183,7 +183,7 @@ keymap -c keymap-drawer-config.yaml draw keymap-drawer.yaml > overview.svg
 inkscape --export-type png --export-filename overview.png --export-dpi 300 --export-background=white overview.svg
 ```
 
-`draw` renders Magic Romak from [keymap-drawer.yaml](docs/img/diagrams/keymap-drawer/keymap-drawer.yaml) into `docs/img/diagrams`. `draw --layout caster` renders Magic Caster into `docs/img/diagrams/caster`: [keymap-drawer-caster.yaml](docs/img/diagrams/keymap-drawer/keymap-drawer-caster.yaml) holds only the layers and combos Caster draws differently, and `draw` lays it over the Romak drawing with `yq`. The complete Caster drawing is left in `tmp/keymap-drawer-caster.yaml`. The tests compare both drawings with the key bindings of the layout definitions, so a diagram that disagrees with the firmware fails them.
+`draw` renders Magic Romak from [keymap-drawer.yaml](docs/img/diagrams/keymap-drawer/keymap-drawer.yaml) into `docs/img/diagrams`. `draw --layout caster` renders Magic Caster into `docs/img/diagrams/caster`: [keymap-drawer-caster.yaml](docs/img/diagrams/keymap-drawer/keymap-drawer-caster.yaml) holds only the layers and combos Caster draws differently, and `draw` lays it over the Romak drawing with `yq`. The complete Caster drawing is left in `tmp/keymap-drawer-caster.yaml`. The tests compare both drawings with the key bindings of the layout definitions (letters, holds and the thumbs of Alpha 1, Alpha 2 and MEHS), so a diagram that disagrees with the firmware fails them.
 
 ## References
 

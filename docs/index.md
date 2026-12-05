@@ -197,7 +197,7 @@ The *mehs* layer sends Meh and a letter, so on Caster each action is on the key 
 
 #### VIM
 
-The Vim *normal*, *visual* and *change* layers are shared. *replace* types the Caster letters, and in *insert* and *cmdline* the Ctrl+C layer-tap that sits on the key that types `c` in Romak sits on Caster's `c` pinkies.
+The Vim *normal*, *visual* and *change* layers are shared. *replace* types the Caster letters, and in *insert* and *cmdline* the Ctrl+C layer-tap that sits on the key that types `c` in Romak sits on the keys that type `c` in Caster, the two pinkies.
 
 ![img](img/diagrams/caster/vim.png)
 
@@ -575,9 +575,9 @@ The same four words describe what a key can do in both layouts:
 - **Tap**: pressed and released quickly, it types its legend. A letter, a symbol, a combo output.
 - **Hold**: kept down, it does something else, and the diagrams draw it under the legend. Home row mods hold Ctrl, Alt, Shift or Gui, a pinky opens *shortcuts*, and the thumbs open *nav*, *numbers*, *symbols* and *media*.
 - **One shot**: it affects only the next key and then ends by itself. The thumb that taps *alpha2*, sticky shift, the Ç extension after `ç`, the one-shot base in *shortcuts*, and sentence case are all one shots; the diagrams mark them as *sticky*, *auto-sticky* or *auto-layer*.
-- **Adaptive**: the output depends on what was typed before. The magic key types `h` or `v`, the reversed magic key the other one, and the alternate repeat key repeats the last key unless a rule says otherwise.
+- **Adaptive**: the output depends on what was typed before. In Alpha 1 the magic key types `h` or `v` (`H*` in Caster, in Romak the key that replaces `h`), the reversed magic key on Alpha 2 the other one, and the alternate repeat key repeats the last key unless a rule says otherwise.
 
-The thumbs are the same in both layouts: repeat and *nav* on the left outer thumb, Space and *numbers* on the left inner one, *alpha2* and *symbols* on the right inner one, sticky shift and *media* on the right outer one.
+The Alpha 1 thumbs are the same in both layouts: repeat and *nav* on the left outer thumb, Space and *numbers* on the left inner one, *alpha2* and *symbols* on the right inner one, sticky shift and *media* on the right outer one.
 
 ## Layouts and Builds
 

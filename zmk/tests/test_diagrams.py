@@ -83,7 +83,7 @@ SYMBOL = {
     "th_dqo": '"', "th_qmark": "?", "th_minus": "-", "th_plus": "+", "th_lt": "<", "th_gt": ">", "th_bti": "`", "th_excl": "!",
     "th_slash": "/", "th_star": "*", "th_colon_vim": ":", "key_repeat": "$$mdi:repeat$$", "mc_aotil": "ão", "mc_otiles": "ões",
 }
-HOLD_LAYER = {"SHORTS": "shortcuts", "FUN": "func", "MACROS": "macros"}
+HOLD_LAYER = {"SHORTS": "shortcuts", "FUN": "func", "MACROS": "macros", "NAV": "nav", "MEDIA": "media"}
 
 
 def expected(binding):
@@ -102,6 +102,20 @@ def expected(binding):
         return {"t": letter(args[1]) or KEYCODE[args[1]], "h": HOLD_LAYER[args[0]]}
     if name == "lt_colon_vim":
         return {"t": ":", "h": HOLD_LAYER[args[0]]}
+    if name == "ht_repeat":
+        return {"t": "$$mdi:repeat$$", "h": HOLD_LAYER[args[0]]}
+    if name == "ltn_num_spc":
+        return {"t": "$$mdi:keyboard-space$$", "h": "numbers"}
+    if name == "sentence_alpha2":
+        return {"t": "alpha2", "h": "symbols"}
+    if name == "ht_shift":
+        return {"t": "$$mdi:apple-keyboard-shift$$", "h": HOLD_LAYER[args[0]]}
+    if name == "ht_alpha1_cp":
+        return {"t": "alpha1", "h": HOLD_LAYER[args[0]]}
+    if name == "mt_meh_spc":
+        return {"t": "meh ␣", "h": MOD_GLYPH[args[0]]}
+    if name == "mt_meh_ent":
+        return {"t": "meh ↵", "h": MOD_GLYPH[args[0]]}
     if name in ("ht_magic", "ht_magic_c"):
         return {"t": "H|V" if name.endswith("_c") else "h|v", "h": MOD_GLYPH[args[0]]}
     if name in ("reversed_magic", "reversed_magic_c"):
@@ -137,7 +151,7 @@ def check_layer(case, layer, layout, node, positions=ROW_1 + ROW_2 + ROW_3, expe
 
 class AlphaLegendTests(unittest.TestCase):
     def test_caster_alpha1_shows_the_caster_base_layer(self):
-        check_layer(self, merged()["layers"]["alpha1"], "caster", "default_layer")
+        check_layer(self, merged()["layers"]["alpha1"], "caster", "default_layer", ROW_1 + ROW_2 + ROW_3 + THUMBS)
 
     def test_the_same_reading_passes_on_the_romak_drawing(self):
         check_layer(self, BASE["layers"]["alpha1"], "romak", "default_layer")
@@ -184,7 +198,7 @@ EDITOR_LAYERS = ["intellij-meh", "intellij-hyper", "vscode-meh", "vscode-hyper",
 
 class MehsTests(unittest.TestCase):
     def test_caster_mehs_shows_the_caster_meh_letters(self):
-        check_layer(self, merged()["layers"]["mehs"], "caster", "mehs_layer")
+        check_layer(self, merged()["layers"]["mehs"], "caster", "mehs_layer", ROW_1 + ROW_2 + ROW_3 + THUMBS)
 
     def test_the_same_reading_passes_on_the_romak_drawing(self):
         check_layer(self, BASE["layers"]["mehs"], "romak", "mehs_layer")
