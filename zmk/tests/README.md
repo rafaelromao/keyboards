@@ -20,6 +20,8 @@ and `docs/magic-caster-alt-repeat-benchmark.md` consistent with the firmware;
 
 `LayoutParityTests` (in `test_caster.py`) lists every reviewed difference between Romak and Caster: any other layer position or combo that differs, and any listed one that stops differing, fails. `test_validation_doc.py` keeps `docs/magic-caster-validation.md`, which separates what was built and simulated from what was never run on hardware, in line with the `b.sh` keyboard list.
 
+`test_diagrams.py` keeps the keymap-drawer drawings of both layouts equal to the key bindings of `zmk/definitions/layouts/*.dtsi`: the legends and holds of every drawn key of Alpha 1, Alpha 2 (thumbs included), the shifted, Ç, Symbols (letters and symbols only; its thumbs are Romak's drawing) and MEHS layers, the thumbs of Alpha 1 and MEHS, the eight letter chords, the editor and Excalidraw diagrams (each action stays on its Meh letter, so the hosts need no change), and the layer ids, order and names the HUD sees. It needs PyYAML. `test_draw.py` runs `scripts/draw.sh` against stub tools: Romak keeps its paths, `--layout caster` merges `keymap-drawer-caster.yaml` and writes `docs/img/diagrams/caster`. `test_docs.py` checks that every relative link and image of the documentation resolves, that every Caster diagram is shown, and that both layouts, their build selection and their reports are documented. They do not render a diagram: that needs the toolchain container (`draw`, `draw --layout caster`), and the PNGs are checked by eye.
+
 Initialize the public sentence-case module before running tests on a fresh clone:
 `git submodule update --init -- modules/rafaelromao/zmk-sentence-case`.
 

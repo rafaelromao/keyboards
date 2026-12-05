@@ -113,6 +113,18 @@ terminal has to support.
 
 ![Neovim](../docs/img/diagrams/nvim.png)
 
+### On Magic Caster
+
+The keymaps bind chords by letter, so they are the same for both layouts and need no change: Meh+R is *run* whichever key types `r`. Only where the chord sits on the keyboard changes, because the letters moved. The Caster diagrams draw each action on the key of its Meh letter, with the same legends:
+
+![IntelliJ, Magic Caster](../docs/img/diagrams/caster/intellij.png)
+
+![VS Code, Magic Caster](../docs/img/diagrams/caster/vscode.png)
+
+![Neovim, Magic Caster](../docs/img/diagrams/caster/nvim.png)
+
+The Excalidraw tools move with their letters too: [diagram](../docs/img/diagrams/caster/mehs_excalidraw.png). The MEHS layer itself is [here](../docs/img/diagrams/caster/mehs.png).
+
 ## The two chords that differ per OS
 
 Every Meh chord is identical on macOS and Linux except `,` and `.`, which the

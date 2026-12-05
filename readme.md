@@ -4,9 +4,24 @@
 
 A split keyboard layout optimized for Portuguese, English, working with numbers and software programming with VIM plugins.
 
+## Layouts
+
+Two alpha layouts share the same 36 key positions, layers, combos, behaviors, Vim mode, MEHS shortcuts and host integrations. The layout is chosen when the firmware is built:
+
+- **Magic Romak** is the default. It is what you get when no layout is named, and what most of this page and the [site](https://rafaelromao.github.io/keyboards) describe.
+- **Magic Caster** is built on request with `--layout caster` (see [Layouts and builds](#layouts-and-builds)). It moves the letters, keeps every capability and is documented in the [alternate repeat benchmark](docs/magic-caster-alt-repeat-benchmark.md), the [letter chord report](docs/magic-caster-chords.md) and the [validation report](docs/magic-caster-validation.md).
+
+### Magic Romak
+
 ![img](docs/img/diagrams/overview.png)
 
 The image above shows just the most relevant layers. You can see the full diagram [here](docs/img/diagrams/all.png).
+
+### Magic Caster
+
+![img](docs/img/diagrams/caster/overview.png)
+
+The full diagram is [here](docs/img/diagrams/caster/all.png). Only what differs from Romak is drawn again, in [docs/img/diagrams/caster](docs/img/diagrams/caster): Alpha 1, Alpha 2, the shifted and Ç layers, Symbols, MEHS and the editor diagrams. Every other diagram is shared.
 
 ![img](docs/img/vim-mode.gif)
 
@@ -117,17 +132,45 @@ b wd # builds the left side of the wired diamond keyboard, equivalent to the com
 zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk
 ```
 
-`zmk`, `b`, `qmk.sh`, `qmk-build.sh` and `test-zmk.sh` accept `--layout <layout>`
-(or `-l <layout>`) to select the keymap layout. The default is `romak`.
-`caster` is Magic Caster, implemented for ZMK and QMK: the alpha layers (Alpha 1,
-Alpha 2, Ç, caps, the BASE and typing copies, and Vim Replace/Insert/Cmdline),
-Symbols, the MEHS letters and the alpha letter chords. A Caster ZMK build selects `zmk/definitions/layouts/caster.dtsi`
-through `-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER`, builds into its own directory and
-writes `*-caster-zmk.uf2`. A Caster QMK build (`b bm40 --layout caster`, `scripts/qmk.sh all --layout caster`)
-passes `-e RR_LAYOUT=caster` to `qmk compile`, which `qmk/users/rafaelromao/rules.mk` turns into
-`-DLAYOUT_CASTER`; it starts from clean objects when the previous build used another layout and writes
-`*_rafaelromao-caster.hex`. The QMK host tests (`scripts/test-qmk-base.sh`, `test-qmk-vim.sh`,
-`test-qmk-layout.sh`, `test-qmk-behavior.sh`) run once per layout.
+### Layouts and builds
+
+`zmk`, `b`, `qmk.sh`, `qmk-build.sh` and `test-zmk.sh` accept `--layout <layout>` (or `-l <layout>`). The default is `romak`: a build without the option, or with `--layout romak`, is exactly the Romak firmware, at the paths and names it always had. `caster` is Magic Caster, for ZMK and QMK:
+
+```bash
+b diamond                    # Romak, the default
+b diamond --layout caster    # Magic Caster
+b bm40 --layout caster       # QMK BM40, Magic Caster
+zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk --layout caster
+```
+
+How the selection works:
+
+- **ZMK**: a Caster build adds `-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER`, which selects `zmk/definitions/layouts/caster.dtsi` instead of `romak.dtsi`. It builds into its own directory, so one layout never reuses the other's caches.
+- **QMK**: `-e RR_LAYOUT=caster` reaches `qmk compile`, and `qmk/users/rafaelromao/rules.mk` turns it into `-DLAYOUT_CASTER`. The build starts from clean objects when the previous one used another layout.
+- **What the layout owns**: the alpha, case, Ç, Symbols and MEHS tables and the eight alpha letter chords. Layer ids and order, the Vim, shortcut, leader, sentence case, OS detection and HUD features, and the physical positions do not depend on it.
+
+#### Artifacts
+
+Everything lands in `build/artifacts`, and a Caster file never overwrites a Romak one:
+
+| | Romak | Magic Caster |
+| --- | --- | --- |
+| ZMK | `<name>-zmk.uf2` | `<name>-caster-zmk.uf2` |
+| QMK | `<board>_rafaelromao.hex` | `<board>_rafaelromao-caster.hex` |
+
+#### Flashing
+
+Flashing is the same procedure for both layouts, with the same bootloader and the same boards: copy the `.uf2` to the board in bootloader mode, or use `qmk flash` or QMK Toolbox for the `.hex`. A layout is a different firmware file, not a setting, so switching layouts means flashing the other file, and switching back means flashing the Romak file again. Flash every part of a keyboard (both halves, and the dongle if there is one) with the same layout. Host-side tools, namely Vim mode, the editor keymaps, OS detection and the [layer HUD](https://github.com/rafaelromao/zmk-layer-hud), see the same layers and positions. Both layouts were built and simulated, not flashed. Built for both: Diamond and Wired Diamond, Prisma (with its dongle, OLED, trackball and trackpad variants), Dilemma, and the QMK BM40 and XD75; Rommana, Wired Rommana, Choc Diamond and Zen were not built for either. See the [validation report](docs/magic-caster-validation.md) for the exact targets built, the checks that were not run and the checklist for a real keyboard.
+
+#### Tests
+
+```bash
+python3 -m unittest discover -s zmk/tests -v        # fast contracts, both layouts, diagrams and docs
+scripts/test-zmk.sh --layout caster                  # native ZMK keymap test, in the toolchain container
+for t in base vim layout behavior; do scripts/test-qmk-$t.sh; done   # QMK host tests, once per layout
+```
+
+[zmk/tests/README.md](zmk/tests/README.md) explains what each test covers and what it cannot show.
 
 ## Diagram
 
@@ -139,6 +182,8 @@ The diagrams for my keymap were created using [Keymap Drawer](https://github.com
 keymap -c keymap-drawer-config.yaml draw keymap-drawer.yaml > overview.svg
 inkscape --export-type png --export-filename overview.png --export-dpi 300 --export-background=white overview.svg
 ```
+
+`draw` renders Magic Romak from [keymap-drawer.yaml](docs/img/diagrams/keymap-drawer/keymap-drawer.yaml) into `docs/img/diagrams`. `draw --layout caster` renders Magic Caster into `docs/img/diagrams/caster`: [keymap-drawer-caster.yaml](docs/img/diagrams/keymap-drawer/keymap-drawer-caster.yaml) holds only the layers and combos Caster draws differently, and `draw` lays it over the Romak drawing with `yq`. The complete Caster drawing is left in `tmp/keymap-drawer-caster.yaml`. The tests compare both drawings with the key bindings of the layout definitions (letters, holds and the thumbs of Alpha 1, Alpha 2 and MEHS), so a diagram that disagrees with the firmware fails them.
 
 ## References
 

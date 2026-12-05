@@ -2,7 +2,7 @@
 
 What was checked for **both** layouts (Romak, the default, and Magic Caster) and what was not. Everything here is simulation, host test or firmware build. Nothing was flashed or typed on a physical keyboard.
 
-Run on a branch of `feature/magic-caster` that already has MC-01 to MC-06 (#44 to #49). Romak's expectations are unchanged: `zmk/tests/keymap.snapshot.jsonl` and every Romak assertion are as they were; Caster has its own `keymap.caster.snapshot.jsonl`.
+Run on a branch of `feature/magic-caster` that already has MC-01 to MC-07 (#44 to #50); the diagrams and documentation are MC-08 (#51). Romak's expectations are unchanged: `zmk/tests/keymap.snapshot.jsonl` and every Romak assertion are as they were; Caster has its own `keymap.caster.snapshot.jsonl`.
 
 ## Automated checks
 
@@ -11,6 +11,8 @@ Run on a branch of `feature/magic-caster` that already has MC-01 to MC-06 (#44 t
 | Fast contracts (layers, positions, combos, build scripts, docs) | `python3 -m unittest discover -s zmk/tests -v` | pass | pass |
 | Native ZMK production keymap (taps and holds of every binding, focused scenarios, sentence-case module) | `scripts/test-zmk.sh --layout <layout>` in the toolchain container | pass, 1363 bindings, snapshot matches | pass, 1565 bindings, snapshot matches |
 | QMK host tests (base, Vim, layout tables, behavior) | `scripts/test-qmk-{base,vim,layout,behavior}.sh` (each runs both layouts) | pass | pass |
+| Diagrams and docs (drawings equal to the layout bindings, `draw.sh` calls, links and images) | `python3 -m unittest discover -s zmk/tests -v` (`test_diagrams.py`, `test_draw.py`, `test_docs.py`; needs PyYAML) | pass | pass |
+| Diagram rendering | `scripts/draw.sh [--layout caster]` in the toolchain container | rendered again: all 25 PNGs byte-identical to the committed ones | rendered, 13 PNGs in `docs/img/diagrams/caster`, looked at by eye |
 | QMK firmware | `scripts/qmk.sh all [--layout caster]` | BM40 27264/28672 B, XD75 28326/28672 B | BM40 27380/28672 B, XD75 28442/28672 B (230 B free) |
 
 The Caster differences are pinned once, in `LayoutParityTests` (`zmk/tests/test_caster.py`): every other layer, position and combo (keys and layers) is equal on both layouts, so a dropped capability or an unlisted difference fails the suite. Intentional differences, for the owner's review:
@@ -56,7 +58,9 @@ The private `zmk/secret.dtsi` is included through `__has_include` outside any la
 
 ## HUD
 
-The HUD signals layer changes and key positions of the shared 36-position model (`layer_signal` with `positions`, outside any layout switch, no protocol change). It sends no layer or key labels, so it needs no layout identity. A HUD diagram that draws key labels has to be drawn per layout; the diagrams in `docs/img/diagrams` are Romak's.
+**Verified (by tests, not on hardware).** The HUD signals layer changes and key positions of the shared 36-position model (`layer_signal` with `positions`, outside any layout switch, no protocol change). It sends no layer or key labels, so the firmware needs no layout identity. Layer ids, order and display names are identical for both layouts (`ParityTests` in `zmk/tests/test_diagrams.py`), so the layer the HUD names and the position it lights are the same on Romak and Caster. The dongle and OLED displays read the same display names, from the shared keymap.
+
+**Downstream, not done here.** The HUD host draws labels from a keymap-drawer file named in its own config (`keymap:`), and the author's config points at `docs/img/diagrams/keymap-drawer/keymap-drawer.yaml`, which is Romak's and was not changed. For Caster legends it needs a complete Caster drawing, and the repository keeps only the overlay `keymap-drawer-caster.yaml`. `scripts/draw.sh --layout caster` writes the complete drawing to `tmp/keymap-drawer-caster.yaml`; pointing a HUD config at it (or at a committed copy) and running the HUD's `sync` is a change in the HUD configuration and in `rafaelromao/zmk-layer-hud`, tracked there, and its output was not run. Until then a Caster keyboard shows Romak's labels in the HUD while the layer names and lit positions stay right.
 
 ## Not verified
 
@@ -64,6 +68,7 @@ The HUD signals layer changes and key positions of the shared 36-position model 
 - USB and BLE transport, pairing, dongle and split behavior, pointing devices and their reports, the displays, and the layer HUD on real hardware.
 - Real hosts: Linux and macOS, OS detection, editors (VS Code, IntelliJ, Obsidian) and Vim mode host signals.
 - CI of the new QMK build matrix, until its checks have run on the pull request.
+- The HUD itself: its import of a Caster drawing and the legends it draws (see HUD above).
 - The ZMK keyboards marked "not run" above.
 
 ## Manual checklist
