@@ -95,8 +95,8 @@ export const CASTER_ALPHA1: Record<string, string> = {
   LBR: 'f', LBM: 'm', LBI: 'H*', RBI: 'b', RBM: ',', RBR: '.',
 };
 export const CASTER_ALPHA2: Record<string, string> = {
-  LTR: 'q', LTM: 'qu', LTI: 'x', RTI: 'ã', RTM: 'ó', RTR: 'ú',
-  LHP: 'y', LHR: 'z', LHM: 'w', LHI: 'k', RHI: 'õ', RHM: 'é', RHR: 'á', RHP: 'í',
+  LTR: 'q', LTM: 'qu', LTI: 'x', RTI: 'õ', RTM: 'ó', RTR: 'ú',
+  LHP: 'y', LHR: 'z', LHM: 'w', LHI: 'k', RHI: 'ã', RHM: 'é', RHR: 'á', RHP: 'í',
   LBR: 'j', LBM: 'ç', LBI: 'V*', RBI: 'ô', RBM: 'ê', RBR: 'â',
 };
 
@@ -129,13 +129,13 @@ function caster(id: string, name: string, rules: string[], a2Repeat = true): any
   for (const [to, from] of Object.entries(a2from)) a2[to] = structuredClone(r2[from]);
   a2.L1 = kp("'"); // apostrophe, underscore (L0), Space (R0) and the literal repeat on R1
   a2.R1 = a2Repeat ? structuredClone(r2.L1) : { kind: 'none' };
-  // Ç extension: ã on the right index top, õ on its home; o u a , . fall through, ão/ões are gone.
+  // Ç extension: õ on the right index top, ã on its home; o u a , . fall through, ão/ões are gone.
   for (const k of Object.keys(cc)) if (k !== '*' && k !== 'L1') delete cc[k];
   for (const k of ['LTR', 'LTM', 'LTI', 'LHP', 'LHR', 'LHM', 'LHI', 'LBR', 'LBM', 'LBI', 'RHM', 'RHP', 'RBI', 'L0', 'R0', 'R1'])
     cc[k] = { kind: 'none' };
   for (const k of ['RTM', 'RTR', 'RHR', 'RBM', 'RBR']) cc[k] = { kind: 'trans' };
-  cc.RTI = kp('ã');
-  cc.RHI = kp('õ');
+  cc.RTI = kp('õ');
+  cc.RHI = kp('ã');
 
   const triggers = rules.flatMap((r) => RULES[r]);
   // Branches that need the tag go first, as in the keymap: a tagged accent beats a plain letter.

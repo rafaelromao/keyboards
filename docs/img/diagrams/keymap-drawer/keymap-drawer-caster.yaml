@@ -68,8 +68,8 @@ layers:
     - { t: shifted2, s: sticky, h: symbols, type: ghost }
     - { t: CAPS word, h: media, type: ghost }
   alpha2:
-    - [q, qu, x, ã, ó, ú]
-    - [y, z, w, k, õ, é, á, í]
+    - [q, qu, x, õ, ó, ú]
+    - [y, z, w, k, ã, é, á, í]
     - [
         j,
         { t: ç, s: auto-sticky, h: ç-extension },
@@ -83,8 +83,8 @@ layers:
     - { t: $$mdi:keyboard-space$$ }
     - { t: $$mdi:repeat$$, s: repeat }
   shifted2:
-    - [Q, Qu, X, Ã, Ó, Ú]
-    - [Y, Z, W, K, Õ, É, Á, Í]
+    - [Q, Qu, X, Õ, Ó, Ú]
+    - [Y, Z, W, K, Ã, É, Á, Í]
     - [
         J,
         { t: Ç, s: auto-sticky, h: ç-extension },
@@ -98,8 +98,8 @@ layers:
     - { t: $$mdi:keyboard-space$$ }
     - { t: $$mdi:repeat$$, s: repeat }
   ç-extension:
-    - [null, null, null, { t: ã }, { t: ▽ }, { t: ▽ }]
-    - [null, null, null, null, { t: õ }, null, { t: ▽ }, null]
+    - [null, null, null, { t: õ }, { t: ▽ }, { t: ▽ }]
+    - [null, null, null, null, { t: ã }, null, { t: ▽ }, null]
     - [null, null, null, null, { t: ▽ }, { t: ▽ }]
     - { t: alpha2, s: sticky }
     - null

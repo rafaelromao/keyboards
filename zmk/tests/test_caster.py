@@ -84,8 +84,8 @@ def alpha2(shift, qu, cced, magic, k, accents):
     """shift(x) spells a letter; accents are (atil, oacu, uacu, otil, eacu, aacu, iacu, ocir, ecir, acir)."""
     atil, oacu, uacu, otil, eacu, aacu, iacu, ocir, ecir, acir = accents
     return table(
-        f"&none  {shift('Q')}  {qu}  {shift('X')}  &none  &none  {atil}  {oacu}  {uacu}  &none",
-        f"{shift('Y')}  {shift('Z')}  {shift('W')}  {k}  &none  &none  {otil}  {eacu}  {aacu}  {iacu}",
+        f"&none  {shift('Q')}  {qu}  {shift('X')}  &none  &none  {otil}  {oacu}  {uacu}  &none",
+        f"{shift('Y')}  {shift('Z')}  {shift('W')}  {k}  &none  &none  {atil}  {eacu}  {aacu}  {iacu}",
         f"{shift('Y')}  {shift('J')}  {cced}  {magic}  &none  &none  {ocir}  {ecir}  {acir}  {iacu}",
         ALPHA2_THUMBS,
     )
@@ -107,8 +107,8 @@ CASE_ALPHA2 = alpha2(
 
 def alpha3(atil, otil, thumb):
     return table(
-        f"&none  &none  &none  &none  &none  &none  {atil}  &trans  &trans  &none",
-        f"&none  &none  &none  &none  &none  &none  {otil}  &none  &trans  &none",
+        f"&none  &none  &none  &none  &none  &none  {otil}  &trans  &trans  &none",
+        f"&none  &none  &none  &none  &none  &none  {atil}  &none  &trans  &none",
         "&none  &none  &none  &none  &none  &none  &none  &trans  &trans  &none",
         thumb,
     )
@@ -294,7 +294,7 @@ class CasterTableTests(unittest.TestCase):
                 swallowed = [i for i, b in enumerate(CASTER[name]) if b == "&none"]
                 passed = [i for i, b in enumerate(CASTER[name]) if b == "&trans"]
                 accents = [i for i, b in enumerate(CASTER[name]) if b.startswith("&ac_")]
-                self.assertEqual(accents, [6, 16])  # ã right index top, õ right index home
+                self.assertEqual(accents, [6, 16])  # õ right index top, ã right index home
                 self.assertEqual(passed, [7, 8, 18, 27, 28, 32, 33, 34])  # o u a , . and the thumbs
                 self.assertEqual(CASTER[name][31].split()[0], "&sl")  # L1 reactivates Alpha 2
                 self.assertEqual(len(swallowed), 25)
@@ -333,10 +333,10 @@ INTENTIONAL_LAYER_DIFFERENCES = {
         "capsword_layer", "capsline_layer", "held_base_layer")},
     "vim_insert_layer": [10, 20, 22],
     "vim_cmdline_layer": [10, 20, 22],
-    **{name: [3, 6, 12, 13, 16, 17, 18, 26, 27, 28, 31, 34] for name in (
+    **{name: [3, 6, 12, 13, 17, 18, 26, 27, 28, 31, 34] for name in (
         "alpha2_layer", "shifted_alpha2_layer", "case_alpha2_layer")},
     **{name: [8, 10, 19, 20, 29] for name in ("symbols_layer", "symbols_copy_layer")},
-    **{name: [6, 13, 16, 17, 18, 23, 26] for name in ("ccedil_layer", "case_ccedil_layer")},
+    **{name: [6, 13, 17, 18, 23, 26] for name in ("ccedil_layer", "case_ccedil_layer")},
 }
 # Capabilities that must be reachable and bound identically on both layouts.
 SHARED_CAPABILITIES = {
