@@ -113,6 +113,9 @@ def expected(binding):
     if name.startswith("ac_"):
         _, accent, *case = name.split("_")
         return {"t": ACCENT[accent].upper() if case else ACCENT[accent]}
+    if name.startswith(("mc_meh_", "mt_meh_")):
+        key = name.split("_meh_")[1]
+        return {"t": {"comm": "meh '", "dot": "meh \\"}.get(key, f"meh {key}")}
     if name in SYMBOL:
         return {"t": SYMBOL[name]}
     raise AssertionError(f"no legend rule for {binding}")
@@ -164,6 +167,59 @@ class SecondaryLayerLegendTests(unittest.TestCase):
         check_layer(self, BASE["layers"]["shifted2"], "romak", "shifted_alpha2_layer", ROW_1 + ROW_2 + ROW_3)
         check_layer(self, BASE["layers"]["ç-extension"], "romak", "ccedil_layer")
         check_layer(self, BASE["layers"]["symbols"], "romak", "symbols_layer")
+
+
+def slots(layer):
+    """The 24 drawn keys of a layer, in drawing order (three rows, then the thumbs)."""
+    return [item for row in layer[:3] for item in row] + list(layer[3:])
+
+
+def slot_letters(mehs):
+    """{slot: letter} of the Meh letters a MEHS drawing shows."""
+    return {i: legend(item)["t"][4:] for i, item in enumerate(slots(mehs)) if re.fullmatch(r"meh [a-z]", legend(item).get("t", ""))}
+
+
+EDITOR_LAYERS = ["intellij-meh", "intellij-hyper", "vscode-meh", "vscode-hyper", "nvim-meh", "mehs_excalidraw"]
+
+
+class MehsTests(unittest.TestCase):
+    def test_caster_mehs_shows_the_caster_meh_letters(self):
+        check_layer(self, merged()["layers"]["mehs"], "caster", "mehs_layer")
+
+    def test_the_same_reading_passes_on_the_romak_drawing(self):
+        check_layer(self, BASE["layers"]["mehs"], "romak", "mehs_layer")
+
+    def test_every_editor_action_stays_on_its_meh_letter(self):
+        """The editors bind Meh+letter, so the actions move with the letters and the hosts stay as they are."""
+        layers_ = merged()["layers"]
+        romak, caster = slot_letters(BASE["layers"]["mehs"]), slot_letters(layers_["mehs"])
+        self.assertEqual(sorted(romak.values()), sorted(caster.values()))
+        where = {letter_: slot for slot, letter_ in caster.items()}
+        for name in EDITOR_LAYERS:
+            before, after = slots(BASE["layers"][name]), slots(layers_[name])
+            for slot, item in enumerate(before):
+                with self.subTest(layer=name, slot=slot):
+                    self.assertEqual(after[where[romak[slot]] if slot in romak else slot], item)
+
+    def test_caster_draws_its_meh_chords_on_their_masks(self):
+        table = combo_table(CASTER_DTSI)
+        want = {}
+        for name in (f"cb_meh_{x}" for x in CHORDS):
+            positions, output, _ = table[name]
+            want[tuple(sorted(DRAWN.index(p) for p in positions))] = "meh " + output.split("_")[-1]
+        got = {tuple(c["p"]): c["k"] for c in merged()["combos"] if c["layers"] == ["mehs"] and re.fullmatch(r"meh [a-z]", str(c["k"]))}
+        self.assertEqual(got, want)
+
+    def test_every_editor_chord_stays_on_its_meh_letter(self):
+        def chord_of(combos):
+            return {tuple(c["p"]): c["k"].upper() for c in combos if c["layers"] == ["alpha1"] and isinstance(c["k"], str) and len(c["k"]) == 1}
+        romak, caster = chord_of(BASE["combos"]), chord_of(merged()["combos"])
+        mask = {letter_: p for p, letter_ in caster.items()}
+        for combo in BASE["combos"]:
+            if set(combo["layers"]) <= set(EDITOR_LAYERS) and tuple(combo["p"]) in romak:
+                moved = {**combo, "p": list(mask[romak[tuple(combo["p"])]])}
+                with self.subTest(combo=combo["k"], layers=combo["layers"]):
+                    self.assertIn(moved, merged()["combos"])
 
 
 CHORDS = {"k": "cb_k", "w": "cb_w", "v": "cb_v", "q": "cb_q", "x": "cb_x", "z": "cb_z", "j": "cb_j", "y": "cb_y"}

@@ -137,6 +137,201 @@ layers:
     - { type: held }
     - { t: ▽ }
 
+  mehs:
+    - [meh g, meh d, meh l, meh p, meh o, meh u]
+    - [meh c, meh s, meh t, meh r, meh n, meh e, meh a, meh i]
+    - [meh f, meh m, meh h, meh b, "meh '", "meh \\"]
+    - {  t: alpha1, s: auto-layer, h: nav  }
+    - {  t: meh ␣, h: $$mdi:apple-keyboard-command$$  }
+    - {  t: meh ↵, h: $$mdi:apple-keyboard-command$$  }
+    - {  t: alpha1, s: auto-layer, h: media  }
+  intellij-meh:
+    - [
+        { s: reformat, h: code, t: $$mdi:format-indent-increase$$ },
+        null,
+        { s: step, h: out, t: $$mdi:debug-step-out$$ },
+        { s: quick, h: definition, t: $$mdi:feather$$ },
+        { s: step, h: over, t: $$mdi:debug-step-over$$ },
+        { s: step, h: into, t: $$mdi:debug-step-into$$ },
+      ]
+    - [
+        { s: comment, h: line, t: // },
+        { s: complete, h: statement, t: () },
+        { s: recent, h: files, t: $$mdi:history$$ },
+        { h: run, t: $$mdi:play$$ },
+        { s: type, h: matching, t: $$mdi:code-block-braces$$ },
+        { s: toggle, h: breakpoint, t: $$mdi:circle$$ },
+        { h: debug, t: $$mdi:bug-play$$ },
+        null,
+      ]
+    - [
+        { s: evaluate, h: expression, t: $$mdi:variable$$ },
+        { s: build, h: project, t: $$mdi:wrench$$ },
+        { s: quick, h: docs, t: $$mdi:book-open-outline$$ },
+        { s: project, t: $$mdi:file-multiple$$ },
+        { s: previous, h: error, t: $$mdi:page-previous-outline$$ },
+        { s: next, h: error, t: $$mdi:page-next-outline$$ },
+      ]
+    - { t: ▽ }
+    - { h: $$mdi:apple-keyboard-command$$, s: assistant, t: $$mdi:brain$$ }
+    - { h: $$mdi:apple-keyboard-command$$, s: actions, t: $$mdi:gesture-tap$$ }
+    - { t: ▽ }
+  intellij-hyper:
+    - [
+        { s: inspect, h: code, t: $$mdi:sine-wave$$ },
+        null,
+        { s: search, h: everywhere, t: $$mdi:database-search-outline$$ },
+        { s: find, h: usages, t: $$mdi:book-open-variant-outline$$ },
+        { s: go to, h: symbol, t: $$mdi:text-box-search-outline$$ },
+        { s: find, h: action, t: $$mdi:feature-search-outline$$ },
+      ]
+    - [
+        { s: comment, h: block, t: /**/ },
+        { s: refactor, h: this, t: $$mdi:file-code-outline$$ },
+        { s: switch, h: scheme, t: $$mdi:view-compact$$ },
+        { s: stop, t: $$mdi:stop$$ },
+        { s: basic, h: completion, t: $$mdi:code-block-parentheses$$ },
+        { s: view, h: breakpoints, t: $$mdi:circle-multiple$$ },
+        { s: resume, t: $$mdi:play-pause$$ },
+        null,
+      ]
+    - [
+        { s: generate, h: code, t: $$mdi:code-array$$ },
+        { s: rebuild, h: project, t: $$mdi:wrench-outline$$ },
+        { s: toggle, h: bookmark, t: $$mdi:bookmark-box$$ },
+        { s: select in, t: $$mdi:form-select$$ },
+        { s: previous, h: bookmark, t: $$mdi:page-previous$$ },
+        { s: next, h: bookmark, t: $$mdi:page-next$$ },
+      ]
+    - { t: ▽ }
+    - null
+    - null
+    - { t: ▽ }
+  vscode-meh:
+    - [
+        { s: format, h: document, t: $$mdi:format-indent-increase$$ },
+        null,
+        { s: step, h: out, t: $$mdi:debug-step-out$$ },
+        { s: peek, h: definition, t: $$mdi:feather$$ },
+        { s: step, h: over, t: $$mdi:debug-step-over$$ },
+        { s: step, h: into, t: $$mdi:debug-step-into$$ },
+      ]
+    - [
+        { s: comment, h: line, t: // },
+        { s: insert, h: line below, t: $$mdi:table-row-plus-after$$ },
+        { s: recent, h: editors, t: $$mdi:history$$ },
+        { h: run, t: $$mdi:play$$ },
+        { s: trigger, h: suggest, t: $$mdi:code-block-parentheses$$ },
+        { s: toggle, h: breakpoint, t: $$mdi:circle$$ },
+        { h: debug, t: $$mdi:bug-play$$ },
+        null,
+      ]
+    - [
+        { s: evaluate, h: in console, t: $$mdi:variable$$ },
+        { s: build, h: task, t: $$mdi:wrench$$ },
+        { s: show, h: hover, t: $$mdi:book-open-outline$$ },
+        { s: explorer, t: $$mdi:file-multiple$$ },
+        { s: previous, h: problem, t: $$mdi:page-previous-outline$$ },
+        { s: next, h: problem, t: $$mdi:page-next-outline$$ },
+      ]
+    - { t: ▽ }
+    - { h: $$mdi:apple-keyboard-command$$, s: chat, t: $$mdi:brain$$ }
+    - { h: $$mdi:apple-keyboard-command$$, s: quick fix, t: $$mdi:gesture-tap$$ }
+    - { t: ▽ }
+  vscode-hyper:
+    - [
+        { type: ghost },
+        null,
+        { s: quick, h: open, t: $$mdi:file-search-outline$$ },
+        { s: find, h: references, t: $$mdi:book-open-variant-outline$$ },
+        { s: go to, h: symbol, t: $$mdi:text-box-search-outline$$ },
+        { s: command, h: palette, t: $$mdi:feature-search-outline$$ },
+      ]
+    - [
+        { s: comment, h: block, t: /**/ },
+        { s: refactor, t: $$mdi:file-code-outline$$ },
+        { type: ghost },
+        { s: stop, t: $$mdi:stop$$ },
+        { s: trigger, h: suggest, t: $$mdi:code-block-parentheses$$ },
+        { s: view, h: breakpoints, t: $$mdi:circle-multiple$$ },
+        { s: continue, t: $$mdi:play-pause$$ },
+        null,
+      ]
+    - [
+        { type: ghost },
+        { type: ghost },
+        { type: ghost },
+        { s: reveal in, h: explorer, t: $$mdi:form-select$$ },
+        { type: ghost },
+        { type: ghost },
+      ]
+    - { t: ▽ }
+    - null
+    - null
+    - { t: ▽ }
+  nvim-meh:
+    - [
+        { s: lsp, h: format, t: $$mdi:format-indent-increase$$ },
+        null,
+        { s: step, h: out, t: $$mdi:debug-step-out$$ },
+        { s: go to, h: definition, t: $$mdi:location-enter$$ },
+        { s: step, h: over, t: $$mdi:debug-step-over$$ },
+        { s: step, h: into, t: $$mdi:debug-step-into$$ },
+      ]
+    - [
+        { s: comment, h: gcc, t: // },
+        { type: ghost },
+        { s: recent, h: files, t: $$mdi:history$$ },
+        { s: continue, t: $$mdi:play-pause$$ },
+        { s: omni, h: complete, t: $$mdi:code-block-parentheses$$ },
+        { s: toggle, h: breakpoint, t: $$mdi:circle$$ },
+        { s: continue, t: $$mdi:play-pause$$ },
+        null,
+      ]
+    - [
+        { s: evaluate, h: hover, t: $$mdi:variable$$ },
+        { s: make, t: $$mdi:wrench$$ },
+        { s: lsp, h: hover, t: $$mdi:book-open-outline$$ },
+        { s: explorer, t: $$mdi:file-multiple$$ },
+        { s: previous, h: diagnostic, t: $$mdi:page-previous-outline$$ },
+        { s: next, h: diagnostic, t: $$mdi:page-next-outline$$ },
+      ]
+    - { t: ▽ }
+    - { type: ghost }
+    - { s: code action, t: $$mdi:gesture-tap$$ }
+    - { t: ▽ }
+  mehs_excalidraw:
+    - [
+        { t: l, s: line },
+        { t: d, s: diamond },
+        null,
+        { t: p, s: draw },
+        null,
+        null,
+      ]
+    - [
+        { t: r, s: rectangle },
+        { t: X, s: shape },
+        { t: t, s: text },
+        null,
+        { t: n, s: sticky note },
+        null,
+        null,
+        null,
+      ]
+    - [
+        { t: f, s: frame },
+        { t: o, s: ellipse },
+        null,
+        { t: b, s: bucket },
+        null,
+        null,
+      ]
+    - null
+    - { t: a, s: arrow }
+    - null
+    - null
+
 drop_combos:
   - "1,2|alpha1"
   - "3,4|alpha1"
@@ -154,6 +349,17 @@ drop_combos:
   - "11,12|shifted1"
   - "15,16|shifted1"
   - "17,18|shifted1"
+  - "1,2|mehs"
+  - "3,4|mehs"
+  - "7,8|mehs"
+  - "8,9|mehs"
+  - "10,11|mehs"
+  - "11,12|mehs"
+  - "15,16|mehs"
+  - "17,18|mehs"
+  - "1,2|mehs_excalidraw"
+  - "7,8|mehs_excalidraw"
+  - "8,9|mehs_excalidraw"
 
 # The eight letter chords sit on the same key pairs in both layouts; only the letters differ.
 combos:
@@ -173,3 +379,15 @@ combos:
   - { p: [11, 12], k: "Y", a: mid, layers: [shifted1] }
   - { p: [15, 16], k: "V", a: mid, layers: [shifted1] }
   - { p: [17, 18], k: "Z", a: mid, layers: [shifted1] }
+  - { p: [1, 2], k: "meh x", a: mid, layers: [mehs] }
+  - { p: [3, 4], k: "meh q", a: mid, layers: [mehs] }
+  - { p: [7, 8], k: "meh w", a: mid, layers: [mehs] }
+  - { p: [8, 9], k: "meh j", a: mid, layers: [mehs] }
+  - { p: [10, 11], k: "meh k", a: mid, layers: [mehs] }
+  - { p: [11, 12], k: "meh y", a: mid, layers: [mehs] }
+  - { p: [15, 16], k: "meh v", a: mid, layers: [mehs] }
+  - { p: [17, 18], k: "meh z", a: mid, layers: [mehs] }
+  # Excalidraw: Meh+K, Meh+Q and Meh+W moved with their letters (Meh+V is on the same chord in both layouts).
+  - { p: [10, 11], k: { t: k, s: laser }, a: mid, layers: [mehs_excalidraw] }
+  - { p: [3, 4], k: { t: q, s: lock }, a: mid, layers: [mehs_excalidraw] }
+  - { p: [7, 8], k: { t: e, s: eraser }, a: mid, layers: [mehs_excalidraw] }
