@@ -39,3 +39,9 @@ TAP_DANCE_ENABLE = no
 DYNAMIC_MACRO_ENABLE = no
 REPEAT_KEY_ENABLE = no
 UNICODE_ENABLE = no
+
+# Layout selection: scripts/qmk-build.sh passes RR_LAYOUT=caster through
+# `qmk compile -e`; the default is Romak.
+ifeq ($(RR_LAYOUT),caster)
+    OPT_DEFS += -DLAYOUT_CASTER
+endif

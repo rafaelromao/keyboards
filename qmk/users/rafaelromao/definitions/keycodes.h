@@ -88,6 +88,9 @@ enum taphold_ids {
     TH_HOME_TAB,    // th_home_tab:   tab / home tab
     TH_SHIFT_TAB,   // th_shift_tab:  tab / shift tab
     TH_VOL,         // &mt C_MUTE C_VOL_DN: volume down / mute
+#ifdef LAYOUT_CASTER
+    TH_SEMI_COLON,  // th_semi_colon: ; / end ;, shifted : / end :
+#endif
     TH_COUNT
 };
 
@@ -225,9 +228,19 @@ enum custom_keycodes {
     VIM_CE, VIM_CI, VIM_CA,       // change-layer targets
     VIM_SFT_J,                    // visual -> normal + J
     VIM_ESC, VIM_ENT,             // lm_esc_vim / lm_ent_vim
+#ifdef LAYOUT_CASTER
+    VIM_COLON,                    // lm_colon_vim: : and, from the command layers, the command line
+#endif
 
     CUSTOM_KEYCODE_END
 };
+
+// The last vim keycode (features/vim.c range check)
+#ifdef LAYOUT_CASTER
+#    define VIM_LAST VIM_COLON
+#else
+#    define VIM_LAST VIM_ENT
+#endif
 
 // ---------------------------------------------------------------------------
 // Aliases used by the keymap blocks

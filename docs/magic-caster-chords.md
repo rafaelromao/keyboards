@@ -80,4 +80,4 @@ is a word ending in b before a comma, and h+, likewise. A test keeps the pairs e
    `cb_z` (N+E) is the smallest change. It needs a `COMBO` variant that takes the timeout; the shared macro uses `COMBO_TERM`.
 3. **Do not use `require-prior-idle-ms` on the letter chords.** These chords are typed in the middle of words, so a prior-idle requirement would
    stop them from firing at all (the Vim-mode chord uses it because it is typed alone).
-4. **Do not move chords.** Relocating `j`, `q` or `k` would break the approved positions and the QMK port (#49) for a problem not yet measured.
+4. **Do not move chords.** Relocating `j`, `q` or `k` would break the approved positions and the QMK port (MC-06) for a problem not yet measured.

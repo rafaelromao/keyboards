@@ -503,7 +503,19 @@ b xd75   # xiudi/xd75; -p for a pristine build
 
 Without that container, the [qmk](https://github.com/rafaelromao/keyboards/blob/main/scripts/qmk.sh) script builds them from the host with the official QMK CLI image, through podman and on the same modules volume: `scripts/qmk.sh bm40`, `scripts/qmk.sh xd75` or `scripts/qmk.sh all`.
 
-The `.hex` files land in `build/artifacts/`, ready for `qmk flash` or QMK Toolbox. Both firmwares fill about 90% of the 28 KB flash.
+The `.hex` files land in `build/artifacts/`, ready for `qmk flash` or QMK Toolbox. Both Romak firmwares fill about 95% (BM40) and 98% (XD75) of the 28 KB flash.
+
+## Magic Caster on QMK
+
+Both boards also build the Magic Caster layout, selected at build time: `b bm40 --layout caster`, `b xd75 --layout caster` or `scripts/qmk.sh all --layout caster`. It writes `*_rafaelromao-caster.hex` next to the Romak ones. The Caster tables live in `qmk/users/rafaelromao/definitions/layouts/caster.h` and the Romak ones in `layouts/romak.h`; everything else (layers, combo masks, tap-hold, smart layers, vim mode) is shared. Caster flash use is 95% (BM40) and 99% (XD75, 230 bytes free): the XD75 has little room left, and the documented cut order (MEHS, then vim mode, then the MACROS text macros) applies if it grows.
+
+Where Caster differs from ZMK:
+
+- **Case and shift layers are flags**: the shifted and caps copies of Alpha 2 and the Ç layer are state in QMK, as for Romak, so the Caster accents shift and capitalize from that state.
+- **Layer-taps past the LT() limit**: the `;` pinky holds Functions and the `:` pinky holds Macros through the same stand-in layers and intercepted hold as the other FUN and MACROS keys. Their taps are basic-key carriers, so the `:` pinky types the Vim-aware colon from the intercept (`VIM_COLON`), and the typing copy of Symbols has the same key.
+- **The bottom-right I**: QMK matches combos by keycode, so the second `I` pinky is a stand-in layer-tap (`LT(0, I)`) whose Shortcuts hold is intercepted. It types and holds like the ZMK key, but it cannot take part in the `right` and `comma_num` chords, as in ZMK.
+- **Alpha 2 thumbs**: the literal repeat and the reversed magic key had no handler in QMK; Caster needs them, so the same handlers now also serve the Romak Alpha 2 keys.
+- **Not changed**: the Romak ZMK keymap has `lt SHORTS D/I` on the bottom pinkies while the Romak QMK keymap has `Y` and `/`; Caster follows ZMK on both. Cancel does not leave the Macros layer in either firmware.
 
 ## What the QMK builds do not have
 

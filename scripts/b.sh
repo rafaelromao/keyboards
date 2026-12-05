@@ -199,14 +199,13 @@ LAYOUT=""
 LAYOUT_SET=false
 
 if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-    echo "Usage: $(basename "$0") <keyboard> [-c|--complete] [--layout|-l <romak>] [zmk.sh options]"
+    echo "Usage: $(basename "$0") <keyboard> [-c|--complete] [--layout|-l <romak|caster>] [zmk.sh options]"
     echo
     echo "This script builds the firmware for a given keyboard, calling the underlying"
     echo "zmk.sh script (ZMK boards) or qmk-build.sh script (QMK boards) with the"
     echo "correct parameters."
     echo "Additional arguments are passed to zmk.sh; the QMK boards only take -p and --layout."
-    echo "The layout defaults to romak. caster is ZMK-only (the QMK port is pending, #49):"
-    echo "the QMK boards (bm40, xd75, and all) reject it."
+    echo "The layout defaults to romak; caster (Magic Caster) is available for ZMK and QMK."
     echo
     echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-dongle-oled, prisma-trackball, prisma-trackpad, prisma-trackball-standalone, prisma-trackpad-standalone, zen, dilemma, dilemma-dongle, bm40, xd75"
     echo
@@ -277,16 +276,6 @@ if [[ "${2:-}" == "-c" || "${2:-}" == "--complete" ]]; then
 else
     KEYBOARD="$1"
     shift 1
-fi
-
-# The Caster keymap exists for ZMK only; fail before building anything.
-if [[ "$LAYOUT" == caster ]]; then
-    case "$KEYBOARD" in
-    all | a | bm40 | xd75)
-        echo "Layout 'caster' is not implemented for QMK yet; only 'romak' is supported for $KEYBOARD." >&2
-        exit 2
-        ;;
-    esac
 fi
 
 # Forward one normalized form so both build paths see the same selector.

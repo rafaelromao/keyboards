@@ -10,7 +10,7 @@
 #   scripts/qmk.sh bm40         build the BM40 (kprepublic/bm40hsrgb/rev1)
 #   scripts/qmk.sh xd75         build the XD75 (xiudi/xd75)
 #   scripts/qmk.sh all [-p]     build both; -p is a pristine (clean) build
-#   [--layout|-l <layout>]     select the keymap layout; caster is not implemented yet
+#   [--layout|-l <layout>]     select the keymap layout (romak, the default, or caster)
 #
 # The build itself is scripts/qmk-build.sh, which runs inside the container.
 
@@ -33,7 +33,7 @@ while (( index < ${#layout_args[@]} )); do
     case "${layout_args[index]}" in
     --layout)
         if (( index + 1 >= ${#layout_args[@]} )) || [[ "${layout_args[index + 1]}" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         layout="${layout_args[index + 1]}"
@@ -45,7 +45,7 @@ while (( index < ${#layout_args[@]} )); do
         ;;
     -l)
         if (( index + 1 >= ${#layout_args[@]} )) || [[ "${layout_args[index + 1]}" == -* ]]; then
-            echo "Missing layout value; only 'romak' is supported." >&2
+            echo "Missing layout value; supported layouts: romak (default), caster." >&2
             exit 2
         fi
         layout="${layout_args[index + 1]}"

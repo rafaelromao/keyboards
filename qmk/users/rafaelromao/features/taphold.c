@@ -80,6 +80,9 @@ static const taphold_t taphold_table[TH_COUNT] PROGMEM = {
     [TH_HOME_TAB]   = {KC_TAB,                   SAME,                        PFX_HOME},
     [TH_SHIFT_TAB]  = {KC_TAB,                   S(KC_TAB),                   PFX_NONE},
     [TH_VOL]        = {KC_VOLD,                  KC_MUTE,                     PFX_NONE},
+#ifdef LAYOUT_CASTER
+    [TH_SEMI_COLON] = {KC_SCLN,                  SAME,                        PFX_END},
+#endif
 };
 // clang-format on
 
@@ -172,7 +175,27 @@ static void taphold_tap(uint8_t idx) {
     vim_after_symbol(symbol);
 }
 
+#ifdef LAYOUT_CASTER
+// th_semi_colon hold: End, then ; (Shift: :). The Shift is for the colon only;
+// held across End it would select to the end of the line.
+static void semi_colon_hold(void) {
+    uint8_t mods    = get_mods();
+    bool    shifted = (mods | get_oneshot_mods()) & MOD_MASK_SHIFT;
+    clear_oneshot_mods();
+    del_mods(MOD_MASK_SHIFT);
+    tap_code(KC_END);
+    set_mods(mods);
+    execute_keycode(shifted ? KC_COLN : KC_SCLN);
+}
+#endif
+
 static void taphold_hold(uint8_t idx) {
+#ifdef LAYOUT_CASTER
+    if (idx == TH_SEMI_COLON) {
+        semi_colon_hold();
+        return;
+    }
+#endif
     // TODO: no direct ª on US-International either.
     if (idx == TH_ORD_O_A && !shortcuts_is_mac()) return;
     uint16_t hold = pgm_read_word(&taphold_table[idx].hold);
@@ -207,10 +230,7 @@ static bool is_hold_preferred(uint16_t keycode) {
         case HLT_SYM_SPC:
         case HLT_NUMCP_SPC:
         case HLT_SYMCP_SPC:
-        case HT_W:
-        case HT_Q:
-        case HT_Z:
-        case HT_Y:
+        LAYOUT_HOLD_PREFERRED_CHORDS
         case HT_MEH_SPC:
         case HT_MEH_ENT:
         case TH_HYPER_SPC:
@@ -240,6 +260,7 @@ static uint8_t high_layer(uint16_t keycode) {
         case LT_RIGHT:
             return _MACROS;
 #endif
+        LAYOUT_HIGH_LAYER_CASES
     }
     return 0;
 }
@@ -378,6 +399,13 @@ process_record_result_t process_taphold(uint16_t keycode, keyrecord_t *record) {
                 }
                 return PROCESS_RECORD_RETURN_FALSE;
             }
+#if defined(LAYOUT_CASTER) && defined(RR_MACROS_ENABLE)
+            // lt_colon_vim: the tap is the Vim-aware colon
+            if (keycode == LT_COLON && tapped) {
+                if (pressed) execute_keycode(VIM_COLON);
+                return PROCESS_RECORD_RETURN_FALSE;
+            }
+#endif
 #ifdef RR_MACROS_ENABLE
             if (keycode == LT_UNDER && tapped) {
                 if (pressed) execute_keycode(KC_UNDS);

@@ -119,13 +119,15 @@ zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk
 
 `zmk`, `b`, `qmk.sh`, `qmk-build.sh` and `test-zmk.sh` accept `--layout <layout>`
 (or `-l <layout>`) to select the keymap layout. The default is `romak`.
-`caster` is ZMK only: the alpha layers (Alpha 1, Alpha 2, Ç, caps, the BASE and
-typing copies, and Vim Replace/Insert/Cmdline), Symbols, the MEHS letters and the
-alpha letter chords are implemented, and the QMK port follows in #49. `zmk`, `b` (ZMK keyboards) and `test-zmk.sh` accept it and print
-that note; the QMK scripts, and `b` for `bm40`, `xd75` and `all`, reject it
-before any build starts. A Caster ZMK build selects `zmk/definitions/layouts/caster.dtsi`
+`caster` is Magic Caster, implemented for ZMK and QMK: the alpha layers (Alpha 1,
+Alpha 2, Ç, caps, the BASE and typing copies, and Vim Replace/Insert/Cmdline),
+Symbols, the MEHS letters and the alpha letter chords. A Caster ZMK build selects `zmk/definitions/layouts/caster.dtsi`
 through `-DDTS_EXTRA_CPPFLAGS=-DLAYOUT_CASTER`, builds into its own directory and
-writes `*-caster-zmk.uf2`.
+writes `*-caster-zmk.uf2`. A Caster QMK build (`b bm40 --layout caster`, `scripts/qmk.sh all --layout caster`)
+passes `-e RR_LAYOUT=caster` to `qmk compile`, which `qmk/users/rafaelromao/rules.mk` turns into
+`-DLAYOUT_CASTER`; it starts from clean objects when the previous build used another layout and writes
+`*_rafaelromao-caster.hex`. The QMK host tests (`scripts/test-qmk-base.sh`, `test-qmk-vim.sh`,
+`test-qmk-layout.sh`, `test-qmk-behavior.sh`) run once per layout.
 
 ## Diagram
 

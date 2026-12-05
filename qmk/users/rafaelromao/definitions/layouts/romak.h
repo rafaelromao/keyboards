@@ -113,20 +113,66 @@
 #define BASE_L4       ALPHA1_L4
 #define BASE_R4       ALPHA1_R4
 
-// Romak letter outputs; chord positions, masks and order stay in combos.c.
-#define ROMAK_K_OUTPUT KC_K
-#define ROMAK_W_OUTPUT HT_W
-#define ROMAK_V_OUTPUT KC_V
-#define ROMAK_Q_OUTPUT HT_Q
-#define ROMAK_X_OUTPUT KC_X
-#define ROMAK_Z_OUTPUT HT_Z
-#define ROMAK_J_OUTPUT KC_J
-#define ROMAK_Y_OUTPUT HT_Y
-#define ROMAK_MEH_K_OUTPUT MEH(KC_K)
-#define ROMAK_MEH_W_OUTPUT MEH(KC_W)
-#define ROMAK_MEH_V_OUTPUT MEH(KC_V)
-#define ROMAK_MEH_X_OUTPUT MEH(KC_X)
-#define ROMAK_MEH_Z_OUTPUT MEH(KC_Z)
-#define ROMAK_MEH_J_OUTPUT MEH(KC_J)
-#define ROMAK_MEH_Q_OUTPUT MEH(KC_Q)
-#define ROMAK_MEH_Y_OUTPUT MEH(KC_Y)
+// Letter chord outputs, named after the Romak letter on each mask so other
+// layouts remap by physical position; masks, layers and order stay in combos.c.
+#define LAYOUT_COMBO_SEMI_OUTPUT TH(TH_SEMI)
+#define LAYOUT_COMBO_K_OUTPUT KC_K
+#define LAYOUT_COMBO_W_OUTPUT HT_W
+#define LAYOUT_COMBO_V_OUTPUT KC_V
+#define LAYOUT_COMBO_Q_OUTPUT HT_Q
+#define LAYOUT_COMBO_X_OUTPUT KC_X
+#define LAYOUT_COMBO_Z_OUTPUT HT_Z
+#define LAYOUT_COMBO_J_OUTPUT KC_J
+#define LAYOUT_COMBO_Y_OUTPUT HT_Y
+#define LAYOUT_MEHS_COMBO_K_OUTPUT MEH(KC_K)
+#define LAYOUT_MEHS_COMBO_W_OUTPUT MEH(KC_W)
+#define LAYOUT_MEHS_COMBO_V_OUTPUT MEH(KC_V)
+#define LAYOUT_MEHS_COMBO_X_OUTPUT MEH(KC_X)
+#define LAYOUT_MEHS_COMBO_Z_OUTPUT MEH(KC_Z)
+#define LAYOUT_MEHS_COMBO_J_OUTPUT MEH(KC_J)
+#define LAYOUT_MEHS_COMBO_Q_OUTPUT MEH(KC_Q)
+#define LAYOUT_MEHS_COMBO_Y_OUTPUT MEH(KC_Y)
+
+// The chord outputs whose hold is two modifiers (hold-preferred, taphold.c).
+#define LAYOUT_HOLD_PREFERRED_CHORDS case HT_W: case HT_Q: case HT_Z: case HT_Y:
+
+// Alternate repeat targets that differ by layout (features/adaptive.c).
+#define LAYOUT_ALT_REPEAT_Y KC_D
+#define LAYOUT_ALT_REPEAT_H MC_OTILES  // ões; Romak only
+
+// clang-format off
+
+// --- SYMBOLS --------------------------------------------------------------
+#define SYM_L1        XXXXXXX,     MC_TILDE,     KC_HASH,        TH(TH_SQO),     XXXXXXX
+#define SYM_R1        XXXXXXX,     TH(TH_PERC),  TH(TH_EQL),     TH(TH_COLON),   XXXXXXX
+#define SYM_L2        KC_AT,       TH(TH_CARET_Z), KC_DLR,       TH(TH_DQO),     XXXXXXX
+#define SYM_R2        XXXXXXX,     TH(TH_QMARK), TH(TH_MINUS),   TH(TH_PLUS),    LT_UNDER
+#define SYM_L3        XXXXXXX,     TH(TH_LT),    TH(TH_GT),      TH(TH_BTI),     XXXXXXX
+#define SYM_R3        XXXXXXX,     TH(TH_EXCL),  TH(TH_SLASH),   TH(TH_STAR),    XXXXXXX
+#define SYM_L4        XXXXXXX,     _______,      HLT_NUMCP_SPC
+#define SYM_R4        XXXXXXX,     _______,      XXXXXXX
+
+// --- Ç EXTENSION (one-shot after ç) ----------------------------------------
+#define CCEDIL_L1     XXXXX_5
+#define CCEDIL_R1     XXXXXXX,     XXXXXXX,      _______,        _______,        XXXXXXX
+#define CCEDIL_L2     XXXXXXX,     XXXXXXX,      XXXXXXX,        MC_AOTIL,       XXXXXXX
+#define CCEDIL_R2     XXXXXXX,     AC_ATIL,      _______,        XXXXXXX,        XXXXXXX
+#define CCEDIL_L3     XXXXXXX,     XXXXXXX,      XXXXXXX,        MC_OTILES,      XXXXXXX
+#define CCEDIL_R3     XXXXXXX,     AC_OTIL,      _______,        _______,        XXXXXXX
+#define CCEDIL_L4     XXXXXXX,     OSL_A2,       _______
+#define CCEDIL_R4     _______,     _______,      XXXXXXX
+
+// --- SYMBOLS (copy above NAV) ---------------------------------------------
+#define SYM_CP_L1     SYM_L1
+#define SYM_CP_R1     SYM_R1
+#define SYM_CP_L2     SYM_L2
+#define SYM_CP_R2     XXXXXXX,     TH(TH_QMARK), TH(TH_MINUS),   TH(TH_PLUS),    KC_UNDS
+#define SYM_CP_L3     SYM_L3
+#define SYM_CP_R3     SYM_R3
+#define SYM_CP_L4     XXXXXXX,     _______,      KC_SPC
+#define SYM_CP_R4     KC_SPC,      _______,      XXXXXXX
+
+// clang-format on
+
+// Layer-taps that stand in for a layer LT() cannot carry; none on Romak.
+#define LAYOUT_HIGH_LAYER_CASES
