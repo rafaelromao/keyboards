@@ -2,7 +2,7 @@
 
 What was checked for **both** layouts (Romak, the default, and Magic Caster) and what was not. Everything here is simulation, host test or firmware build. Nothing was flashed or typed on a physical keyboard.
 
-Run on `feature/magic-caster` after MC-01 to MC-06 (#44 to #49). Romak's expectations are unchanged: `zmk/tests/keymap.snapshot.jsonl` and every Romak assertion are as they were; Caster has its own `keymap.caster.snapshot.jsonl`.
+Run on a branch of `feature/magic-caster` that already has MC-01 to MC-06 (#44 to #49). Romak's expectations are unchanged: `zmk/tests/keymap.snapshot.jsonl` and every Romak assertion are as they were; Caster has its own `keymap.caster.snapshot.jsonl`.
 
 ## Automated checks
 
@@ -18,11 +18,11 @@ The Caster differences are pinned once, in `LayoutParityTests` (`zmk/tests/test_
 - the base, Vim Replace, MEHS, ALPHA1_CP, Caps Word and Caps Line alpha positions (15 each) and the Vim Insert and Cmdline pinky positions (Ctrl+C layer tap moved to the new pinky keys);
 - Alpha 2 and its shifted and case copies (12 positions), the Ç extension layers (7);
 - Symbols and its copy (5 positions: `@`, the `;` pinky holding Functions, the `:` pinky holding Macros);
-- the combo outputs of 19 combos (the eight letter chords with their Shift and Meh variants, and `cb_semi`); their keys and layers are identical.
+- the combo outputs of 19 combos (the J, K, Q, W, X and Z chords, each with its shifted and Meh variant, and `cb_semi`); their keys and layers are identical.
 
 ## Firmware builds
 
-`scripts/b.sh <keyboard> -c --layout <layout>`, or the QMK script, built every target of a row; "built" means every firmware file of that row was produced. Rows not listed as built were not built for either layout: the keymap is the same shared code and only the board differs, so their outputs were not rebuilt.
+`scripts/b.sh <keyboard> -c --layout <layout>`, or the QMK script, built every target of a row; "built" means every firmware file of that row was produced. Rows marked "not run" were not built for either layout and are not covered by this validation.
 
 | Keyboard | Targets | Romak | Caster |
 | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ On each layout, after flashing:
 - [ ] Smart locking and cancel, Caps Word and Caps Line, sticky shift, sentence case.
 - [ ] On Linux and macOS: OS detection, Cmd and Ctrl shortcuts.
 - [ ] Layer HUD follows every layer change, and a pressed key lights the right position.
+- [ ] Wired builds type normally; wireless: pair, then with a dongle check the relay of layers and the display state.
 - [ ] Display shows layers and status; the trackball or trackpad moves, clicks and scrolls.
 - [ ] A private leader sequence works.
 - [ ] USB and BLE: connect, switch, sleep and wake.

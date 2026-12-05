@@ -14,14 +14,15 @@ BUILD = (ROOT / "scripts/b.sh").read_text()
 
 def keyboards():
     """Every keyboard name `b.sh --help` offers."""
-    line = re.search(r"Available keyboards: ([^\"]+)\"", BUILD)[1]
-    return [name.strip() for name in line.split(",") if name.strip() != "all"]
+    match = re.search(r"Available keyboards: ([^\"]+)\"", BUILD)
+    assert match, "scripts/b.sh no longer prints an 'Available keyboards: ...' help line"
+    return [name.strip() for name in match[1].split(",") if name.strip() != "all"]
 
 
 class ValidationDocTests(unittest.TestCase):
     def test_every_build_target_has_a_row_for_both_layouts(self):
         names = keyboards()
-        self.assertGreaterEqual(len(names), 15)
+        self.assertIn("prisma", names)  # the list was parsed
         for name in names:
             with self.subTest(keyboard=name):
                 self.assertRegex(DOC, rf"(?m)^\| `{re.escape(name)}` \|")
