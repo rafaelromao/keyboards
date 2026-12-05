@@ -43,6 +43,7 @@ int main(void) {
 #endif
 
     assert(cp_l2[1] == alpha1_l2[1]);  // ALPHA1_CP is the base layout
+    assert(cp_l2[0] == alpha1_l2[0]);  // pinkies included (ZMK: LAYOUT_ALPHA1_ROW_*)
 
     puts("PASS: BASE reuses the base layout's N/E/F/C mod-taps");
 }

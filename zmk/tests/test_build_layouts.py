@@ -348,7 +348,7 @@ class QmkBuildLayoutTests(unittest.TestCase):
             "      *) shift ;;\n"
             "    esac\n"
             "  done\n"
-            "  mkdir -p \"$QMK_USERSPACE\"\n"
+            "  mkdir -p \"$QMK_USERSPACE\" \"$QMK_HOME/.build/obj_${board//\\//_}_${keymap}\"\n"
             "  : > \"$QMK_USERSPACE/${board//\\//_}_${keymap}.hex\"\n"
             "fi\n"
             "exit 0\n"
@@ -416,6 +416,16 @@ class QmkBuildLayoutTests(unittest.TestCase):
         (objects / "keymap.o").write_text("")
         self.run_build("bm40", "--layout", "caster")
         self.assertFalse((objects / "keymap.o").exists())
+
+    def test_rebuilding_the_same_layout_keeps_its_objects(self):
+        objects = self.root / "modules/qmk/qmk_firmware/.build/obj_kprepublic_bm40hsrgb_rev1_rafaelromao"
+        objects.mkdir(parents=True)
+        (objects / "keymap.o").write_text("")
+        self.run_build("bm40", "--layout", "caster")
+        (objects / "keymap.o").write_text("")
+        self.run_build("bm40", "--layout", "caster")
+        self.assertTrue((objects / "keymap.o").exists())
+        self.assertEqual((objects / ".rr-layout").read_text(), "caster")
 
     def test_unknown_and_missing_layouts_fail_before_side_effects(self):
         for args, message in (
