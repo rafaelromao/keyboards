@@ -8,7 +8,7 @@ binding (or the Romak pinky duplicate), so they are spelled out here too.
 import re
 import unittest
 
-from native_keymap import ROOT, layers
+from native_keymap import ROOT, hold_taps, layers
 
 CONFIG = (ROOT / "zmk/definitions/config.dtsi").read_text()
 COMBOS = (ROOT / "zmk/features/combos.dtsi").read_text()
@@ -322,6 +322,95 @@ class CasterTableTests(unittest.TestCase):
         self.assertEqual(combos.count("#ifdef LAYOUT_HAS_ALPHA_COMBOS"), 2)
         hooks = lambda text: set(re.findall(r"^#define (LAYOUT_(?:MEHS_)?COMBO_\w+_OUTPUT)", text, re.M))
         self.assertEqual(hooks(caster), hooks(romak))
+
+
+# Everything Caster changes against Romak, reviewed once: layer -> positions that differ.
+# A new difference fails until it is listed; a listed one that no longer differs fails too.
+SAME_AS_BASE = [1, 2, 3, 6, 10, 11, 12, 13, 16, 17, 18, 20, 22, 23, 26]
+INTENTIONAL_LAYER_DIFFERENCES = {
+    **{name: SAME_AS_BASE for name in (
+        "default_layer", "vim_replace_layer", "mehs_layer", "alpha1_cp_layer",
+        "capsword_layer", "capsline_layer", "held_base_layer")},
+    "vim_insert_layer": [10, 20, 22],
+    "vim_cmdline_layer": [10, 20, 22],
+    **{name: [3, 6, 12, 13, 16, 17, 18, 26, 27, 28, 31, 34] for name in (
+        "alpha2_layer", "shifted_alpha2_layer", "case_alpha2_layer")},
+    **{name: [8, 10, 19, 20, 29] for name in ("symbols_layer", "symbols_copy_layer")},
+    **{name: [6, 13, 16, 17, 18, 23, 26] for name in ("ccedil_layer", "case_ccedil_layer")},
+}
+# Capabilities that must be reachable and bound identically on both layouts.
+SHARED_CAPABILITIES = {
+    "OS detection": ["alt_os_layer"],
+    "Vim command modes": ["vim_normal_layer", "vim_visual_layer", "vim_change_layer"],
+    "shortcuts, clipboard and editing": ["shortcuts_layer"],
+    "toggles": ["toggles_layer"],
+    "numbers": ["numbers_layer", "numbers_copy_layer"],
+    "navigation": ["navigation_layer", "navigation_copy_layer"],
+    "media and pointing": ["media_layer"],
+    "text, functions and macros": ["text_layer", "functions_layer", "macros_layer"],
+    "alternate repeat fallback": ["secondary_alternate_repeat_layer"],
+}
+# Letter and Meh chord outputs differ; the semicolon combo too. Positions and layers never do.
+INTENTIONAL_COMBO_OUTPUT_DIFFERENCES = {
+    "cb_j", "cb_jc", "cb_k", "cb_kc", "cb_meh_j", "cb_meh_k", "cb_meh_q", "cb_meh_w",
+    "cb_meh_x", "cb_meh_z", "cb_q", "cb_qc", "cb_semi", "cb_w", "cb_wc", "cb_x", "cb_xc",
+    "cb_z", "cb_zc",
+}
+
+
+class LayoutParityTests(unittest.TestCase):
+    """Romak's functional capabilities stay reachable on Caster; only the reviewed differences differ."""
+
+    def test_both_layouts_have_the_same_layers_and_36_positions(self):
+        self.assertEqual(list(CASTER), list(ROMAK))
+        for name in ROMAK:
+            self.assertEqual((len(ROMAK[name]), len(CASTER[name])), (36, 36), name)
+
+    def test_only_the_reviewed_positions_differ(self):
+        differing = {
+            name: [i for i in range(36) if ROMAK[name][i] != CASTER[name][i]]
+            for name in ROMAK
+        }
+        self.assertEqual({k: v for k, v in differing.items() if v}, INTENTIONAL_LAYER_DIFFERENCES)
+
+    def test_capability_layers_are_bound_the_same(self):
+        for capability, names in SHARED_CAPABILITIES.items():
+            for name in names:
+                with self.subTest(capability=capability, layer=name):
+                    self.assertEqual(CASTER[name], ROMAK[name])
+                    self.assertTrue(any(b != "&none" for b in CASTER[name]))
+
+    def test_every_combo_exists_on_both_layouts_with_the_same_keys_and_layers(self):
+        romak, caster = combo_table(ROMAK_DTSI), combo_table(CASTER_DTSI)
+        self.assertEqual(set(caster), set(romak))
+        for name in romak:
+            with self.subTest(combo=name):
+                self.assertEqual(caster[name][0], romak[name][0])
+                self.assertEqual(caster[name][2], romak[name][2])
+
+    def test_only_the_reviewed_combo_outputs_differ(self):
+        romak, caster = combo_table(ROMAK_DTSI), combo_table(CASTER_DTSI)
+        differing = {name for name in romak if romak[name][1] != caster[name][1]}
+        self.assertEqual(differing, INTENTIONAL_COMBO_OUTPUT_DIFFERENCES)
+
+    def test_hold_taps_are_the_same_set(self):
+        self.assertEqual(hold_taps("caster"), hold_taps("romak"))
+
+    def test_layout_switches_stay_out_of_the_integration_features(self):
+        """HUD, OS detection, leader, the private secret include, Vim and shortcuts do not depend on the layout."""
+        features = ROOT / "zmk/features"
+        for name in ("hud", "os", "leader", "vim", "shortcuts", "smart", "sentence"):
+            with self.subTest(feature=name):
+                self.assertNotRegex((features / f"{name}.dtsi").read_text(), r"LAYOUT_(CASTER|HAS)")
+        includes = (ROOT / "zmk/definitions/includes.h").read_text()
+        self.assertEqual(includes.count("#ifdef LAYOUT_CASTER"), 1)  # only the definitions switch
+        self.assertIn('#if __has_include("../secret.dtsi")', includes)
+        self.assertIn('#include "../features/hud.dtsi"', includes)
+        self.assertIn('#include "../features/leader.dtsi"', includes)
+
+    def test_hud_signals_key_positions_not_layout_names(self):
+        """The HUD protocol carries positions of the shared 36-key model: no layout identity is needed."""
+        self.assertRegex((ROOT / "zmk/features/hud.dtsi").read_text(), r"compatible = \"zmk,layer-signal\";[^}]*\bpositions;")
 
 
 if __name__ == "__main__":
