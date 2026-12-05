@@ -39,3 +39,18 @@ jobs:
       - name: QMK host tests, once per layout
         run: |
           for test in base vim layout behavior; do bash scripts/test-qmk-$test.sh; done
+
+  # The QMK firmware of both layouts on both supported boards. The native ZMK
+  # keymap test and the ZMK board builds need the zmk-toolchain image and stay
+  # local (scripts/test-zmk.sh --layout, scripts/b.sh --layout); see
+  # docs/magic-caster-validation.md.
+  qmk-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        layout: [romak, caster]
+        board: [bm40, xd75]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/qmk.sh ${{ matrix.board }} --layout ${{ matrix.layout }}

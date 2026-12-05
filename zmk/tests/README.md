@@ -18,6 +18,8 @@ unchanged) and `test_alt_repeat_benchmark.py` keeps `scripts/alt-repeat-benchmar
 and `docs/magic-caster-alt-repeat-benchmark.md` consistent with the firmware;
 `test_chord_frequency.py` does the same for `scripts/chord-frequency` and `docs/magic-caster-chords.md`.
 
+`LayoutParityTests` (in `test_caster.py`) lists every reviewed difference between Romak and Caster: any other layer position or combo that differs, and any listed one that stops differing, fails. `test_validation_doc.py` keeps `docs/magic-caster-validation.md`, which separates what was built and simulated from what was never run on hardware, in line with the `b.sh` keyboard list.
+
 Initialize the public sentence-case module before running tests on a fresh clone:
 `git submodule update --init -- modules/rafaelromao/zmk-sentence-case`.
 
