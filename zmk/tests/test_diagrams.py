@@ -265,5 +265,32 @@ class OverlayShapeTests(unittest.TestCase):
             self.assertLessEqual(set(combo["layers"]), set(merged()["layers"]))
 
 
+# The layers whose bindings differ between the layouts, and the drawing that shows each.
+DRAWN_AS = {
+    "default_layer": "alpha1", "capsword_layer": "shifted1", "capsline_layer": "shifted1",
+    "alpha2_layer": "alpha2", "shifted_alpha2_layer": "shifted2", "case_alpha2_layer": "shifted2",
+    "ccedil_layer": "ç-extension", "case_ccedil_layer": "ç-extension", "symbols_layer": "symbols", "mehs_layer": "mehs",
+}
+# Typing copies and Vim command layers: the diagrams never draw them (Vim draws the normal layer only).
+NOT_DRAWN = {"held_base_layer", "alpha1_cp_layer", "symbols_copy_layer", "vim_replace_layer", "vim_insert_layer", "vim_cmdline_layer"}
+
+
+class ParityTests(unittest.TestCase):
+    def test_every_layer_that_differs_between_the_layouts_is_drawn_by_the_overlay_or_listed_as_not_drawn(self):
+        romak, caster = dict((n, b) for n, _, b in layers("romak")), dict((n, b) for n, _, b in layers("caster"))
+        differing = {name for name in romak if romak[name] != caster[name]}
+        self.assertEqual(differing - set(DRAWN_AS) - NOT_DRAWN, set(), "a layer changed and no diagram shows it")
+        self.assertEqual(set(DRAWN_AS) | NOT_DRAWN, differing, "a listed layer no longer differs")
+
+    def test_the_overlay_draws_only_what_differs(self):
+        editor = set(EDITOR_LAYERS)
+        self.assertEqual(set(OVERLAY["layers"]), set(DRAWN_AS.values()) | editor)
+
+    def test_the_hud_sees_the_same_layers_in_both_layouts(self):
+        """Layer ids, order and display names come from the shared keymap; the HUD sends positions, never labels."""
+        names = lambda layout: [(i, node, display) for i, (node, display, _) in enumerate(layers(layout))]
+        self.assertEqual(names("caster"), names("romak"))
+
+
 if __name__ == "__main__":
     unittest.main()
