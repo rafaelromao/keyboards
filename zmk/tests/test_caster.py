@@ -333,10 +333,10 @@ INTENTIONAL_LAYER_DIFFERENCES = {
         "capsword_layer", "capsline_layer", "held_base_layer")},
     "vim_insert_layer": [10, 20, 22],
     "vim_cmdline_layer": [10, 20, 22],
-    **{name: [3, 6, 12, 13, 16, 17, 18, 26, 27, 28, 31, 34] for name in (
+    **{name: [3, 6, 12, 13, 17, 18, 26, 27, 28, 31, 34] for name in (
         "alpha2_layer", "shifted_alpha2_layer", "case_alpha2_layer")},
     **{name: [8, 10, 19, 20, 29] for name in ("symbols_layer", "symbols_copy_layer")},
-    **{name: [6, 13, 16, 17, 18, 23, 26] for name in ("ccedil_layer", "case_ccedil_layer")},
+    **{name: [6, 13, 17, 18, 23, 26] for name in ("ccedil_layer", "case_ccedil_layer")},
 }
 # Capabilities that must be reachable and bound identically on both layouts.
 SHARED_CAPABILITIES = {

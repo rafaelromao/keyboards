@@ -83,8 +83,8 @@ layers:
     - { t: $$mdi:keyboard-space$$ }
     - { t: $$mdi:repeat$$, s: repeat }
   shifted2:
-    - [Q, Qu, X, Ã, Ó, Ú]
-    - [Y, Z, W, K, Õ, É, Á, Í]
+    - [Q, Qu, X, Õ, Ó, Ú]
+    - [Y, Z, W, K, Ã, É, Á, Í]
     - [
         J,
         { t: Ç, s: auto-sticky, h: ç-extension },
