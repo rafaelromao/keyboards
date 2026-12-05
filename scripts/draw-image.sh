@@ -9,6 +9,9 @@ fi
 # Assign the input file parameter
 input_file="tmp/$1"
 
+# Where the png lands: docs/img/diagrams unless the caller (draw --layout) says otherwise
+out_dir="${DIAGRAM_DIR:-docs/img/diagrams}"
+
 # Assign the output image name
 image_name="$2"
 
@@ -47,4 +50,4 @@ fi
 
 # Execute the command
 keymap -c $config draw $source_param $combos_only -o "tmp/$image_name.svg" "$input_file"
-inkscape --export-type png --export-filename "docs/img/diagrams/$image_name.png" --export-dpi 300 --export-background=white "tmp/$image_name.svg"
+inkscape --export-type png --export-filename "$out_dir/$image_name.png" --export-dpi 300 --export-background=white "tmp/$image_name.svg"
