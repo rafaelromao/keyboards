@@ -4,6 +4,8 @@ Issue [#47 (MC-04)](https://github.com/rafaelromao/keyboards/issues/47). **Statu
 The firmware carries the approved rules; changing the
 set is one table (see [Changing the rules](#changing-the-rules)). Magic Romak is unchanged.
 
+The recorded benchmark results use the original accent positions (ã on the right index top, õ on home). The benchmark inputs now follow the swapped positions in the firmware; the historical results have not been rerun.
+
 ## Recommendation (approved)
 
 The **Conservative set** for Magic Caster, with V/X/J → Alpha 2 and the shared accent-specific repeat kept as they are:

@@ -5,8 +5,8 @@
 // (scripts/qmk.sh --layout caster). Shared layer structure, behavior code and
 // combo masks stay in their owners.
 //
-//   Alpha 1       g d l      p o u         Alpha 2      q qu x     ã ó ú
-//              c s t r      n e a i                  y z w k     õ é á í
+//   Alpha 1       g d l      p o u         Alpha 2      q qu x     õ ó ú
+//              c s t r      n e a i                  y z w k     ã é á í
 //                f m H*     b , .                      j ç V*     ô ê â
 //
 // H* defaults H and V after a vowel; V* defaults V and H after a vowel.
@@ -112,9 +112,9 @@
 // --- ALPHA2 ---------------------------------------------------------------
 // Thumbs: apostrophe, underscore, Space, literal repeat.
 #define ALPHA2_L1     XXXXXXX,     KC_Q,         MC_QU,          KC_X,           XXXXXXX
-#define ALPHA2_R1     XXXXXXX,     AC_ATIL,      AC_OACU,        AC_UACU,        XXXXXXX
+#define ALPHA2_R1     XXXXXXX,     AC_OTIL,      AC_OACU,        AC_UACU,        XXXXXXX
 #define ALPHA2_L2     KC_Y,        KC_Z,         KC_W,           KC_K,           XXXXXXX
-#define ALPHA2_R2     XXXXXXX,     AC_OTIL,      AC_EACU,        AC_AACU,        AC_IACU
+#define ALPHA2_R2     XXXXXXX,     AC_ATIL,      AC_EACU,        AC_AACU,        AC_IACU
 #define ALPHA2_L3     KC_Y,        KC_J,         MC_CED,         MC_RMAGIC,      XXXXXXX
 #define ALPHA2_R3     XXXXXXX,     AC_OCIR,      AC_ECIR,        AC_ACIR,        AC_IACU
 #define ALPHA2_L4     XXXXXXX,     MC_SQO,       KC_UNDS
@@ -197,12 +197,12 @@
 #define SYM_CP_L4     XXXXXXX,     _______,      KC_SPC
 #define SYM_CP_R4     KC_SPC,      _______,      XXXXXXX
 
-// --- Ç EXTENSION (one-shot after ç): ã on the right index top, õ on its home
+// --- Ç EXTENSION (one-shot after ç): õ on the right index top, ã on its home
 // row, as on Alpha 2; o u a , . fall through to Alpha 1; L1 reopens Alpha 2.
 #define CCEDIL_L1     XXXXX_5
-#define CCEDIL_R1     XXXXXXX,     AC_ATIL,     _______,        _______,        XXXXXXX
+#define CCEDIL_R1     XXXXXXX,     AC_OTIL,     _______,        _______,        XXXXXXX
 #define CCEDIL_L2     XXXXX_5
-#define CCEDIL_R2     XXXXXXX,     AC_OTIL,     XXXXXXX,        _______,        XXXXXXX
+#define CCEDIL_R2     XXXXXXX,     AC_ATIL,     XXXXXXX,        _______,        XXXXXXX
 #define CCEDIL_L3     XXXXX_5
 #define CCEDIL_R3     XXXXXXX,     XXXXXXX,     _______,        _______,        XXXXXXX
 #define CCEDIL_L4     XXXXXXX,     OSL_A2,       _______

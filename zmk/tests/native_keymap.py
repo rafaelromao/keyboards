@@ -202,7 +202,7 @@ def fixture(directory, layout="romak"):
             tap(position)
         finish()
         start("alt repeat after an accent types x", [(7, 0x35, 2), (7, 4, 0), (7, 0x1B, 0)])  # ã, then x
-        for position in [alpha2_key, 6, alt_repeat]:
+        for position in [alpha2_key, 16, alt_repeat]:
             tap(position)
         finish()
         start("alt repeat after a caps word x arms the caps Alpha 2", [(7, 0xE1, 0), (7, 0x1B, 0x20), (7, 0x34, 0), (7, 0xE5, 0), (7, 4, 0)])  # X, then Á
@@ -336,15 +336,15 @@ def fixture(directory, layout="romak"):
         # Alpha 2 is one tap away on R0 and reached from the base layer.
         for name, keys, expected in (
             ("caster alpha2 qu", [33, 2], [q, u]),
-            ("caster alpha2 a tilde", [33, 6], [tilde, a]),
+            ("caster alpha2 a tilde", [33, 16], [tilde, a]),
             ("caster alpha2 o acute", [33, 7], [apostrophe, o]),
-            ("caster alpha2 o tilde", [33, 16], [tilde, o]),
+            ("caster alpha2 o tilde", [33, 6], [tilde, o]),
             ("caster alpha2 literal repeat", [A, 33, 34], [a, a]),
             ("caster alpha2 V* after a is h", [A, 33, 23], [a, h]),
             ("caster H* defaults to h", [MAGIC], [h]),
             # Alpha 3, the one-shot layer after ç.
-            ("caster cedilla a tilde", [33, 22, 6], [cedilla, tilde, a]),
-            ("caster cedilla o tilde", [33, 22, 16], [cedilla, tilde, o]),
+            ("caster cedilla a tilde", [33, 22, 16], [cedilla, tilde, a]),
+            ("caster cedilla o tilde", [33, 22, 6], [cedilla, tilde, o]),
             ("caster cedilla falls through to a", [33, 22, A], [cedilla, a]),
             ("caster cedilla falls through to o", [33, 22, 7], [cedilla, o]),
             ("caster cedilla falls through to u", [33, 22, 8], [cedilla, u]),
@@ -364,7 +364,7 @@ def fixture(directory, layout="romak"):
             shift_key = (7, 0xE1, 0) if suffix == "shifted" else (7, 0xE5, 0)
             start(f"caster {suffix} alpha2 cedilla a tilde", [(7, 54, 96), tilde, shift_key, a])
             go(layer)
-            for position in (22, 6):
+            for position in (22, 16):
                 tap(position)
             finish()
 

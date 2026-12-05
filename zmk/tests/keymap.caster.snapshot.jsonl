@@ -866,7 +866,7 @@
 {"case": "alpha2_layer/03 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
 {"case": "alpha2_layer/04 &none", "events": []}
 {"case": "alpha2_layer/05 &none", "events": []}
-{"case": "alpha2_layer/06 &ac_atil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "alpha2_layer/06 &ac_otil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "alpha2_layer/07 &ac_oacu", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "alpha2_layer/08 &ac_uacu", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "alpha2_layer/09 &none", "events": []}
@@ -876,7 +876,7 @@
 {"case": "alpha2_layer/13 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "alpha2_layer/14 &none", "events": []}
 {"case": "alpha2_layer/15 &none", "events": []}
-{"case": "alpha2_layer/16 &ac_otil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "alpha2_layer/16 &ac_atil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "alpha2_layer/17 &ac_eacu", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "alpha2_layer/18 &ac_aacu", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "alpha2_layer/19 &ac_iacu", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
@@ -1003,7 +1003,7 @@
 {"case": "ccedil_layer/03 &none", "events": []}
 {"case": "ccedil_layer/04 &none", "events": []}
 {"case": "ccedil_layer/05 &none", "events": []}
-{"case": "ccedil_layer/06 &ac_atil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "ccedil_layer/06 &ac_otil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "ccedil_layer/07 &trans", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "ccedil_layer/08 &trans", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
 {"case": "ccedil_layer/09 &none", "events": []}
@@ -1013,7 +1013,7 @@
 {"case": "ccedil_layer/13 &none", "events": []}
 {"case": "ccedil_layer/14 &none", "events": []}
 {"case": "ccedil_layer/15 &none", "events": []}
-{"case": "ccedil_layer/16 &ac_otil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "ccedil_layer/16 &ac_atil", "events": [["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "ccedil_layer/17 &none", "events": []}
 {"case": "ccedil_layer/18 &trans", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "ccedil_layer/19 &none", "events": []}
@@ -1039,7 +1039,7 @@
 {"case": "shifted_alpha2_layer/03 &kp LS(X)", "events": [["pressed", 7, 27, 2, 0], ["mods", 2], ["released", 7, 27, 2, 0], ["mods", 0]]}
 {"case": "shifted_alpha2_layer/04 &none", "events": []}
 {"case": "shifted_alpha2_layer/05 &none", "events": []}
-{"case": "shifted_alpha2_layer/06 &ac_atil_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 4, 0, 0], ["mods", 2], ["released", 7, 4, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "shifted_alpha2_layer/06 &ac_otil_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 18, 0, 0], ["mods", 2], ["released", 7, 18, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "shifted_alpha2_layer/07 &ac_oacu_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 18, 0, 0], ["mods", 2], ["released", 7, 18, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "shifted_alpha2_layer/08 &ac_uacu_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 24, 0, 0], ["mods", 2], ["released", 7, 24, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "shifted_alpha2_layer/09 &none", "events": []}
@@ -1049,7 +1049,7 @@
 {"case": "shifted_alpha2_layer/13 &kp LS(K)", "events": [["pressed", 7, 14, 2, 0], ["mods", 2], ["released", 7, 14, 2, 0], ["mods", 0]]}
 {"case": "shifted_alpha2_layer/14 &none", "events": []}
 {"case": "shifted_alpha2_layer/15 &none", "events": []}
-{"case": "shifted_alpha2_layer/16 &ac_otil_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 18, 0, 0], ["mods", 2], ["released", 7, 18, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "shifted_alpha2_layer/16 &ac_atil_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 4, 0, 0], ["mods", 2], ["released", 7, 4, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "shifted_alpha2_layer/17 &ac_eacu_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 8, 0, 0], ["mods", 2], ["released", 7, 8, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "shifted_alpha2_layer/18 &ac_aacu_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 4, 0, 0], ["mods", 2], ["released", 7, 4, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "shifted_alpha2_layer/19 &ac_iacu_s", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["pressed", 7, 12, 0, 0], ["mods", 2], ["released", 7, 12, 0, 0], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
@@ -1075,7 +1075,7 @@
 {"case": "case_alpha2_layer/03 &kp RS(X)", "events": [["pressed", 7, 27, 32, 0], ["mods", 32], ["released", 7, 27, 32, 0], ["mods", 0]]}
 {"case": "case_alpha2_layer/04 &none", "events": []}
 {"case": "case_alpha2_layer/05 &none", "events": []}
-{"case": "case_alpha2_layer/06 &ac_atil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 4, 0, 0], ["mods", 32], ["released", 7, 4, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "case_alpha2_layer/06 &ac_otil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 18, 0, 0], ["mods", 32], ["released", 7, 18, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_alpha2_layer/07 &ac_oacu_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 18, 0, 0], ["mods", 32], ["released", 7, 18, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_alpha2_layer/08 &ac_uacu_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 24, 0, 0], ["mods", 32], ["released", 7, 24, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_alpha2_layer/09 &none", "events": []}
@@ -1085,7 +1085,7 @@
 {"case": "case_alpha2_layer/13 &kp RS(K)", "events": [["pressed", 7, 14, 32, 0], ["mods", 32], ["released", 7, 14, 32, 0], ["mods", 0]]}
 {"case": "case_alpha2_layer/14 &none", "events": []}
 {"case": "case_alpha2_layer/15 &none", "events": []}
-{"case": "case_alpha2_layer/16 &ac_otil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 18, 0, 0], ["mods", 32], ["released", 7, 18, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "case_alpha2_layer/16 &ac_atil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 4, 0, 0], ["mods", 32], ["released", 7, 4, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_alpha2_layer/17 &ac_eacu_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 8, 0, 0], ["mods", 32], ["released", 7, 8, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_alpha2_layer/18 &ac_aacu_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 4, 0, 0], ["mods", 32], ["released", 7, 4, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_alpha2_layer/19 &ac_iacu_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 12, 0, 0], ["mods", 32], ["released", 7, 12, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
@@ -1111,7 +1111,7 @@
 {"case": "case_ccedil_layer/03 &none", "events": []}
 {"case": "case_ccedil_layer/04 &none", "events": []}
 {"case": "case_ccedil_layer/05 &none", "events": []}
-{"case": "case_ccedil_layer/06 &ac_atil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 4, 0, 0], ["mods", 32], ["released", 7, 4, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "case_ccedil_layer/06 &ac_otil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 18, 0, 0], ["mods", 32], ["released", 7, 18, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_ccedil_layer/07 &trans", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "case_ccedil_layer/08 &trans", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
 {"case": "case_ccedil_layer/09 &none", "events": []}
@@ -1121,7 +1121,7 @@
 {"case": "case_ccedil_layer/13 &none", "events": []}
 {"case": "case_ccedil_layer/14 &none", "events": []}
 {"case": "case_ccedil_layer/15 &none", "events": []}
-{"case": "case_ccedil_layer/16 &ac_otil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 18, 0, 0], ["mods", 32], ["released", 7, 18, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
+{"case": "case_ccedil_layer/16 &ac_atil_c", "events": [["released", 7, 225, 0, 0], ["released", 7, 229, 0, 0], ["pressed", 7, 53, 2, 0], ["mods", 2], ["released", 7, 53, 2, 0], ["mods", 0], ["pressed", 7, 229, 0, 0], ["mods", 32], ["mods", 32], ["pressed", 7, 4, 0, 0], ["mods", 32], ["released", 7, 4, 0, 0], ["mods", 32], ["released", 7, 229, 0, 0], ["mods", 0], ["mods", 0], ["layer", 21, 1, 0], ["layer", 21, 0, 0]]}
 {"case": "case_ccedil_layer/17 &none", "events": []}
 {"case": "case_ccedil_layer/18 &trans", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "case_ccedil_layer/19 &none", "events": []}
