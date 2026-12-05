@@ -76,25 +76,49 @@ def letter(token):
     return (match.group(2) if match.group(1) else match.group(2).lower()) if match else None
 
 
-def expected_alpha(binding):
-    """What an alpha-layer binding is drawn as: its tap legend and, for a hold, the hold legend."""
+ACCENT = {"atil": "ã", "otil": "õ", "oacu": "ó", "uacu": "ú", "eacu": "é", "aacu": "á", "iacu": "í", "ocir": "ô", "ecir": "ê", "acir": "â"}
+KEYCODE = {"SEMICOLON": ";", "UNDER": "_", "HASH": "#", "AT": "@", "DOLLAR": "$", "SPACE": "$$mdi:keyboard-space$$"}
+SYMBOL = {
+    "mc_tilde": "~", "mc_sqo": "'", "th_comma": ",", "th_dot": ".", "th_sqo": "'", "th_perc": "%", "th_eql": "=", "th_caret_z": "^",
+    "th_dqo": '"', "th_qmark": "?", "th_minus": "-", "th_plus": "+", "th_lt": "<", "th_gt": ">", "th_bti": "`", "th_excl": "!",
+    "th_slash": "/", "th_star": "*", "th_colon_vim": ":", "key_repeat": "$$mdi:repeat$$", "mc_aotil": "ão", "mc_otiles": "ões",
+}
+HOLD_LAYER = {"SHORTS": "shortcuts", "FUN": "func", "MACROS": "macros"}
+
+
+def expected(binding):
+    """What a binding of the drawn layers is drawn as: its tap legend and, for a hold, the hold legend."""
     name, *args = binding.split()
-    if name == "&kp" and letter(args[0]):
-        return {"t": letter(args[0])}
-    if name == "&mt":
+    name = name.lstrip("&")
+    if name == "none":
+        return {"t": None}
+    if name == "trans":
+        return {"t": "▽"}
+    if name == "kp":
+        return {"t": letter(args[0]) or KEYCODE[args[0]]}
+    if name == "mt":
         return {"t": letter(args[1]), "h": MOD_GLYPH[args[0]]}
-    if name == "&lt" and args[0] == "SHORTS":
-        return {"t": letter(args[1]), "h": "shortcuts"}
-    if name in ("&ht_magic", "&ht_magic_c"):
+    if name == "lt":
+        return {"t": letter(args[1]) or KEYCODE[args[1]], "h": HOLD_LAYER[args[0]]}
+    if name == "lt_colon_vim":
+        return {"t": ":", "h": HOLD_LAYER[args[0]]}
+    if name in ("ht_magic", "ht_magic_c"):
         return {"t": "H|V" if name.endswith("_c") else "h|v", "h": MOD_GLYPH[args[0]]}
-    if name == "&th_comma":
-        return {"t": ","}
-    if name == "&th_dot":
-        return {"t": "."}
+    if name in ("reversed_magic", "reversed_magic_c"):
+        return {"t": "V|H" if name.endswith("_c") else "v|h"}
+    if name.startswith("mc_qu"):
+        return {"t": "qu" if name == "mc_qu" else "Qu"}
+    if name.startswith("mc_ced"):
+        return {"t": "ç" if name == "mc_ced" else "Ç"}
+    if name.startswith("ac_"):
+        _, accent, *case = name.split("_")
+        return {"t": ACCENT[accent].upper() if case else ACCENT[accent]}
+    if name in SYMBOL:
+        return {"t": SYMBOL[name]}
     raise AssertionError(f"no legend rule for {binding}")
 
 
-def check_layer(case, layer, layout, node, positions=ROW_1 + ROW_2 + ROW_3, expect=expected_alpha):
+def check_layer(case, layer, layout, node, positions=ROW_1 + ROW_2 + ROW_3, expect=expected, fold=False):
     drawing = drawn_keys(layer)
     node_bindings = bindings(layout, node)
     for position in positions:
@@ -102,7 +126,10 @@ def check_layer(case, layer, layout, node, positions=ROW_1 + ROW_2 + ROW_3, expe
             want = expect(node_bindings[position])
             got = drawing[position]
             for field, value in want.items():
-                case.assertEqual(got.get(field), value, f"{node_bindings[position]} drawn as {got}")
+                shown = got.get(field)
+                if fold and value and shown:
+                    value, shown = value.lower(), shown.lower()
+                case.assertEqual(shown, value, f"{node_bindings[position]} drawn as {got}")
 
 
 class AlphaLegendTests(unittest.TestCase):
@@ -116,6 +143,27 @@ class AlphaLegendTests(unittest.TestCase):
     def test_caster_shifted1_shows_the_caster_caps_layers(self):
         for node in ("capsword_layer", "capsline_layer"):
             check_layer(self, merged()["layers"]["shifted1"], "caster", node)
+
+
+class SecondaryLayerLegendTests(unittest.TestCase):
+    def test_caster_alpha2_and_its_case_layers_show_the_caster_accents_and_thumbs(self):
+        rows_and_thumbs = ROW_1 + ROW_2 + ROW_3 + THUMBS
+        check_layer(self, merged()["layers"]["alpha2"], "caster", "alpha2_layer", rows_and_thumbs)
+        for node in ("shifted_alpha2_layer", "case_alpha2_layer"):
+            check_layer(self, merged()["layers"]["shifted2"], "caster", node, rows_and_thumbs)
+
+    def test_caster_c_cedilla_extension_swallows_everything_but_atilde_and_otilde(self):
+        check_layer(self, merged()["layers"]["ç-extension"], "caster", "ccedil_layer")
+        check_layer(self, merged()["layers"]["ç-extension"], "caster", "case_ccedil_layer", fold=True)
+
+    def test_caster_symbols_move_the_colon_the_semicolon_and_the_at_sign(self):
+        check_layer(self, merged()["layers"]["symbols"], "caster", "symbols_layer")
+
+    def test_the_same_reading_passes_on_the_romak_drawing(self):
+        check_layer(self, BASE["layers"]["alpha2"], "romak", "alpha2_layer", ROW_1 + ROW_2 + ROW_3)
+        check_layer(self, BASE["layers"]["shifted2"], "romak", "shifted_alpha2_layer", ROW_1 + ROW_2 + ROW_3)
+        check_layer(self, BASE["layers"]["ç-extension"], "romak", "ccedil_layer")
+        check_layer(self, BASE["layers"]["symbols"], "romak", "symbols_layer")
 
 
 CHORDS = {"k": "cb_k", "w": "cb_w", "v": "cb_v", "q": "cb_q", "x": "cb_x", "z": "cb_z", "j": "cb_j", "y": "cb_y"}
