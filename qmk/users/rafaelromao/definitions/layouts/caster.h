@@ -73,6 +73,8 @@
 #define LT_C  LT(_SHORTS, KC_C)
 #define LT_I  LT(_SHORTS, KC_I)
 
+// clang-format off
+
 // --- ALPHA1 ---------------------------------------------------------------
 #define ALPHA1_L1     KC_Q,        KC_G,         KC_D,           KC_L,           KC_K
 #define ALPHA1_R1     KC_X,        KC_P,         KC_O,           KC_U,           KC_SCLN
@@ -169,8 +171,6 @@
     case LT_I_BOT: return _SHORTS; \
     case LT_FUN_SCLN: return _FUN; \
     LAYOUT_HIGH_LAYER_COLON
-
-// clang-format off
 
 // --- SYMBOLS ----------------------------------------------------------------
 //        ~ # '       % = @

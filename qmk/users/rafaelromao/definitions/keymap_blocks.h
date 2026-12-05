@@ -13,10 +13,11 @@
 
 // --- VIM NORMAL -----------------------------------------------------------
 // The mod-taps here are the Romak home row on both layouts (ZMK: Caster NORMAL
-// is the Romak NORMAL); taphold.c gives their taps the vim meaning when the key was pressed on this layer.
+// is the Romak NORMAL); taphold.c gives their taps the vim meaning when the
+// key was pressed on this layer.
 #define VIM_NORMAL_L1 XXXXXXX,     KC_B,         KC_E,           KC_W,           XXXXXXX
 #define VIM_NORMAL_R1 XXXXXXX,     KC_G,         VIM_O,          KC_U,           XXXXXXX
-#define VIM_NORMAL_L2 VLT_Q,       LCTL_T(KC_N), LALT_T(KC_S),   LSFT_T(KC_R),          XXXXXXX
+#define VIM_NORMAL_L2 VLT_Q,       LCTL_T(KC_N), LALT_T(KC_S),   LSFT_T(KC_R),   XXXXXXX
 #define VIM_NORMAL_R2 XXXXXXX,     LSFT_T(KC_H), LALT_T(KC_J),   LCTL_T(KC_K),   VLT_L
 #define VIM_NORMAL_L3 XXXXXXX,     LSG_T(KC_F),  LSG_T(KC_C),    LGUI_T(KC_T),   XXXXXXX
 #define VIM_NORMAL_R3 XXXXXXX,     VMT_I,        VIM_A,          KC_DOT,         XXXXXXX

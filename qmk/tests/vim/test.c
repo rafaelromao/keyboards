@@ -36,7 +36,7 @@ static void enter_visual(void) {
 // userspace record pipeline. QMK itself supplies their tap decisions.
 static void base_ctrl_c(bool modtap, bool oneshot) {
     keyrecord_t record = {.event.pressed = true, .tap.count = 1};
-    #ifdef LAYOUT_CASTER
+#ifdef LAYOUT_CASTER
     uint16_t keycode = modtap ? LT_C : KC_C;  // the C pinky is a layer-tap
 #else
     uint16_t keycode = modtap ? HRM_C : KC_C;

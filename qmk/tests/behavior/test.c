@@ -128,7 +128,6 @@ static void alt_repeat_rules(void) {
 
     reset(); after(KC_I); adaptive_alt_repeat();
     assert(last() == KC_I);                                   // i: literal repeat
-    reset(); after(KC_I); adaptive_alt_repeat();
 
     const uint16_t to_alpha2[] = {KC_V, KC_X, KC_J};
     for (unsigned i = 0; i < 3; ++i) {

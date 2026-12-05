@@ -3,7 +3,7 @@ set -euo pipefail
 ulimit -c 0
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/qmk-base-test.XXXXXX")"
+TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp/opencode}/qmk-base-test.XXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
 
 # Once per layout: Romak, then Caster.
