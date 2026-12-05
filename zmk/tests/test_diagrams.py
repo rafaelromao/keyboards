@@ -1,0 +1,165 @@
+"""The keymap-drawer diagrams of both layouts show the bindings of their layout definitions.
+
+`keymap-drawer.yaml` is Magic Romak's complete drawing (and the file the layer HUD
+reads); `keymap-drawer-caster.yaml` holds only what Magic Caster draws differently.
+`draw.sh --layout caster` lays the overlay over the Romak file with yq:
+
+    layers        by name: a Caster layer replaces the Romak layer of that name
+    drop_combos   "p|layers" keys of Romak combos that Caster does not draw there
+    combos        added to what is left
+
+`merged()` repeats that rule so a test can read the drawing the script produces. The
+diagrams are checked against `native_keymap.layers()`, which expands the same
+`zmk/definitions/layouts/*.dtsi` the firmware is built from.
+"""
+
+import re
+import unittest
+
+import yaml
+
+from native_keymap import ROOT, layers
+from test_caster import CASTER_DTSI, ROMAK_DTSI, combo_table
+
+DRAWER = ROOT / "docs/img/diagrams/keymap-drawer"
+BASE = yaml.safe_load((DRAWER / "keymap-drawer.yaml").read_text())
+OVERLAY = yaml.safe_load((DRAWER / "keymap-drawer-caster.yaml").read_text()) if (DRAWER / "keymap-drawer-caster.yaml").exists() else {}
+
+# The diagram draws 24 of the 36 positions: no inner index columns, no outer thumbs.
+ROW_1, ROW_2, ROW_3, THUMBS = [1, 2, 3, 6, 7, 8], [10, 11, 12, 13, 16, 17, 18, 19], [21, 22, 23, 26, 27, 28], [31, 32, 33, 34]
+DRAWN = ROW_1 + ROW_2 + ROW_3 + THUMBS
+
+MOD_GLYPH = {
+    "LCTL": "$$mdi:apple-keyboard-control$$",
+    "LALT": "$$mdi:apple-keyboard-option$$",
+    "LSFT": "$$mdi:apple-keyboard-shift$$",
+    "LS(LGUI)": "$$shift_command$$",
+    "LGUI": "$$mdi:apple-keyboard-command$$",
+}
+
+
+def merged():
+    """The drawing `draw.sh --layout caster` hands to keymap-drawer."""
+    drop = set(OVERLAY.get("drop_combos", []))
+    kept = [combo for combo in BASE["combos"] if combo_key(combo) not in drop]
+    return {"layers": {**BASE["layers"], **OVERLAY.get("layers", {})}, "combos": kept + OVERLAY.get("combos", [])}
+
+
+def combo_key(combo):
+    return ",".join(map(str, combo["p"])) + "|" + ",".join(combo["layers"])
+
+
+def legend(item):
+    if item is None:
+        return {}
+    if isinstance(item, dict):
+        return {key: str(item[key]) for key in ("t", "h", "s") if key in item}
+    return {"t": str(item)}
+
+
+def drawn_keys(layer):
+    """{36-model position: legend} of a drawn layer: three rows, then the four thumbs."""
+    rows, thumbs = layer[:3], layer[3:]
+    assert len(thumbs) == 4, len(thumbs)
+    keys = [item for row in rows for item in row] + thumbs
+    assert len(keys) == len(DRAWN), len(keys)
+    return {position: legend(item) for position, item in zip(DRAWN, keys)}
+
+
+def bindings(layout, node):
+    return {name: [b.strip() for b in body] for name, _, body in layers(layout)}[node]
+
+
+def letter(token):
+    """The letter of a key code: X, LS(X) or RS(X); the second form is the capital."""
+    match = re.fullmatch(r"(?:([LR]S)\()?([A-Z])\)?", token)
+    return (match.group(2) if match.group(1) else match.group(2).lower()) if match else None
+
+
+def expected_alpha(binding):
+    """What an alpha-layer binding is drawn as: its tap legend and, for a hold, the hold legend."""
+    name, *args = binding.split()
+    if name == "&kp" and letter(args[0]):
+        return {"t": letter(args[0])}
+    if name == "&mt":
+        return {"t": letter(args[1]), "h": MOD_GLYPH[args[0]]}
+    if name == "&lt" and args[0] == "SHORTS":
+        return {"t": letter(args[1]), "h": "shortcuts"}
+    if name in ("&ht_magic", "&ht_magic_c"):
+        return {"t": "H|V" if name.endswith("_c") else "h|v", "h": MOD_GLYPH[args[0]]}
+    if name == "&th_comma":
+        return {"t": ","}
+    if name == "&th_dot":
+        return {"t": "."}
+    raise AssertionError(f"no legend rule for {binding}")
+
+
+def check_layer(case, layer, layout, node, positions=ROW_1 + ROW_2 + ROW_3, expect=expected_alpha):
+    drawing = drawn_keys(layer)
+    node_bindings = bindings(layout, node)
+    for position in positions:
+        with case.subTest(layer=node, position=position):
+            want = expect(node_bindings[position])
+            got = drawing[position]
+            for field, value in want.items():
+                case.assertEqual(got.get(field), value, f"{node_bindings[position]} drawn as {got}")
+
+
+class AlphaLegendTests(unittest.TestCase):
+    def test_caster_alpha1_shows_the_caster_base_layer(self):
+        check_layer(self, merged()["layers"]["alpha1"], "caster", "default_layer")
+
+    def test_the_same_reading_passes_on_the_romak_drawing(self):
+        check_layer(self, BASE["layers"]["alpha1"], "romak", "default_layer")
+        check_layer(self, BASE["layers"]["shifted1"], "romak", "capsword_layer")
+
+    def test_caster_shifted1_shows_the_caster_caps_layers(self):
+        for node in ("capsword_layer", "capsline_layer"):
+            check_layer(self, merged()["layers"]["shifted1"], "caster", node)
+
+
+CHORDS = {"k": "cb_k", "w": "cb_w", "v": "cb_v", "q": "cb_q", "x": "cb_x", "z": "cb_z", "j": "cb_j", "y": "cb_y"}
+
+
+def chord_letter(output):
+    """The letter a chord types: `&kp X`, `&kp RS(X)`, `&ht_w 0 0` or `&ht_w_ca 0 0`."""
+    match = re.match(r"&(?:kp (?:RS\()?|ht_)([A-Za-z])", output)
+    return match.group(1)
+
+
+def drawn_chords(combos, layer):
+    """{drawn positions: legend} of the single-letter combos drawn on exactly `layer`."""
+    return {tuple(c["p"]): c["k"] for c in combos if c["layers"] == [layer] and isinstance(c["k"], str) and len(c["k"]) == 1}
+
+
+class ChordComboTests(unittest.TestCase):
+    def test_caster_draws_its_eight_letter_chords_on_their_masks(self):
+        table = combo_table(CASTER_DTSI)
+        for layer, suffix, shape in (("alpha1", "", str.lower), ("shifted1", "c", str.upper)):
+            want = {}
+            for name in CHORDS.values():
+                positions, output, _ = table[name + suffix]
+                want[tuple(sorted(DRAWN.index(p) for p in positions))] = shape(chord_letter(output))
+            with self.subTest(layer=layer):
+                self.assertEqual(drawn_chords(merged()["combos"], layer), want)
+
+
+class OverlayShapeTests(unittest.TestCase):
+    def test_every_dropped_combo_is_a_romak_combo(self):
+        base_keys = [combo_key(c) for c in BASE["combos"]]
+        for key in OVERLAY["drop_combos"]:
+            with self.subTest(key=key):
+                self.assertEqual(base_keys.count(key), 1)
+
+    def test_no_position_and_layer_pair_is_drawn_twice(self):
+        keys = [combo_key(c) for c in merged()["combos"]]
+        self.assertEqual(sorted(k for k in set(keys) if keys.count(k) > 1), [])
+
+    def test_the_overlay_only_names_layers_the_romak_drawing_has(self):
+        self.assertLessEqual(set(OVERLAY["layers"]), set(BASE["layers"]))
+        for combo in OVERLAY["combos"]:
+            self.assertLessEqual(set(combo["layers"]), set(merged()["layers"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
