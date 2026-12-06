@@ -80,9 +80,7 @@ def qmk_key(cell):
     m = re.fullmatch(r"(\w+_T)\(KC_([A-Z])\)", cell)
     if m:
         return (m.group(1), m.group(2))
-    # LT(0, I) is the bottom-right I: a stand-in whose Shortcuts hold taphold.c
-    # intercepts, so that no combo key repeats the home-row I.
-    m = re.fullmatch(r"LT\((?:_SHORTS|0), KC_([A-Z])\)", cell)
+    m = re.fullmatch(r"LT\(_SHORTS, KC_([A-Z])\)", cell)
     if m:
         return ("LT", m.group(1))
     return None
@@ -153,11 +151,11 @@ class ComboPositionsTests(unittest.TestCase):
     def test_every_combo_position_has_its_own_keycode_on_caster(self):
         self.assertEqual(self.check(CASTER_H), {})
 
-    def test_the_caster_bottom_right_pinky_is_not_a_combo_position(self):
+    def test_the_caster_bottom_right_pinky_is_a_direct_y(self):
         self.assertNotIn("P_RBP", self.combo_positions())
         self.assertIn("P_RHP", self.combo_positions())
         table = defines(CASTER_H)
-        self.assertNotEqual(table["P_RBP"], table["P_RHP"])
+        self.assertEqual(table["P_RBP"], "KC_Y")
 
 
 if __name__ == "__main__":

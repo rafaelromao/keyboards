@@ -13,29 +13,29 @@
  *              c s t r      n e a i                  y z w k     ã é á í
  *                f m H*     b , .                      j ç V*     ô ê â
  *
- * Positions the diagram does not reach keep their Romak bindings; the pinky
- * duplicates on the bottom row follow the Caster pinkies.
+ * The extended Alpha 1 has direct W/X/Q/J/K/V/apostrophe/Z/Y on the extra
+ * finger positions; the compact 24 positions and their behaviors are unchanged.
  */
 
 /* Base and typing-copy rows */
-#define LAYOUT_ALPHA1_ROW_1 &kp Q &kp G &kp D &kp L &kp K &kp X &kp P &kp O &kp U &kp SEMICOLON
-#define LAYOUT_ALPHA1_ROW_2 &lt SHORTS C &mt LCTL S &mt LALT T &mt LSFT R &kp W &kp Z &mt LSFT N &mt LALT E &mt LCTL A &lt SHORTS I
-#define LAYOUT_ALPHA1_ROW_3 &lt SHORTS C &mt LS(LGUI) F &mt LS(LGUI) M &ht_magic LGUI 0 &kp V &kp J &mt LGUI B &th_comma 0 0 &th_dot 0 0 &lt SHORTS I
-#define LAYOUT_BASE_ROW_2 &kp C &mt LCTL S &mt LALT T &mt LSFT R &kp W &kp Z &mt LSFT N &mt LALT E &mt LCTL A &kp I
-#define LAYOUT_BASE_ROW_3 &kp C &mt LS(LGUI) F &mt LS(LGUI) M &ht_magic LGUI 0 &kp V &kp J &mt LGUI B &th_comma 0 0 &th_dot 0 0 &kp I
+#define LAYOUT_ALPHA1_ROW_1 &kp W &kp G &kp D &kp L &kp X &kp Q &kp P &kp O &kp U &kp SEMICOLON
+#define LAYOUT_ALPHA1_ROW_2 &lt SHORTS C &mt LCTL S &mt LALT T &mt LSFT R &kp J &kp K &mt LSFT N &mt LALT E &mt LCTL A &lt SHORTS I
+#define LAYOUT_ALPHA1_ROW_3 &kp V &mt LS(LGUI) F &mt LS(LGUI) M &ht_magic LGUI 0 &mc_sqo &kp Z &mt LGUI B &th_comma 0 0 &th_dot 0 0 &kp Y
+#define LAYOUT_BASE_ROW_2 &kp C &mt LCTL S &mt LALT T &mt LSFT R &kp J &kp K &mt LSFT N &mt LALT E &mt LCTL A &kp I
+#define LAYOUT_BASE_ROW_3 &kp V &mt LS(LGUI) F &mt LS(LGUI) M &ht_magic LGUI 0 &mc_sqo &kp Z &mt LGUI B &th_comma 0 0 &th_dot 0 0 &kp Y
 
 /*
  * MEHS typing layer: Meh+letter on the Caster letters. The bottom-row letters
- * keep their LGUI hold, H is plain (no magic key) and V comes from the chord.
+ * keep their LGUI hold, H is plain (no magic key), and extended letters are direct.
  */
-#define LAYOUT_MEHS_ROW_1 &none &mc_meh_g &mc_meh_d &mc_meh_l &none &none &mc_meh_p &mc_meh_o &mc_meh_u &none
-#define LAYOUT_MEHS_ROW_2 &mc_meh_c &mc_meh_s &mc_meh_t &mc_meh_r &none &none &mc_meh_n &mc_meh_e &mc_meh_a &mc_meh_i
-#define LAYOUT_MEHS_ROW_3 &mc_meh_c &mt_meh_f LGUI 0 &mt_meh_m LGUI 0 &mt_meh_h LGUI 0 &none &none &mt_meh_b LGUI 0 &mt_meh_comm LGUI 0 &mt_meh_dot LGUI 0 &mc_meh_i
+#define LAYOUT_MEHS_ROW_1 &mc_meh_w &mc_meh_g &mc_meh_d &mc_meh_l &mc_meh_x &mc_meh_q &mc_meh_p &mc_meh_o &mc_meh_u &none
+#define LAYOUT_MEHS_ROW_2 &mc_meh_c &mc_meh_s &mc_meh_t &mc_meh_r &mc_meh_j &mc_meh_k &mc_meh_n &mc_meh_e &mc_meh_a &mc_meh_i
+#define LAYOUT_MEHS_ROW_3 &mc_meh_v &mt_meh_f LGUI 0 &mt_meh_m LGUI 0 &mt_meh_h LGUI 0 &none &mc_meh_z &mt_meh_b LGUI 0 &mt_meh_comm LGUI 0 &mt_meh_dot LGUI 0 &mc_meh_y
 
 /* Caps word and caps line share the same shifted letter rows. */
-#define LAYOUT_CAPS_ROW_1 &kp RS(Q) &kp RS(G) &kp RS(D) &kp RS(L) &kp RS(K) &kp RS(X) &kp RS(P) &kp RS(O) &kp RS(U) &trans
-#define LAYOUT_CAPS_ROW_2 &lt SHORTS RS(C) &mt LCTL RS(S) &mt LALT RS(T) &mt LSFT RS(R) &kp RS(W) &kp RS(Z) &mt LSFT RS(N) &mt LALT RS(E) &mt LCTL RS(A) &lt SHORTS RS(I)
-#define LAYOUT_CAPS_ROW_3 &lt SHORTS RS(C) &mt LS(LGUI) RS(F) &mt LS(LGUI) RS(M) &ht_magic_c LGUI 0 &kp RS(V) &kp RS(J) &mt LGUI RS(B) &th_comma 0 0 &th_dot 0 0 &lt SHORTS RS(I)
+#define LAYOUT_CAPS_ROW_1 &kp RS(W) &kp RS(G) &kp RS(D) &kp RS(L) &kp RS(X) &kp RS(Q) &kp RS(P) &kp RS(O) &kp RS(U) &trans
+#define LAYOUT_CAPS_ROW_2 &lt SHORTS RS(C) &mt LCTL RS(S) &mt LALT RS(T) &mt LSFT RS(R) &kp RS(J) &kp RS(K) &mt LSFT RS(N) &mt LALT RS(E) &mt LCTL RS(A) &lt SHORTS RS(I)
+#define LAYOUT_CAPS_ROW_3 &kp RS(V) &mt LS(LGUI) RS(F) &mt LS(LGUI) RS(M) &ht_magic_c LGUI 0 &mc_sqo &kp RS(Z) &mt LGUI RS(B) &th_comma 0 0 &th_dot 0 0 &kp RS(Y)
 
 /* Alpha 2 rows: plain, shifted and caps-case */
 #define LAYOUT_ALPHA2_ROW_1 &none &kp Q &mc_qu &kp X &none &none &ac_otil &ac_oacu &ac_uacu &none
@@ -82,9 +82,9 @@
 #define LAYOUT_SYMBOLS_COPY_ROW_2 &kp SEMICOLON &th_caret_z 0 0 &kp DOLLAR &th_dqo 0 0 &none &none &th_qmark 0 0 &th_minus 0 0 &th_plus 0 0 &lm_colon_vim
 #define LAYOUT_SYMBOLS_COPY_ROW_3 &kp SEMICOLON &th_lt 0 0 &th_gt 0 0 &th_bti 0 0 &none &none &th_excl 0 0 &th_slash 0 0 &th_star 0 0 &lm_colon_vim
 
-/* Vim INSERT and CMDLINE: transparent, except Ctrl+C on the c pinkies. */
+/* Vim INSERT and CMDLINE: transparent, except Ctrl+C on the home-row C. */
 #define LAYOUT_INSERT_ROW_2 &lt_c_ins_vim SHORTS 0 &trans &trans &trans &trans &trans &trans &trans &trans &trans
-#define LAYOUT_INSERT_ROW_3 &lt_c_ins_vim SHORTS 0 &trans &trans &trans &trans &trans &trans &trans &trans &trans
+#define LAYOUT_INSERT_ROW_3 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
 
 /*
  * Alpha letter chords. The combo masks, layers and order are shared, and each

@@ -205,13 +205,11 @@ static void layer_tap_holds(uint16_t keycode, uint8_t layer) {
 static void symbol_and_pinky_holds(void) {
     layer_tap_holds(LT_FUN_SCLN, _FUN);   // ; pinky holds Functions
     layer_tap_holds(LT_COLON, _MACROS);   // : pinky holds Macros
-    layer_tap_holds(LT_I_BOT, _SHORTS);   // the bottom-right I holds Shortcuts like the home-row I
 
-    // Taps stay the native keys: ; and I
+    // The semicolon tap stays native
     reset();
     keyrecord_t tap = record(true, 1);
     assert(process_taphold(LT_FUN_SCLN, &tap) == PROCESS_RECORD_CONTINUE);
-    assert(process_taphold(LT_I_BOT, &tap) == PROCESS_RECORD_CONTINUE);
     assert(typed_count == 0);
 }
 

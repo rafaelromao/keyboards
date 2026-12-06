@@ -1,8 +1,7 @@
 """Magic Caster alpha layers, checked as readable tables without the toolchain.
 
 Each table is the 36 positions of a layer in physical order: three rows of ten
-and the six thumbs. Positions the Caster diagram does not reach keep the Romak
-binding (or the Romak pinky duplicate), so they are spelled out here too.
+and the six thumbs. The extended finger positions are checked alongside the compact layout.
 """
 
 import re
@@ -54,15 +53,15 @@ ALPHA2_THUMBS = "&none &mc_sqo &kp UNDER &kp SPACE &key_repeat &none"
 
 ALPHA1 = table(
     #    pinky  ring   middle index  inner  inner  index  middle ring   pinky
-    "&kp Q  &kp G  &kp D  &kp L  &kp K  &kp X  &kp P  &kp O  &kp U  &kp SEMICOLON",
-    "&lt SHORTS C  &mt LCTL S  &mt LALT T  &mt LSFT R  &kp W  &kp Z  &mt LSFT N  &mt LALT E  &mt LCTL A  &lt SHORTS I",
-    "&lt SHORTS C  &mt LS(LGUI) F  &mt LS(LGUI) M  &ht_magic LGUI 0  &kp V  &kp J  &mt LGUI B  &th_comma 0 0  &th_dot 0 0  &lt SHORTS I",
+    "&kp W  &kp G  &kp D  &kp L  &kp X  &kp Q  &kp P  &kp O  &kp U  &kp SEMICOLON",
+    "&lt SHORTS C  &mt LCTL S  &mt LALT T  &mt LSFT R  &kp J  &kp K  &mt LSFT N  &mt LALT E  &mt LCTL A  &lt SHORTS I",
+    "&kp V  &mt LS(LGUI) F  &mt LS(LGUI) M  &ht_magic LGUI 0  &mc_sqo  &kp Z  &mt LGUI B  &th_comma 0 0  &th_dot 0 0  &kp Y",
     ALPHA1_THUMBS,
 )
 BASE = table(
-    "&kp Q  &kp G  &kp D  &kp L  &kp K  &kp X  &kp P  &kp O  &kp U  &kp SEMICOLON",
-    "&kp C  &mt LCTL S  &mt LALT T  &mt LSFT R  &kp W  &kp Z  &mt LSFT N  &mt LALT E  &mt LCTL A  &kp I",
-    "&kp C  &mt LS(LGUI) F  &mt LS(LGUI) M  &ht_magic LGUI 0  &kp V  &kp J  &mt LGUI B  &th_comma 0 0  &th_dot 0 0  &kp I",
+    "&kp W  &kp G  &kp D  &kp L  &kp X  &kp Q  &kp P  &kp O  &kp U  &kp SEMICOLON",
+    "&kp C  &mt LCTL S  &mt LALT T  &mt LSFT R  &kp J  &kp K  &mt LSFT N  &mt LALT E  &mt LCTL A  &kp I",
+    "&kp V  &mt LS(LGUI) F  &mt LS(LGUI) M  &ht_magic LGUI 0  &mc_sqo  &kp Z  &mt LGUI B  &th_comma 0 0  &th_dot 0 0  &kp Y",
     ALPHA1_THUMBS,
 )
 CAPS_THUMBS = {
@@ -73,9 +72,9 @@ CAPS_THUMBS = {
 
 def caps(thumbs):
     return table(
-        "&kp RS(Q)  &kp RS(G)  &kp RS(D)  &kp RS(L)  &kp RS(K)  &kp RS(X)  &kp RS(P)  &kp RS(O)  &kp RS(U)  &trans",
-        "&lt SHORTS RS(C)  &mt LCTL RS(S)  &mt LALT RS(T)  &mt LSFT RS(R)  &kp RS(W)  &kp RS(Z)  &mt LSFT RS(N)  &mt LALT RS(E)  &mt LCTL RS(A)  &lt SHORTS RS(I)",
-        "&lt SHORTS RS(C)  &mt LS(LGUI) RS(F)  &mt LS(LGUI) RS(M)  &ht_magic_c LGUI 0  &kp RS(V)  &kp RS(J)  &mt LGUI RS(B)  &th_comma 0 0  &th_dot 0 0  &lt SHORTS RS(I)",
+        "&kp RS(W)  &kp RS(G)  &kp RS(D)  &kp RS(L)  &kp RS(X)  &kp RS(Q)  &kp RS(P)  &kp RS(O)  &kp RS(U)  &trans",
+        "&lt SHORTS RS(C)  &mt LCTL RS(S)  &mt LALT RS(T)  &mt LSFT RS(R)  &kp RS(J)  &kp RS(K)  &mt LSFT RS(N)  &mt LALT RS(E)  &mt LCTL RS(A)  &lt SHORTS RS(I)",
+        "&kp RS(V)  &mt LS(LGUI) RS(F)  &mt LS(LGUI) RS(M)  &ht_magic_c LGUI 0  &mc_sqo  &kp RS(Z)  &mt LGUI RS(B)  &th_comma 0 0  &th_dot 0 0  &kp RS(Y)",
         thumbs,
     )
 
@@ -120,7 +119,7 @@ CASE_CCEDIL = alpha3("&ac_atil_c", "&ac_otil_c", "&none &sl CASE_A2 &trans &tran
 INSERT = table(
     "&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans",
     "&lt_c_ins_vim SHORTS 0  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans",
-    "&lt_c_ins_vim SHORTS 0  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans",
+    "&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans",
     "&trans &trans &trans &trans &trans &trans",
 )
 
@@ -161,9 +160,9 @@ CHANGED = {
     "vim_insert_layer": INSERT,
     "vim_cmdline_layer": INSERT,
     "mehs_layer": table(
-        "&none  &mc_meh_g  &mc_meh_d  &mc_meh_l  &none  &none  &mc_meh_p  &mc_meh_o  &mc_meh_u  &none",
-        "&mc_meh_c  &mc_meh_s  &mc_meh_t  &mc_meh_r  &none  &none  &mc_meh_n  &mc_meh_e  &mc_meh_a  &mc_meh_i",
-        "&mc_meh_c  &mt_meh_f LGUI 0  &mt_meh_m LGUI 0  &mt_meh_h LGUI 0  &none  &none  &mt_meh_b LGUI 0  &mt_meh_comm LGUI 0  &mt_meh_dot LGUI 0  &mc_meh_i",
+        "&mc_meh_w  &mc_meh_g  &mc_meh_d  &mc_meh_l  &mc_meh_x  &mc_meh_q  &mc_meh_p  &mc_meh_o  &mc_meh_u  &none",
+        "&mc_meh_c  &mc_meh_s  &mc_meh_t  &mc_meh_r  &mc_meh_j  &mc_meh_k  &mc_meh_n  &mc_meh_e  &mc_meh_a  &mc_meh_i",
+        "&mc_meh_v  &mt_meh_f LGUI 0  &mt_meh_m LGUI 0  &mt_meh_h LGUI 0  &none  &mc_meh_z  &mt_meh_b LGUI 0  &mt_meh_comm LGUI 0  &mt_meh_dot LGUI 0  &mc_meh_y",
         "&none &ht_alpha1_cp NAV 0 &mt_meh_spc LGUI 0 &mt_meh_ent LGUI 0 &ht_alpha1_cp MEDIA 0 &none",
     ),
 }
@@ -278,11 +277,14 @@ class CasterTableTests(unittest.TestCase):
         self.assertEqual(CASTER["default_layer"][23], "&ht_magic LGUI 0")  # H*: H, V after vowels
         self.assertEqual(CASTER["alpha2_layer"][23], "&reversed_magic")  # V*: V, H after vowels
 
-    def test_pinky_duplicates_follow_the_caster_pinkies(self):
-        for name in ("default_layer", "alpha1_cp_layer", "capsword_layer", "capsline_layer"):
+    def test_extended_alpha1_keys_are_direct(self):
+        expected = {0: "&kp W", 4: "&kp X", 5: "&kp Q", 14: "&kp J", 15: "&kp K",
+                    20: "&kp V", 24: "&mc_sqo", 25: "&kp Z", 29: "&kp Y"}
+        for name in ("default_layer", "alpha1_cp_layer", "held_base_layer", "vim_replace_layer"):
             with self.subTest(layer=name):
-                self.assertEqual(CASTER[name][20], CASTER[name][10])
-                self.assertEqual(CASTER[name][29], CASTER[name][19])
+                self.assertEqual({i: CASTER[name][i] for i in expected}, expected)
+
+    def test_alpha2_pinky_duplicates_remain(self):
         for name in ("alpha2_layer", "shifted_alpha2_layer", "case_alpha2_layer"):
             with self.subTest(layer=name):
                 self.assertEqual(CASTER[name][20], CASTER[name][10])
@@ -326,17 +328,23 @@ class CasterTableTests(unittest.TestCase):
 
 # Everything Caster changes against Romak, reviewed once: layer -> positions that differ.
 # A new difference fails until it is listed; a listed one that no longer differs fails too.
-SAME_AS_BASE = [1, 2, 3, 6, 10, 11, 12, 13, 16, 17, 18, 20, 22, 23, 26]
 INTENTIONAL_LAYER_DIFFERENCES = {
-    **{name: SAME_AS_BASE for name in (
-        "default_layer", "vim_replace_layer", "mehs_layer", "alpha1_cp_layer",
-        "capsword_layer", "capsline_layer", "held_base_layer")},
-    "vim_insert_layer": [10, 20, 22],
-    "vim_cmdline_layer": [10, 20, 22],
-    **{name: [3, 6, 12, 13, 17, 18, 26, 27, 28, 31, 34] for name in (
-        "alpha2_layer", "shifted_alpha2_layer", "case_alpha2_layer")},
-    **{name: [8, 10, 19, 20, 29] for name in ("symbols_layer", "symbols_copy_layer")},
-    **{name: [6, 13, 17, 18, 23, 26] for name in ("ccedil_layer", "case_ccedil_layer")},
+    "default_layer": [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 24, 25, 26, 29],
+    "vim_insert_layer": [10, 22],
+    "vim_replace_layer": [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 24, 25, 26, 29],
+    "vim_cmdline_layer": [10, 22],
+    "mehs_layer": [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 25, 26, 29],
+    "alpha1_cp_layer": [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 24, 25, 26, 29],
+    "capsword_layer": [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 24, 25, 26, 29],
+    "capsline_layer": [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 24, 25, 26, 29],
+    "alpha2_layer": [3, 6, 12, 13, 17, 18, 26, 27, 28, 31, 34],
+    "symbols_layer": [8, 10, 19, 20, 29],
+    "ccedil_layer": [6, 13, 17, 18, 23, 26],
+    "shifted_alpha2_layer": [3, 6, 12, 13, 17, 18, 26, 27, 28, 31, 34],
+    "case_alpha2_layer": [3, 6, 12, 13, 17, 18, 26, 27, 28, 31, 34],
+    "case_ccedil_layer": [6, 13, 17, 18, 23, 26],
+    "symbols_copy_layer": [8, 10, 19, 20, 29],
+    "held_base_layer": [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 24, 25, 26, 29],
 }
 # Capabilities that must be reachable and bound identically on both layouts.
 SHARED_CAPABILITIES = {

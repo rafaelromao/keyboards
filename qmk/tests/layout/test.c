@@ -49,7 +49,11 @@ static void combo_positions_are_unique(void) {
     for (unsigned i = 0; i < 36; ++i) {
         for (unsigned j = i + 1; j < 36; ++j) {
             if (positions[i] != positions[j]) continue;
+            #ifdef LAYOUT_CASTER
+            assert(0 && "Caster positions must be unique");
+#else
             assert(i == LHP && j == LBP);
+#endif
         }
     }
 }
@@ -57,19 +61,19 @@ static void combo_positions_are_unique(void) {
 #ifdef LAYOUT_CASTER
 static void caster_tables(void) {
     EQ36(alpha1,
-        KC_Q, KC_G, KC_D, KC_L, KC_K,  KC_X, KC_P, KC_O, KC_U, KC_SCLN,
-        LT(_SHORTS, KC_C), LCTL_T(KC_S), LALT_T(KC_T), LSFT_T(KC_R), KC_W,  KC_Z, LSFT_T(KC_N), LALT_T(KC_E), LCTL_T(KC_A), LT(_SHORTS, KC_I),
-        LT(_SHORTS, KC_C), LSG_T(KC_F), LSG_T(KC_M), LGUI_T(ID_MAGIC), KC_V,  KC_J, LGUI_T(KC_B), TH(TH_COMMA), TH(TH_DOT), LT(0, KC_I),
+        KC_W, KC_G, KC_D, KC_L, KC_X, KC_Q, KC_P, KC_O, KC_U, KC_SCLN,
+        LT(_SHORTS, KC_C), LCTL_T(KC_S), LALT_T(KC_T), LSFT_T(KC_R), KC_J, KC_K, LSFT_T(KC_N), LALT_T(KC_E), LCTL_T(KC_A), LT(_SHORTS, KC_I),
+        KC_V, LSG_T(KC_F), LSG_T(KC_M), LGUI_T(ID_MAGIC), MC_SQO, KC_Z, LGUI_T(KC_B), TH(TH_COMMA), TH(TH_DOT), KC_Y,
         MS_BTN2, LT(_NAV, ID_REP), LT(_NUM, ID_SPC_NUM),  LT(_SYM, ID_A2), LT(_MEDIA, ID_SHIFT), MS_BTN1);
     EQ36(base,
-        KC_Q, KC_G, KC_D, KC_L, KC_K,  KC_X, KC_P, KC_O, KC_U, KC_SCLN,
-        KC_C, LCTL_T(KC_S), LALT_T(KC_T), LSFT_T(KC_R), KC_W,  KC_Z, LSFT_T(KC_N), LALT_T(KC_E), LCTL_T(KC_A), KC_I,
-        KC_C, LSG_T(KC_F), LSG_T(KC_M), LGUI_T(ID_MAGIC), KC_V,  KC_J, LGUI_T(KC_B), TH(TH_COMMA), TH(TH_DOT), KC_I,
+        KC_W, KC_G, KC_D, KC_L, KC_X, KC_Q, KC_P, KC_O, KC_U, KC_SCLN,
+        KC_C, LCTL_T(KC_S), LALT_T(KC_T), LSFT_T(KC_R), KC_J, KC_K, LSFT_T(KC_N), LALT_T(KC_E), LCTL_T(KC_A), KC_I,
+        KC_V, LSG_T(KC_F), LSG_T(KC_M), LGUI_T(ID_MAGIC), MC_SQO, KC_Z, LGUI_T(KC_B), TH(TH_COMMA), TH(TH_DOT), KC_Y,
         MS_BTN2, LT(_NAV, ID_REP), LT(_NUM, ID_SPC_NUM),  LT(_SYM, ID_A2), LT(_MEDIA, ID_SHIFT), MS_BTN1);
     EQ36(mehs,
-        XXXXXXX, MEH(KC_G), MEH(KC_D), MEH(KC_L), XXXXXXX,  XXXXXXX, MEH(KC_P), MEH(KC_O), MEH(KC_U), XXXXXXX,
-        MEH(KC_C), MEH(KC_S), MEH(KC_T), MEH(KC_R), XXXXXXX,  XXXXXXX, MEH(KC_N), MEH(KC_E), MEH(KC_A), MEH(KC_I),
-        MEH(KC_C), LGUI_T(KC_F), LGUI_T(KC_M), LGUI_T(KC_H), XXXXXXX,  XXXXXXX, LGUI_T(KC_B), LGUI_T(KC_COMM), LGUI_T(KC_DOT), MEH(KC_I),
+        MEH(KC_W), MEH(KC_G), MEH(KC_D), MEH(KC_L), MEH(KC_X), MEH(KC_Q), MEH(KC_P), MEH(KC_O), MEH(KC_U), XXXXXXX,
+        MEH(KC_C), MEH(KC_S), MEH(KC_T), MEH(KC_R), MEH(KC_J), MEH(KC_K), MEH(KC_N), MEH(KC_E), MEH(KC_A), MEH(KC_I),
+        MEH(KC_V), LGUI_T(KC_F), LGUI_T(KC_M), LGUI_T(KC_H), XXXXXXX, MEH(KC_Z), LGUI_T(KC_B), LGUI_T(KC_COMM), LGUI_T(KC_DOT), MEH(KC_Y),
         XXXXXXX, LT(_NAV, ID_ALPHA1_CP), LGUI_T(KC_SPC),  LGUI_T(KC_ENT), LT(_MEDIA, ID_ALPHA1_CP), XXXXXXX);
     EQ36(alpha2,
         XXXXXXX, KC_Q, MC_QU, KC_X, XXXXXXX,  XXXXXXX, AC_OTIL, AC_OACU, AC_UACU, XXXXXXX,

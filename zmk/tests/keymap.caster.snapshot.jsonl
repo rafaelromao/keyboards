@@ -228,12 +228,12 @@
 {"case": "behavior/caster vim replace types the base letters", "events": [["layer", 2, 1, 1], ["pressed", 7, 21, 0, 0], ["mods", 0], ["mods", 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0], ["layer", 6, 1, 0], ["pressed", 7, 4, 0, 0], ["mods", 0], ["layer", 6, 0, 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "behavior/caster insert ctrl+c on the c pinky returns to NORMAL", "events": [["layer", 5, 1, 1], ["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["mods", 1], ["pressed", 7, 6, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 6, 0, 0], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0], ["layer", 2, 1, 0], ["layer", 2, 0, 0]]}
 {"case": "behavior/caster cmdline ctrl+c on the c pinky returns to NORMAL", "events": [["layer", 7, 1, 1], ["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["mods", 1], ["pressed", 7, 6, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 6, 0, 0], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0], ["layer", 2, 1, 0], ["layer", 2, 0, 0]]}
-{"case": "default_layer/00 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "default_layer/00 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "default_layer/01 &kp G", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "default_layer/02 &kp D", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "default_layer/03 &kp L", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "default_layer/04 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "default_layer/05 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "default_layer/04 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "default_layer/05 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "default_layer/06 &kp P", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "default_layer/07 &kp O", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "default_layer/08 &kp U", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -246,8 +246,8 @@
 {"case": "default_layer/12 hold &mt LALT T", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/13 &mt LSFT R", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
 {"case": "default_layer/13 hold &mt LSFT R", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "default_layer/14 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "default_layer/15 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "default_layer/14 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "default_layer/15 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "default_layer/16 &mt LSFT N", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "default_layer/16 hold &mt LSFT N", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/17 &mt LALT E", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
@@ -256,24 +256,22 @@
 {"case": "default_layer/18 hold &mt LCTL A", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/19 &lt SHORTS I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
 {"case": "default_layer/19 hold &lt SHORTS I", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
-{"case": "default_layer/20 &lt SHORTS C", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0]]}
-{"case": "default_layer/20 hold &lt SHORTS C", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "default_layer/20 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "default_layer/21 &mt LS(LGUI) F", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "default_layer/21 hold &mt LS(LGUI) F", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/22 &mt LS(LGUI) M", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "default_layer/22 hold &mt LS(LGUI) M", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/23 &ht_magic LGUI 0", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
 {"case": "default_layer/23 hold &ht_magic LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "default_layer/24 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "default_layer/25 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "default_layer/24 &mc_sqo", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "default_layer/25 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "default_layer/26 &mt LGUI B", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "default_layer/26 hold &mt LGUI B", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/27 &th_comma 0 0", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "default_layer/27 hold &th_comma 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 54, 0, 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "default_layer/28 &th_dot 0 0", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
 {"case": "default_layer/28 hold &th_dot 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 55, 0, 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "default_layer/29 &lt SHORTS I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "default_layer/29 hold &lt SHORTS I", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "default_layer/29 &kp Y", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "default_layer/30 &mkp RCLK", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "default_layer/31 &ht_repeat NAV 0", "events": [["pressed", 7, 114, 0, 0], ["mods", 0], ["released", 7, 114, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/31 hold &ht_repeat NAV 0", "events": [["layer", 22, 1, 0], ["layer", 22, 0, 0]]}
@@ -284,12 +282,12 @@
 {"case": "default_layer/34 &ht_shift MEDIA 0", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "default_layer/34 hold &ht_shift MEDIA 0", "events": [["layer", 25, 1, 0], ["layer", 25, 0, 0]]}
 {"case": "default_layer/35 &mkp LCLK", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
-{"case": "alt_os_layer/00 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/00 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/01 &trans", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/02 &trans", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/03 &trans", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/04 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/05 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/04 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/05 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/06 &trans", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/07 &trans", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/08 &trans", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -298,22 +296,22 @@
 {"case": "alt_os_layer/11 &trans", "events": [["pressed", 7, 22, 0, 0], ["mods", 0], ["released", 7, 22, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/12 &trans", "events": [["pressed", 7, 23, 0, 0], ["mods", 0], ["released", 7, 23, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/13 &trans", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/14 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/15 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/14 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/15 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/16 &trans", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/17 &trans", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/18 &trans", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/19 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/20 &trans", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/20 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/21 &trans", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/22 &trans", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/23 &trans", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/24 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/25 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/24 &trans", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/25 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/26 &trans", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/27 &trans", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/28 &trans", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "alt_os_layer/29 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
+{"case": "alt_os_layer/29 &trans", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "alt_os_layer/30 &trans", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "alt_os_layer/31 &trans", "events": [["mods", 0]]}
 {"case": "alt_os_layer/32 &trans", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
@@ -374,12 +372,12 @@
 {"case": "vim_normal_layer/34 &ht_shift MEDIA 0", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_normal_layer/34 hold &ht_shift MEDIA 0", "events": [["layer", 25, 1, 0], ["layer", 25, 0, 0]]}
 {"case": "vim_normal_layer/35 &none", "events": []}
-{"case": "vim_visual_layer/00 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/00 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/01 &trans", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/02 &trans", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/03 &trans", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/04 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/05 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/04 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/05 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/06 &trans", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/07 &kp O", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/08 &mm_u_visual_vim", "events": [["layer", 2, 1, 0], ["mods", 0], ["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -388,23 +386,23 @@
 {"case": "vim_visual_layer/11 &trans", "events": [["pressed", 7, 22, 0, 0], ["mods", 0], ["released", 7, 22, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/12 &trans", "events": [["pressed", 7, 23, 0, 0], ["mods", 0], ["released", 7, 23, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/13 &trans", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/14 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/15 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/14 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/15 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/16 &trans", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/17 &mm_sft_j_vim", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_visual_layer/18 &trans", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/19 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/20 &trans", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/20 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/21 &trans", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/22 &trans", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/23 &trans", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/24 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/25 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/24 &trans", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/25 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/26 &mt_i_visual_vim LGUI 0", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_visual_layer/26 hold &mt_i_visual_vim LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_visual_layer/27 &mm_a_visual_vim", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_visual_layer/28 &trans", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "vim_visual_layer/29 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
+{"case": "vim_visual_layer/29 &trans", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "vim_visual_layer/30 &trans", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "vim_visual_layer/31 &trans", "events": [["mods", 0]]}
 {"case": "vim_visual_layer/32 &trans", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
@@ -447,12 +445,12 @@
 {"case": "vim_change_layer/33 &trans", "events": [["layer", 14, 1, 0], ["mods", 0], ["mods", 0], ["layer", 14, 0, 0]]}
 {"case": "vim_change_layer/34 &trans", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_change_layer/35 &trans", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
-{"case": "vim_insert_layer/00 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/00 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/01 &trans", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/02 &trans", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/03 &trans", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/04 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/05 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/04 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/05 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/06 &trans", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/07 &trans", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/08 &trans", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -462,35 +460,34 @@
 {"case": "vim_insert_layer/11 &trans", "events": [["pressed", 7, 22, 0, 0], ["mods", 0], ["released", 7, 22, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/12 &trans", "events": [["pressed", 7, 23, 0, 0], ["mods", 0], ["released", 7, 23, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/13 &trans", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/14 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/15 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/14 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/15 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/16 &trans", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/17 &trans", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/18 &trans", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/19 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/20 &lt_c_ins_vim SHORTS 0", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "vim_insert_layer/20 hold &lt_c_ins_vim SHORTS 0", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "vim_insert_layer/20 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/21 &trans", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/22 &trans", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/23 &trans", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/24 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/25 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/24 &trans", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/25 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/26 &trans", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/27 &trans", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/28 &trans", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "vim_insert_layer/29 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
+{"case": "vim_insert_layer/29 &trans", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/30 &trans", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "vim_insert_layer/31 &trans", "events": [["mods", 0]]}
 {"case": "vim_insert_layer/32 &trans", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
 {"case": "vim_insert_layer/33 &trans", "events": [["layer", 14, 1, 0], ["mods", 0], ["mods", 0], ["layer", 14, 0, 0]]}
 {"case": "vim_insert_layer/34 &trans", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_insert_layer/35 &trans", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
-{"case": "vim_replace_layer/00 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/00 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/01 &kp G", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/02 &kp D", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/03 &kp L", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "vim_replace_layer/04 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "vim_replace_layer/05 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/04 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/05 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/06 &kp P", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/07 &kp O", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/08 &kp U", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -502,8 +499,8 @@
 {"case": "vim_replace_layer/12 hold &mt LALT T", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_replace_layer/13 &mt LSFT R", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/13 hold &mt LSFT R", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "vim_replace_layer/14 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "vim_replace_layer/15 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/14 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/15 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/16 &mt LSFT N", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/16 hold &mt LSFT N", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_replace_layer/17 &mt LALT E", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
@@ -511,22 +508,22 @@
 {"case": "vim_replace_layer/18 &mt LCTL A", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/18 hold &mt LCTL A", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_replace_layer/19 &kp I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "vim_replace_layer/20 &kp C", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/20 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/21 &mt LS(LGUI) F", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/21 hold &mt LS(LGUI) F", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "vim_replace_layer/22 &mt LS(LGUI) M", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/22 hold &mt LS(LGUI) M", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "vim_replace_layer/23 &ht_magic LGUI 0", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/23 hold &ht_magic LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "vim_replace_layer/24 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "vim_replace_layer/25 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/24 &mc_sqo", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/25 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/26 &mt LGUI B", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/26 hold &mt LGUI B", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_replace_layer/27 &th_comma 0 0", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/27 hold &th_comma 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 54, 0, 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/28 &th_dot 0 0", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/28 hold &th_dot 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 55, 0, 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "vim_replace_layer/29 &kp I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
+{"case": "vim_replace_layer/29 &kp Y", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "vim_replace_layer/30 &mkp RCLK", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "vim_replace_layer/31 &ht_repeat NAV 0", "events": [["mods", 0]]}
 {"case": "vim_replace_layer/31 hold &ht_repeat NAV 0", "events": [["layer", 22, 1, 0], ["layer", 22, 0, 0]]}
@@ -537,12 +534,12 @@
 {"case": "vim_replace_layer/34 &ht_sft_vim MEDIA 0", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_replace_layer/34 hold &ht_sft_vim MEDIA 0", "events": [["layer", 25, 1, 0], ["layer", 25, 0, 0]]}
 {"case": "vim_replace_layer/35 &mkp LCLK", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
-{"case": "vim_cmdline_layer/00 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/00 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/01 &trans", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/02 &trans", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/03 &trans", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/04 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/05 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/04 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/05 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/06 &trans", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/07 &trans", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/08 &trans", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -552,35 +549,34 @@
 {"case": "vim_cmdline_layer/11 &trans", "events": [["pressed", 7, 22, 0, 0], ["mods", 0], ["released", 7, 22, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/12 &trans", "events": [["pressed", 7, 23, 0, 0], ["mods", 0], ["released", 7, 23, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/13 &trans", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/14 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/15 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/14 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/15 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/16 &trans", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/17 &trans", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/18 &trans", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/19 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/20 &lt_c_ins_vim SHORTS 0", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/20 hold &lt_c_ins_vim SHORTS 0", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "vim_cmdline_layer/20 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/21 &trans", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/22 &trans", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/23 &trans", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/24 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/25 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/24 &trans", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/25 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/26 &trans", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/27 &trans", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/28 &trans", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "vim_cmdline_layer/29 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
+{"case": "vim_cmdline_layer/29 &trans", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/30 &trans", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "vim_cmdline_layer/31 &trans", "events": [["mods", 0]]}
 {"case": "vim_cmdline_layer/32 &trans", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/33 &trans", "events": [["layer", 14, 1, 0], ["mods", 0], ["mods", 0], ["layer", 14, 0, 0]]}
 {"case": "vim_cmdline_layer/34 &trans", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "vim_cmdline_layer/35 &trans", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
-{"case": "mehs_layer/00 &none", "events": []}
+{"case": "mehs_layer/00 &mc_meh_w", "events": [["pressed", 7, 26, 7, 0], ["mods", 7], ["released", 7, 26, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/01 &mc_meh_g", "events": [["pressed", 7, 10, 7, 0], ["mods", 7], ["released", 7, 10, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/02 &mc_meh_d", "events": [["pressed", 7, 7, 7, 0], ["mods", 7], ["released", 7, 7, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/03 &mc_meh_l", "events": [["pressed", 7, 15, 7, 0], ["mods", 7], ["released", 7, 15, 7, 0], ["mods", 0]]}
-{"case": "mehs_layer/04 &none", "events": []}
-{"case": "mehs_layer/05 &none", "events": []}
+{"case": "mehs_layer/04 &mc_meh_x", "events": [["pressed", 7, 27, 7, 0], ["mods", 7], ["released", 7, 27, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/05 &mc_meh_q", "events": [["pressed", 7, 20, 7, 0], ["mods", 7], ["released", 7, 20, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/06 &mc_meh_p", "events": [["pressed", 7, 19, 7, 0], ["mods", 7], ["released", 7, 19, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/07 &mc_meh_o", "events": [["pressed", 7, 18, 7, 0], ["mods", 7], ["released", 7, 18, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/08 &mc_meh_u", "events": [["pressed", 7, 24, 7, 0], ["mods", 7], ["released", 7, 24, 7, 0], ["mods", 0]]}
@@ -589,13 +585,13 @@
 {"case": "mehs_layer/11 &mc_meh_s", "events": [["pressed", 7, 22, 7, 0], ["mods", 7], ["released", 7, 22, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/12 &mc_meh_t", "events": [["pressed", 7, 23, 7, 0], ["mods", 7], ["released", 7, 23, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/13 &mc_meh_r", "events": [["pressed", 7, 21, 7, 0], ["mods", 7], ["released", 7, 21, 7, 0], ["mods", 0]]}
-{"case": "mehs_layer/14 &none", "events": []}
-{"case": "mehs_layer/15 &none", "events": []}
+{"case": "mehs_layer/14 &mc_meh_j", "events": [["pressed", 7, 13, 7, 0], ["mods", 7], ["released", 7, 13, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/15 &mc_meh_k", "events": [["pressed", 7, 14, 7, 0], ["mods", 7], ["released", 7, 14, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/16 &mc_meh_n", "events": [["pressed", 7, 17, 7, 0], ["mods", 7], ["released", 7, 17, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/17 &mc_meh_e", "events": [["pressed", 7, 8, 7, 0], ["mods", 7], ["released", 7, 8, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/18 &mc_meh_a", "events": [["pressed", 7, 4, 7, 0], ["mods", 7], ["released", 7, 4, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/19 &mc_meh_i", "events": [["pressed", 7, 12, 7, 0], ["mods", 7], ["released", 7, 12, 7, 0], ["mods", 0]]}
-{"case": "mehs_layer/20 &mc_meh_c", "events": [["pressed", 7, 6, 7, 0], ["mods", 7], ["released", 7, 6, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/20 &mc_meh_v", "events": [["pressed", 7, 25, 7, 0], ["mods", 7], ["released", 7, 25, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/21 &mt_meh_f LGUI 0", "events": [["pressed", 7, 9, 7, 0], ["mods", 7], ["released", 7, 9, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/21 hold &mt_meh_f LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "mehs_layer/22 &mt_meh_m LGUI 0", "events": [["pressed", 7, 16, 7, 0], ["mods", 7], ["released", 7, 16, 7, 0], ["mods", 0]]}
@@ -603,14 +599,14 @@
 {"case": "mehs_layer/23 &mt_meh_h LGUI 0", "events": [["pressed", 7, 11, 7, 0], ["mods", 7], ["released", 7, 11, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/23 hold &mt_meh_h LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "mehs_layer/24 &none", "events": []}
-{"case": "mehs_layer/25 &none", "events": []}
+{"case": "mehs_layer/25 &mc_meh_z", "events": [["pressed", 7, 29, 7, 0], ["mods", 7], ["released", 7, 29, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/26 &mt_meh_b LGUI 0", "events": [["pressed", 7, 5, 7, 0], ["mods", 7], ["released", 7, 5, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/26 hold &mt_meh_b LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "mehs_layer/27 &mt_meh_comm LGUI 0", "events": [["pressed", 7, 54, 7, 0], ["mods", 7], ["released", 7, 54, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/27 hold &mt_meh_comm LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "mehs_layer/28 &mt_meh_dot LGUI 0", "events": [["pressed", 7, 55, 7, 0], ["mods", 7], ["released", 7, 55, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/28 hold &mt_meh_dot LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "mehs_layer/29 &mc_meh_i", "events": [["pressed", 7, 12, 7, 0], ["mods", 7], ["released", 7, 12, 7, 0], ["mods", 0]]}
+{"case": "mehs_layer/29 &mc_meh_y", "events": [["pressed", 7, 28, 7, 0], ["mods", 7], ["released", 7, 28, 7, 0], ["mods", 0]]}
 {"case": "mehs_layer/30 &none", "events": []}
 {"case": "mehs_layer/31 &ht_alpha1_cp NAV 0", "events": [["layer", 9, 1, 1]]}
 {"case": "mehs_layer/31 hold &ht_alpha1_cp NAV 0", "events": [["layer", 22, 1, 0], ["layer", 22, 0, 0]]}
@@ -621,12 +617,12 @@
 {"case": "mehs_layer/34 &ht_alpha1_cp MEDIA 0", "events": [["layer", 9, 1, 1]]}
 {"case": "mehs_layer/34 hold &ht_alpha1_cp MEDIA 0", "events": [["layer", 25, 1, 0], ["layer", 25, 0, 0]]}
 {"case": "mehs_layer/35 &none", "events": []}
-{"case": "alpha1_cp_layer/00 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "alpha1_cp_layer/00 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/01 &kp G", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/02 &kp D", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/03 &kp L", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/04 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/05 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "alpha1_cp_layer/04 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "alpha1_cp_layer/05 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/06 &kp P", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/07 &kp O", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/08 &kp U", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -639,8 +635,8 @@
 {"case": "alpha1_cp_layer/12 hold &mt LALT T", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/13 &mt LSFT R", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/13 hold &mt LSFT R", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/14 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/15 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "alpha1_cp_layer/14 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "alpha1_cp_layer/15 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/16 &mt LSFT N", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/16 hold &mt LSFT N", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/17 &mt LALT E", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
@@ -649,24 +645,22 @@
 {"case": "alpha1_cp_layer/18 hold &mt LCTL A", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/19 &lt SHORTS I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/19 hold &lt SHORTS I", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
-{"case": "alpha1_cp_layer/20 &lt SHORTS C", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/20 hold &lt SHORTS C", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "alpha1_cp_layer/20 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/21 &mt LS(LGUI) F", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/21 hold &mt LS(LGUI) F", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/22 &mt LS(LGUI) M", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/22 hold &mt LS(LGUI) M", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/23 &ht_magic LGUI 0", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/23 hold &ht_magic LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/24 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/25 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "alpha1_cp_layer/24 &mc_sqo", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "alpha1_cp_layer/25 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/26 &mt LGUI B", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/26 hold &mt LGUI B", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/27 &th_comma 0 0", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/27 hold &th_comma 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 54, 0, 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/28 &th_dot 0 0", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/28 hold &th_dot 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 55, 0, 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/29 &lt SHORTS I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "alpha1_cp_layer/29 hold &lt SHORTS I", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "alpha1_cp_layer/29 &kp Y", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/30 &mkp RCLK", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "alpha1_cp_layer/31 &ht_repeat NAV 0", "events": [["pressed", 7, 114, 0, 0], ["mods", 0], ["released", 7, 114, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/31 hold &ht_repeat NAV 0", "events": [["layer", 22, 1, 0], ["layer", 22, 0, 0]]}
@@ -677,12 +671,12 @@
 {"case": "alpha1_cp_layer/34 &ht_shift MEDIA 0", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "alpha1_cp_layer/34 hold &ht_shift MEDIA 0", "events": [["layer", 25, 1, 0], ["layer", 25, 0, 0]]}
 {"case": "alpha1_cp_layer/35 &mkp LCLK", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
-{"case": "capsword_layer/00 &kp RS(Q)", "events": [["pressed", 7, 20, 32, 0], ["mods", 32], ["released", 7, 20, 32, 0], ["mods", 0]]}
+{"case": "capsword_layer/00 &kp RS(W)", "events": [["pressed", 7, 26, 32, 0], ["mods", 32], ["released", 7, 26, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/01 &kp RS(G)", "events": [["pressed", 7, 10, 32, 0], ["mods", 32], ["released", 7, 10, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/02 &kp RS(D)", "events": [["pressed", 7, 7, 32, 0], ["mods", 32], ["released", 7, 7, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/03 &kp RS(L)", "events": [["pressed", 7, 15, 32, 0], ["mods", 32], ["released", 7, 15, 32, 0], ["mods", 0]]}
-{"case": "capsword_layer/04 &kp RS(K)", "events": [["pressed", 7, 14, 32, 0], ["mods", 32], ["released", 7, 14, 32, 0], ["mods", 0]]}
-{"case": "capsword_layer/05 &kp RS(X)", "events": [["pressed", 7, 27, 32, 0], ["mods", 32], ["released", 7, 27, 32, 0], ["mods", 0]]}
+{"case": "capsword_layer/04 &kp RS(X)", "events": [["pressed", 7, 27, 32, 0], ["mods", 32], ["released", 7, 27, 32, 0], ["mods", 0]]}
+{"case": "capsword_layer/05 &kp RS(Q)", "events": [["pressed", 7, 20, 32, 0], ["mods", 32], ["released", 7, 20, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/06 &kp RS(P)", "events": [["pressed", 7, 19, 32, 0], ["mods", 32], ["released", 7, 19, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/07 &kp RS(O)", "events": [["pressed", 7, 18, 32, 0], ["mods", 32], ["released", 7, 18, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/08 &kp RS(U)", "events": [["pressed", 7, 24, 32, 0], ["mods", 32], ["released", 7, 24, 32, 0], ["mods", 0]]}
@@ -695,8 +689,8 @@
 {"case": "capsword_layer/12 hold &mt LALT RS(T)", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsword_layer/13 &mt LSFT RS(R)", "events": [["pressed", 7, 21, 32, 0], ["mods", 32], ["released", 7, 21, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/13 hold &mt LSFT RS(R)", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "capsword_layer/14 &kp RS(W)", "events": [["pressed", 7, 26, 32, 0], ["mods", 32], ["released", 7, 26, 32, 0], ["mods", 0]]}
-{"case": "capsword_layer/15 &kp RS(Z)", "events": [["pressed", 7, 29, 32, 0], ["mods", 32], ["released", 7, 29, 32, 0], ["mods", 0]]}
+{"case": "capsword_layer/14 &kp RS(J)", "events": [["pressed", 7, 13, 32, 0], ["mods", 32], ["released", 7, 13, 32, 0], ["mods", 0]]}
+{"case": "capsword_layer/15 &kp RS(K)", "events": [["pressed", 7, 14, 32, 0], ["mods", 32], ["released", 7, 14, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/16 &mt LSFT RS(N)", "events": [["pressed", 7, 17, 32, 0], ["mods", 32], ["released", 7, 17, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/16 hold &mt LSFT RS(N)", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsword_layer/17 &mt LALT RS(E)", "events": [["pressed", 7, 8, 32, 0], ["mods", 32], ["released", 7, 8, 32, 0], ["mods", 0]]}
@@ -705,24 +699,22 @@
 {"case": "capsword_layer/18 hold &mt LCTL RS(A)", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsword_layer/19 &lt SHORTS RS(I)", "events": [["pressed", 7, 12, 32, 0], ["mods", 32], ["released", 7, 12, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/19 hold &lt SHORTS RS(I)", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
-{"case": "capsword_layer/20 &lt SHORTS RS(C)", "events": [["pressed", 7, 6, 32, 0], ["mods", 32], ["released", 7, 6, 32, 0], ["mods", 0]]}
-{"case": "capsword_layer/20 hold &lt SHORTS RS(C)", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "capsword_layer/20 &kp RS(V)", "events": [["pressed", 7, 25, 32, 0], ["mods", 32], ["released", 7, 25, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/21 &mt LS(LGUI) RS(F)", "events": [["pressed", 7, 9, 32, 0], ["mods", 32], ["released", 7, 9, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/21 hold &mt LS(LGUI) RS(F)", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "capsword_layer/22 &mt LS(LGUI) RS(M)", "events": [["pressed", 7, 16, 32, 0], ["mods", 32], ["released", 7, 16, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/22 hold &mt LS(LGUI) RS(M)", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "capsword_layer/23 &ht_magic_c LGUI 0", "events": [["pressed", 7, 11, 32, 0], ["mods", 32], ["released", 7, 11, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/23 hold &ht_magic_c LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "capsword_layer/24 &kp RS(V)", "events": [["pressed", 7, 25, 32, 0], ["mods", 32], ["released", 7, 25, 32, 0], ["mods", 0]]}
-{"case": "capsword_layer/25 &kp RS(J)", "events": [["pressed", 7, 13, 32, 0], ["mods", 32], ["released", 7, 13, 32, 0], ["mods", 0]]}
+{"case": "capsword_layer/24 &mc_sqo", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "capsword_layer/25 &kp RS(Z)", "events": [["pressed", 7, 29, 32, 0], ["mods", 32], ["released", 7, 29, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/26 &mt LGUI RS(B)", "events": [["pressed", 7, 5, 32, 0], ["mods", 32], ["released", 7, 5, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/26 hold &mt LGUI RS(B)", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsword_layer/27 &th_comma 0 0", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "capsword_layer/27 hold &th_comma 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 54, 0, 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "capsword_layer/28 &th_dot 0 0", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
 {"case": "capsword_layer/28 hold &th_dot 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 55, 0, 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "capsword_layer/29 &lt SHORTS RS(I)", "events": [["pressed", 7, 12, 32, 0], ["mods", 32], ["released", 7, 12, 32, 0], ["mods", 0]]}
-{"case": "capsword_layer/29 hold &lt SHORTS RS(I)", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "capsword_layer/29 &kp RS(Y)", "events": [["pressed", 7, 28, 32, 0], ["mods", 32], ["released", 7, 28, 32, 0], ["mods", 0]]}
 {"case": "capsword_layer/30 &trans", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "capsword_layer/31 &trans", "events": [["pressed", 7, 114, 0, 0], ["mods", 0], ["released", 7, 114, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsword_layer/32 &msk_spc NUM 0", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
@@ -732,12 +724,12 @@
 {"case": "capsword_layer/34 &lt_cancel MEDIA 0", "events": [["pressed", 7, 155, 0, 0], ["mods", 0], ["released", 7, 155, 0, 0], ["mods", 0], ["layer", 10, 0, 1]]}
 {"case": "capsword_layer/34 hold &lt_cancel MEDIA 0", "events": [["layer", 25, 1, 0], ["layer", 25, 0, 0]]}
 {"case": "capsword_layer/35 &trans", "events": [["mouse", "buttons", "0x01"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
-{"case": "capsline_layer/00 &kp RS(Q)", "events": [["pressed", 7, 20, 32, 0], ["mods", 32], ["released", 7, 20, 32, 0], ["mods", 0]]}
+{"case": "capsline_layer/00 &kp RS(W)", "events": [["pressed", 7, 26, 32, 0], ["mods", 32], ["released", 7, 26, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/01 &kp RS(G)", "events": [["pressed", 7, 10, 32, 0], ["mods", 32], ["released", 7, 10, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/02 &kp RS(D)", "events": [["pressed", 7, 7, 32, 0], ["mods", 32], ["released", 7, 7, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/03 &kp RS(L)", "events": [["pressed", 7, 15, 32, 0], ["mods", 32], ["released", 7, 15, 32, 0], ["mods", 0]]}
-{"case": "capsline_layer/04 &kp RS(K)", "events": [["pressed", 7, 14, 32, 0], ["mods", 32], ["released", 7, 14, 32, 0], ["mods", 0]]}
-{"case": "capsline_layer/05 &kp RS(X)", "events": [["pressed", 7, 27, 32, 0], ["mods", 32], ["released", 7, 27, 32, 0], ["mods", 0]]}
+{"case": "capsline_layer/04 &kp RS(X)", "events": [["pressed", 7, 27, 32, 0], ["mods", 32], ["released", 7, 27, 32, 0], ["mods", 0]]}
+{"case": "capsline_layer/05 &kp RS(Q)", "events": [["pressed", 7, 20, 32, 0], ["mods", 32], ["released", 7, 20, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/06 &kp RS(P)", "events": [["pressed", 7, 19, 32, 0], ["mods", 32], ["released", 7, 19, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/07 &kp RS(O)", "events": [["pressed", 7, 18, 32, 0], ["mods", 32], ["released", 7, 18, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/08 &kp RS(U)", "events": [["pressed", 7, 24, 32, 0], ["mods", 32], ["released", 7, 24, 32, 0], ["mods", 0]]}
@@ -750,8 +742,8 @@
 {"case": "capsline_layer/12 hold &mt LALT RS(T)", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsline_layer/13 &mt LSFT RS(R)", "events": [["pressed", 7, 21, 32, 0], ["mods", 32], ["released", 7, 21, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/13 hold &mt LSFT RS(R)", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "capsline_layer/14 &kp RS(W)", "events": [["pressed", 7, 26, 32, 0], ["mods", 32], ["released", 7, 26, 32, 0], ["mods", 0]]}
-{"case": "capsline_layer/15 &kp RS(Z)", "events": [["pressed", 7, 29, 32, 0], ["mods", 32], ["released", 7, 29, 32, 0], ["mods", 0]]}
+{"case": "capsline_layer/14 &kp RS(J)", "events": [["pressed", 7, 13, 32, 0], ["mods", 32], ["released", 7, 13, 32, 0], ["mods", 0]]}
+{"case": "capsline_layer/15 &kp RS(K)", "events": [["pressed", 7, 14, 32, 0], ["mods", 32], ["released", 7, 14, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/16 &mt LSFT RS(N)", "events": [["pressed", 7, 17, 32, 0], ["mods", 32], ["released", 7, 17, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/16 hold &mt LSFT RS(N)", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsline_layer/17 &mt LALT RS(E)", "events": [["pressed", 7, 8, 32, 0], ["mods", 32], ["released", 7, 8, 32, 0], ["mods", 0]]}
@@ -760,24 +752,22 @@
 {"case": "capsline_layer/18 hold &mt LCTL RS(A)", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsline_layer/19 &lt SHORTS RS(I)", "events": [["pressed", 7, 12, 32, 0], ["mods", 32], ["released", 7, 12, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/19 hold &lt SHORTS RS(I)", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
-{"case": "capsline_layer/20 &lt SHORTS RS(C)", "events": [["pressed", 7, 6, 32, 0], ["mods", 32], ["released", 7, 6, 32, 0], ["mods", 0]]}
-{"case": "capsline_layer/20 hold &lt SHORTS RS(C)", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "capsline_layer/20 &kp RS(V)", "events": [["pressed", 7, 25, 32, 0], ["mods", 32], ["released", 7, 25, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/21 &mt LS(LGUI) RS(F)", "events": [["pressed", 7, 9, 32, 0], ["mods", 32], ["released", 7, 9, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/21 hold &mt LS(LGUI) RS(F)", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "capsline_layer/22 &mt LS(LGUI) RS(M)", "events": [["pressed", 7, 16, 32, 0], ["mods", 32], ["released", 7, 16, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/22 hold &mt LS(LGUI) RS(M)", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "capsline_layer/23 &ht_magic_c LGUI 0", "events": [["pressed", 7, 11, 32, 0], ["mods", 32], ["released", 7, 11, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/23 hold &ht_magic_c LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "capsline_layer/24 &kp RS(V)", "events": [["pressed", 7, 25, 32, 0], ["mods", 32], ["released", 7, 25, 32, 0], ["mods", 0]]}
-{"case": "capsline_layer/25 &kp RS(J)", "events": [["pressed", 7, 13, 32, 0], ["mods", 32], ["released", 7, 13, 32, 0], ["mods", 0]]}
+{"case": "capsline_layer/24 &mc_sqo", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "capsline_layer/25 &kp RS(Z)", "events": [["pressed", 7, 29, 32, 0], ["mods", 32], ["released", 7, 29, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/26 &mt LGUI RS(B)", "events": [["pressed", 7, 5, 32, 0], ["mods", 32], ["released", 7, 5, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/26 hold &mt LGUI RS(B)", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsline_layer/27 &th_comma 0 0", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "capsline_layer/27 hold &th_comma 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 54, 0, 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "capsline_layer/28 &th_dot 0 0", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
 {"case": "capsline_layer/28 hold &th_dot 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 55, 0, 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "capsline_layer/29 &lt SHORTS RS(I)", "events": [["pressed", 7, 12, 32, 0], ["mods", 32], ["released", 7, 12, 32, 0], ["mods", 0]]}
-{"case": "capsline_layer/29 hold &lt SHORTS RS(I)", "events": [["layer", 12, 1, 0], ["layer", 12, 0, 0]]}
+{"case": "capsline_layer/29 &kp RS(Y)", "events": [["pressed", 7, 28, 32, 0], ["mods", 32], ["released", 7, 28, 32, 0], ["mods", 0]]}
 {"case": "capsline_layer/30 &trans", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "capsline_layer/31 &trans", "events": [["pressed", 7, 114, 0, 0], ["mods", 0], ["released", 7, 114, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "capsline_layer/32 &trans", "events": [["pressed", 7, 44, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
@@ -1141,12 +1131,12 @@
 {"case": "case_ccedil_layer/33 &trans", "events": [["layer", 14, 1, 0], ["mods", 0], ["mods", 0], ["layer", 14, 0, 0]]}
 {"case": "case_ccedil_layer/34 &trans", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "case_ccedil_layer/35 &none", "events": []}
-{"case": "secondary_alternate_repeat_layer/00 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/00 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/01 &trans", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/02 &trans", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/03 &trans", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/04 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/05 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/04 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/05 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/06 &trans", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/07 &trans", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/08 &trans", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -1155,22 +1145,22 @@
 {"case": "secondary_alternate_repeat_layer/11 &trans", "events": [["pressed", 7, 22, 0, 0], ["mods", 0], ["released", 7, 22, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/12 &trans", "events": [["pressed", 7, 23, 0, 0], ["mods", 0], ["released", 7, 23, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/13 &trans", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/14 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/15 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/14 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/15 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/16 &trans", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/17 &trans", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/18 &trans", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/19 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/20 &trans", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/20 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/21 &trans", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/22 &trans", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/23 &trans", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/24 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/25 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/24 &trans", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/25 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/26 &trans", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/27 &trans", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/28 &trans", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "secondary_alternate_repeat_layer/29 &trans", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
+{"case": "secondary_alternate_repeat_layer/29 &trans", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "secondary_alternate_repeat_layer/30 &trans", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "secondary_alternate_repeat_layer/31 &ht_alt_rep NAV 0", "events": []}
 {"case": "secondary_alternate_repeat_layer/31 hold &ht_alt_rep NAV 0", "events": [["layer", 22, 1, 0], ["layer", 22, 0, 0]]}
@@ -1399,8 +1389,8 @@
 {"case": "text_layer/01 &select_home", "events": [["pressed", 7, 74, 2, 0], ["mods", 2], ["released", 7, 74, 2, 0], ["mods", 0]]}
 {"case": "text_layer/02 &select_word", "events": [["pressed", 7, 80, 1, 0], ["mods", 1], ["released", 7, 80, 1, 0], ["mods", 0], ["pressed", 7, 79, 1, 0], ["mods", 1], ["released", 7, 79, 1, 0], ["mods", 0], ["pressed", 7, 80, 3, 0], ["mods", 3], ["released", 7, 80, 3, 0], ["mods", 0]]}
 {"case": "text_layer/03 &select_line", "events": [["pressed", 7, 74, 0, 0], ["mods", 0], ["released", 7, 74, 0, 0], ["mods", 0], ["pressed", 7, 74, 0, 0], ["mods", 0], ["released", 7, 74, 0, 0], ["mods", 0], ["pressed", 7, 77, 2, 0], ["mods", 2], ["released", 7, 77, 2, 0], ["mods", 0]]}
-{"case": "text_layer/04 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "text_layer/05 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "text_layer/04 &trans", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "text_layer/05 &trans", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "text_layer/06 &th_home_tab 0 0", "events": [["pressed", 7, 43, 0, 0], ["mods", 0], ["released", 7, 43, 0, 0], ["mods", 0]]}
 {"case": "text_layer/06 hold &th_home_tab 0 0", "events": [["pressed", 7, 74, 0, 0], ["mods", 0], ["released", 7, 74, 0, 0], ["mods", 0], ["pressed", 7, 43, 0, 0], ["mods", 0], ["released", 7, 43, 0, 0], ["mods", 0]]}
 {"case": "text_layer/07 &th_end_ent_vim 0 0", "events": [["pressed", 7, 40, 0, 0], ["mods", 0], ["released", 7, 40, 0, 0], ["mods", 0]]}
@@ -1411,8 +1401,8 @@
 {"case": "text_layer/11 &kp LCTL", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "text_layer/12 &kp LALT", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "text_layer/13 &kp LSFT", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "text_layer/14 &trans", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "text_layer/15 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "text_layer/14 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "text_layer/15 &trans", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "text_layer/16 &mc_prev_word", "events": [["pressed", 7, 80, 1, 0], ["mods", 1], ["released", 7, 80, 1, 0], ["mods", 0]]}
 {"case": "text_layer/17 &kp DOWN", "events": [["pressed", 7, 81, 0, 0], ["mods", 0], ["released", 7, 81, 0, 0], ["mods", 0]]}
 {"case": "text_layer/18 &kp UP", "events": [["pressed", 7, 82, 0, 0], ["mods", 0], ["released", 7, 82, 0, 0], ["mods", 0]]}
@@ -1421,8 +1411,8 @@
 {"case": "text_layer/21 &kp LS(LGUI)", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "text_layer/22 &kp LS(LGUI)", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "text_layer/23 &kp LGUI", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "text_layer/24 &trans", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "text_layer/25 &trans", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "text_layer/24 &trans", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "text_layer/25 &trans", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "text_layer/26 &mc_del_word", "events": [["pressed", 7, 76, 1, 0], ["mods", 1], ["released", 7, 76, 1, 0], ["mods", 0]]}
 {"case": "text_layer/27 &kp HOME", "events": [["pressed", 7, 74, 0, 0], ["mods", 0], ["released", 7, 74, 0, 0], ["mods", 0]]}
 {"case": "text_layer/28 &kp END", "events": [["pressed", 7, 77, 0, 0], ["mods", 0], ["released", 7, 77, 0, 0], ["mods", 0]]}
@@ -1511,12 +1501,12 @@
 {"case": "macros_layer/33 &none", "events": []}
 {"case": "macros_layer/34 &none", "events": []}
 {"case": "macros_layer/35 &none", "events": []}
-{"case": "held_base_layer/00 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/00 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/01 &kp G", "events": [["pressed", 7, 10, 0, 0], ["mods", 0], ["released", 7, 10, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/02 &kp D", "events": [["pressed", 7, 7, 0, 0], ["mods", 0], ["released", 7, 7, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/03 &kp L", "events": [["pressed", 7, 15, 0, 0], ["mods", 0], ["released", 7, 15, 0, 0], ["mods", 0]]}
-{"case": "held_base_layer/04 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
-{"case": "held_base_layer/05 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/04 &kp X", "events": [["pressed", 7, 27, 0, 0], ["mods", 0], ["released", 7, 27, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/05 &kp Q", "events": [["pressed", 7, 20, 0, 0], ["mods", 0], ["released", 7, 20, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/06 &kp P", "events": [["pressed", 7, 19, 0, 0], ["mods", 0], ["released", 7, 19, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/07 &kp O", "events": [["pressed", 7, 18, 0, 0], ["mods", 0], ["released", 7, 18, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/08 &kp U", "events": [["pressed", 7, 24, 0, 0], ["mods", 0], ["released", 7, 24, 0, 0], ["mods", 0]]}
@@ -1528,8 +1518,8 @@
 {"case": "held_base_layer/12 hold &mt LALT T", "events": [["pressed", 7, 226, 0, 0], ["mods", 4], ["mods", 4], ["released", 7, 226, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "held_base_layer/13 &mt LSFT R", "events": [["pressed", 7, 21, 0, 0], ["mods", 0], ["released", 7, 21, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/13 hold &mt LSFT R", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "held_base_layer/14 &kp W", "events": [["pressed", 7, 26, 0, 0], ["mods", 0], ["released", 7, 26, 0, 0], ["mods", 0]]}
-{"case": "held_base_layer/15 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/14 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/15 &kp K", "events": [["pressed", 7, 14, 0, 0], ["mods", 0], ["released", 7, 14, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/16 &mt LSFT N", "events": [["pressed", 7, 17, 0, 0], ["mods", 0], ["released", 7, 17, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/16 hold &mt LSFT N", "events": [["pressed", 7, 225, 0, 0], ["mods", 2], ["mods", 2], ["released", 7, 225, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "held_base_layer/17 &mt LALT E", "events": [["pressed", 7, 8, 0, 0], ["mods", 0], ["released", 7, 8, 0, 0], ["mods", 0]]}
@@ -1537,22 +1527,22 @@
 {"case": "held_base_layer/18 &mt LCTL A", "events": [["pressed", 7, 4, 0, 0], ["mods", 0], ["released", 7, 4, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/18 hold &mt LCTL A", "events": [["pressed", 7, 224, 0, 0], ["mods", 1], ["mods", 1], ["released", 7, 224, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "held_base_layer/19 &kp I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
-{"case": "held_base_layer/20 &kp C", "events": [["pressed", 7, 6, 0, 0], ["mods", 0], ["released", 7, 6, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/20 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/21 &mt LS(LGUI) F", "events": [["pressed", 7, 9, 0, 0], ["mods", 0], ["released", 7, 9, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/21 hold &mt LS(LGUI) F", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "held_base_layer/22 &mt LS(LGUI) M", "events": [["pressed", 7, 16, 0, 0], ["mods", 0], ["released", 7, 16, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/22 hold &mt LS(LGUI) M", "events": [["pressed", 7, 227, 0, 2], ["mods", 8], ["mods", 10], ["mods", 10], ["released", 7, 227, 0, 2], ["mods", 2], ["mods", 0], ["mods", 0]]}
 {"case": "held_base_layer/23 &ht_magic LGUI 0", "events": [["pressed", 7, 11, 0, 0], ["mods", 0], ["released", 7, 11, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/23 hold &ht_magic LGUI 0", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
-{"case": "held_base_layer/24 &kp V", "events": [["pressed", 7, 25, 0, 0], ["mods", 0], ["released", 7, 25, 0, 0], ["mods", 0]]}
-{"case": "held_base_layer/25 &kp J", "events": [["pressed", 7, 13, 0, 0], ["mods", 0], ["released", 7, 13, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/24 &mc_sqo", "events": [["pressed", 7, 52, 0, 0], ["mods", 0], ["released", 7, 52, 0, 0], ["mods", 0], ["pressed", 7, 44, 0, 0], ["mods", 0], ["released", 7, 44, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/25 &kp Z", "events": [["pressed", 7, 29, 0, 0], ["mods", 0], ["released", 7, 29, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/26 &mt LGUI B", "events": [["pressed", 7, 5, 0, 0], ["mods", 0], ["released", 7, 5, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/26 hold &mt LGUI B", "events": [["pressed", 7, 227, 0, 0], ["mods", 8], ["mods", 8], ["released", 7, 227, 0, 0], ["mods", 0], ["mods", 0]]}
 {"case": "held_base_layer/27 &th_comma 0 0", "events": [["pressed", 7, 54, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/27 hold &th_comma 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 54, 0, 0], ["mods", 0], ["released", 7, 54, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/28 &th_dot 0 0", "events": [["pressed", 7, 55, 0, 0], ["mods", 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/28 hold &th_dot 0 0", "events": [["pressed", 7, 79, 0, 0], ["mods", 0], ["released", 7, 79, 0, 0], ["mods", 0], ["pressed", 7, 55, 0, 0], ["mods", 0], ["released", 7, 55, 0, 0], ["mods", 0]]}
-{"case": "held_base_layer/29 &kp I", "events": [["pressed", 7, 12, 0, 0], ["mods", 0], ["released", 7, 12, 0, 0], ["mods", 0]]}
+{"case": "held_base_layer/29 &kp Y", "events": [["pressed", 7, 28, 0, 0], ["mods", 0], ["released", 7, 28, 0, 0], ["mods", 0]]}
 {"case": "held_base_layer/30 &mkp RCLK", "events": [["mouse", "buttons", "0x02"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"], ["mouse", "buttons", "0x00"], ["mouse", "scroll", "0/0"], ["mouse", "movement", "0/0"]]}
 {"case": "held_base_layer/31 &ht_repeat NAV 0", "events": [["mods", 0]]}
 {"case": "held_base_layer/31 hold &ht_repeat NAV 0", "events": [["layer", 22, 1, 0], ["layer", 22, 0, 0]]}

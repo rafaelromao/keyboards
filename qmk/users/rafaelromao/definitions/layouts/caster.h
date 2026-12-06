@@ -13,20 +13,18 @@
 
 // The 36 ZMK key positions, resolved to Caster keycodes for QMK's
 // combo_ref_from_layer(). Combos match by keycode, so every position a combo
-// names must have a keycode of its own here. The right bottom pinky is the one
-// key that would repeat the home-row I, so it carries a stand-in layer-tap
-// (LT_I_BOT below).
+// names must have a keycode of its own here. Extended Alpha 1 letters are direct.
 //
 //   LTP LTR LTM LTI LTC | RTC RTI RTM RTR RTP
 //   LHP LHR LHM LHI LHC | RHC RHI RHM RHR RHP
 //   LBP LBR LBM LBI LBC | RBC RBI RBM RBR RBP
 //           L2  L1  L0  | R0  R1  R2
-#define P_LTP KC_Q
+#define P_LTP KC_W
 #define P_LTR KC_G
 #define P_LTM KC_D
 #define P_LTI KC_L
-#define P_LTC KC_K
-#define P_RTC KC_X
+#define P_LTC KC_X
+#define P_RTC KC_Q
 #define P_RTI KC_P
 #define P_RTM KC_O
 #define P_RTR KC_U
@@ -36,23 +34,23 @@
 #define P_LHR HRM_S
 #define P_LHM HRM_T
 #define P_LHI HRM_R
-#define P_LHC KC_W
-#define P_RHC KC_Z
+#define P_LHC KC_J
+#define P_RHC KC_K
 #define P_RHI HRM_N
 #define P_RHM HRM_E
 #define P_RHR HRM_A
 #define P_RHP LT_I
 
-#define P_LBP LT_C
+#define P_LBP KC_V
 #define P_LBR HRM_F
 #define P_LBM HRM_M
 #define P_LBI MAGIC_KEY
-#define P_LBC KC_V
-#define P_RBC KC_J
+#define P_LBC MC_SQO
+#define P_RBC KC_Z
 #define P_RBI LGUI_T(KC_B)
 #define P_RBM TH(TH_COMMA)
 #define P_RBR TH(TH_DOT)
-#define P_RBP LT_I_BOT
+#define P_RBP KC_Y
 
 #define P_L2 MS_BTN2
 #define P_L1 L1_KEY
@@ -76,26 +74,22 @@
 // clang-format off
 
 // --- ALPHA1 ---------------------------------------------------------------
-#define ALPHA1_L1     KC_Q,        KC_G,         KC_D,           KC_L,           KC_K
-#define ALPHA1_R1     KC_X,        KC_P,         KC_O,           KC_U,           KC_SCLN
-#define ALPHA1_L2     LT_C,        HRM_S,        HRM_T,          HRM_R,          KC_W
-#define ALPHA1_R2     KC_Z,        HRM_N,        HRM_E,          HRM_A,          LT_I
-#define ALPHA1_L3     LT_C,        HRM_F,        HRM_M,          MAGIC_KEY,      KC_V
-#define ALPHA1_R3     KC_J,        LGUI_T(KC_B), TH(TH_COMMA),   TH(TH_DOT),     LT_I_BOT
+#define ALPHA1_L1     KC_W, KC_G, KC_D, KC_L, KC_X
+#define ALPHA1_R1     KC_Q, KC_P, KC_O, KC_U, KC_SCLN
+#define ALPHA1_L2     LT_C, HRM_S, HRM_T, HRM_R, KC_J
+#define ALPHA1_R2     KC_K, HRM_N, HRM_E, HRM_A, LT_I
+#define ALPHA1_L3     KC_V, HRM_F, HRM_M, MAGIC_KEY, MC_SQO
+#define ALPHA1_R3     KC_Z, LGUI_T(KC_B), TH(TH_COMMA), TH(TH_DOT), KC_Y
 #define ALPHA1_L4     MS_BTN2,     L1_KEY,       L0_KEY
 #define ALPHA1_R4     R0_KEY,      R1_KEY,       MS_BTN1
 
-// Pinkies. The bottom-right I is a stand-in layer-tap: LT(0, I) types I like
-// LT(_SHORTS, I), and taphold.c holds SHORTS for it (LAYOUT_HIGH_LAYER_CASES).
-#define LT_I_BOT LT(0, KC_I)
-
 // --- MEHS -----------------------------------------------------------------
-#define MEHS_L1       XXXXXXX,     MEH(KC_G),    MEH(KC_D),      MEH(KC_L),      XXXXXXX
-#define MEHS_R1       XXXXXXX,     MEH(KC_P),    MEH(KC_O),      MEH(KC_U),      XXXXXXX
-#define MEHS_L2       MEH(KC_C),   MEH(KC_S),    MEH(KC_T),      MEH(KC_R),      XXXXXXX
-#define MEHS_R2       XXXXXXX,     MEH(KC_N),    MEH(KC_E),      MEH(KC_A),      MEH(KC_I)
-#define MEHS_L3       MEH(KC_C),   MEH_MT(KC_F), MEH_MT(KC_M),   MEH_MT(KC_H),   XXXXXXX
-#define MEHS_R3       XXXXXXX,     MEH_MT(KC_B), MEH_MT(KC_COMM),MEH_MT(KC_DOT), MEH(KC_I)
+#define MEHS_L1       MEH(KC_W), MEH(KC_G), MEH(KC_D), MEH(KC_L), MEH(KC_X)
+#define MEHS_R1       MEH(KC_Q), MEH(KC_P), MEH(KC_O), MEH(KC_U), XXXXXXX
+#define MEHS_L2       MEH(KC_C), MEH(KC_S), MEH(KC_T), MEH(KC_R), MEH(KC_J)
+#define MEHS_R2       MEH(KC_K), MEH(KC_N), MEH(KC_E), MEH(KC_A), MEH(KC_I)
+#define MEHS_L3       MEH(KC_V), MEH_MT(KC_F), MEH_MT(KC_M), MEH_MT(KC_H), XXXXXXX
+#define MEHS_R3       MEH(KC_Z), MEH_MT(KC_B), MEH_MT(KC_COMM), MEH_MT(KC_DOT), MEH(KC_Y)
 #define MEHS_L4       XXXXXXX,     LT_CP_NAV,    MEH_MT(KC_SPC)
 #define MEHS_R4       MEH_MT(KC_ENT), LT_CP_MEDIA, XXXXXXX
 
@@ -123,10 +117,10 @@
 // --- BASE ------------------------------------------------------------------
 #define BASE_L1       ALPHA1_L1
 #define BASE_R1       ALPHA1_R1
-#define BASE_L2       KC_C,        HRM_S,        HRM_T,          HRM_R,          KC_W
-#define BASE_R2       KC_Z,        HRM_N,        HRM_E,          HRM_A,          KC_I
-#define BASE_L3       KC_C,        HRM_F,        HRM_M,          MAGIC_KEY,      KC_V
-#define BASE_R3       KC_J,        LGUI_T(KC_B), TH(TH_COMMA),   TH(TH_DOT),     KC_I
+#define BASE_L2       KC_C, HRM_S, HRM_T, HRM_R, KC_J
+#define BASE_R2       KC_K, HRM_N, HRM_E, HRM_A, KC_I
+#define BASE_L3       KC_V, HRM_F, HRM_M, MAGIC_KEY, MC_SQO
+#define BASE_R3       KC_Z, LGUI_T(KC_B), TH(TH_COMMA), TH(TH_DOT), KC_Y
 #define BASE_L4       ALPHA1_L4
 #define BASE_R4       ALPHA1_R4
 
@@ -168,7 +162,6 @@
 #    define LAYOUT_HIGH_LAYER_COLON
 #endif
 #define LAYOUT_HIGH_LAYER_CASES \
-    case LT_I_BOT: return _SHORTS; \
     case LT_FUN_SCLN: return _FUN; \
     LAYOUT_HIGH_LAYER_COLON
 
