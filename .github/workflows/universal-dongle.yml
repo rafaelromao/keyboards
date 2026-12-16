@@ -5,7 +5,9 @@ on:
     paths:
       - "firmware/universal-dongle/**"
       - "zmk/keyboards/rafaelromao/universal_dongle/**"
-      - "scripts/universal-dongle.sh"
+      - "scripts/universal-dongle*.sh"
+      - "Containerfile"
+      - "init.sh"
       - "scripts/b.sh"
       - ".github/workflows/universal-dongle.yml"
   push:
@@ -13,7 +15,9 @@ on:
     paths:
       - "firmware/universal-dongle/**"
       - "zmk/keyboards/rafaelromao/universal_dongle/**"
-      - "scripts/universal-dongle.sh"
+      - "scripts/universal-dongle*.sh"
+      - "Containerfile"
+      - "init.sh"
       - "scripts/b.sh"
       - ".github/workflows/universal-dongle.yml"
   workflow_dispatch:
@@ -31,11 +35,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover -s firmware/universal-dongle -v
-      - run: bash -n scripts/universal-dongle.sh && bash -n scripts/b.sh
-      - name: Compile patched firmware
-        env:
-          DONGLE_CONTAINER_ENGINE: docker
-        run: bash scripts/b.sh universal-dongle
+      - run: |
+          bash -n scripts/universal-dongle.sh
+          bash -n scripts/universal-dongle-build.sh
+          bash -n scripts/b.sh
+      - name: Build the repository toolchain image
+        # The Containerfile needs no repository files in its build context.
+        run: docker build -t keyboards-toolchain:ci - < Containerfile
+      - name: Compile patched firmware inside the regular build container
+        run: |
+          docker run --rm -v "$PWD:/workdir" -w /workdir \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e 'GIT_CONFIG_VALUE_0=*' \
+            keyboards-toolchain:ci bash -ic 'b u'
       - uses: actions/upload-artifact@v4
         with:
           name: universal-dongle

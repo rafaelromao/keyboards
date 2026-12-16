@@ -11,40 +11,24 @@ artifact="$artifact_dir/universal-dongle.uf2"
 
 usage() {
     cat <<'HELP'
-Usage: scripts/universal-dongle.sh [--source]
+Usage: b universal-dongle|u [-p] [-v] [--source]
 Build the patched nRF52840 SuperMini receiver from pinned upstream source.
-Run on a host with Podman or Docker (not inside the ZMK container).
+Run inside the repository's existing ./init.sh build container.
+  -p, -v          Accepted for consistency; upstream always builds pristine and verbose.
   --source        Alias for the default source build.
   -h, --help      Show this help.
 Output: build/artifacts/universal-dongle.uf2
 HELP
 }
 
-if (( $# > 0 )); then
+while (( $# > 0 )); do
     case "$1" in
-        --source) ;;
+        --source|-p|-v) ;;
         -h|--help) usage; exit 0 ;;
         *) usage >&2; exit 2 ;;
     esac
     shift
-fi
-if (( $# != 0 )); then
-    usage >&2
-    exit 2
-fi
-
-engine="${DONGLE_CONTAINER_ENGINE:-}"
-if [[ -z "$engine" ]]; then
-    if command -v podman >/dev/null 2>&1; then
-        engine=podman
-    else
-        engine=docker
-    fi
-fi
-if [[ "$engine" != podman && "$engine" != docker ]] || ! command -v "$engine" >/dev/null 2>&1; then
-    echo "Source build requires Podman or Docker on the host." >&2
-    exit 1
-fi
+done
 
 # Keep NCS and its Zephyr version isolated from the existing ZMK toolchain.
 src="$root/build/universal-dongle/source"
@@ -91,17 +75,9 @@ git -C "$src" apply "$patch"
 patched=true
 cp "$firmware/pairing_window.h" "$header"
 
-mount="$src:/workdir/project"
-container_args=()
-if [[ "$engine" == podman ]]; then
-    container_args+=(--userns=keep-id)
-    mount+=:Z
-fi
 built="$src/firmware-bluetooth/artifacts/$UPSTREAM_ASSET"
 rm -f "$built"
-"$engine" run --rm "${container_args[@]}" -v "$mount" \
-    -w /workdir/project/firmware-bluetooth "$UPSTREAM_BUILD_IMAGE" \
-    ./build.sh nice_nano
+"$root/scripts/universal-dongle-build.sh" "$src/firmware-bluetooth"
 cp "$built" "$tmp"
 python3 "$firmware/verify_uf2.py" "$tmp"
 

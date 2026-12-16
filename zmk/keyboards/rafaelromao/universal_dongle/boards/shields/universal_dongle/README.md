@@ -45,16 +45,20 @@ according to connections. A SuperMini without a visible status LED still works.
 
 Use the verified **reset-pairing** UF2 from the
 [Universal BLE HID dongle Actions workflow](https://github.com/rafaelromao/keyboards/actions/workflows/universal-dongle.yml),
-or build from source on the **host** (not inside the ZMK build container):
+or build from source using the repository's regular interactive build container:
 
 ```sh
-./scripts/universal-dongle.sh
-# Equivalent from the repository root:
-bash scripts/b.sh universal-dongle
+./init.sh
+# Inside the existing build container:
+b u
+# Equivalent:
+b universal-dongle
 ```
 
-Requirements: Git, Python 3.10+, Podman or Docker, network access to fetch the
-pinned SDK and container image. The output is:
+No nested container or new container image is needed. The first build fetches
+the pinned NCS workspace, an isolated Python 3.12 environment, and Zephyr SDK
+1.0.1 (ARM toolchain only); subsequent builds reuse them. Normal ZMK and QMK
+builds retain their existing toolchains. The output is:
 
 ```text
 build/artifacts/universal-dongle.uf2
@@ -65,8 +69,10 @@ contains the pinned upstream revision and MIT license, a small patch and tested
 pairing policy. The build checks out that pinned source, applies the patch,
 builds upstream's nice_nano target using NCS v3.4.2, validates UF2 blocks and
 application flash addresses, and restores the upstream checkout. The independent
-SDK/build cache is under `build/universal-dongle/source`; delete it if an initial
-checkout was interrupted or a patch-version change leaves stale local changes.
+source/build cache is under `build/universal-dongle/source`, and the isolated
+toolchain is under `build/universal-dongle/toolchain`. Delete the relevant cache
+if it becomes corrupted or the repository is moved to a different path. The
+application is always rebuilt pristine; `b u -p -v` is also accepted.
 Source builds are revision-pinned, not promised to be bit-identical.
 
 Unmodified upstream or previously downloaded stock firmware does **not** support

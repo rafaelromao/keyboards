@@ -1,4 +1,4 @@
-"""Exercise the firmware entrypoint with an isolated Git repo and fake container."""
+"""Exercise the firmware entrypoint with an isolated Git repo and fake in-container compiler."""
 
 import os
 from pathlib import Path
@@ -26,7 +26,7 @@ class PackageTest(unittest.TestCase):
         for file in ["verify_uf2.py", "pairing_window.h"]:
             shutil.copy2(ROOT / "firmware/universal-dongle" / file, self.firmware)
         # Build a tiny upstream fixture. The real script must apply a real Git
-        # patch and copy the header before invoking the fake container.
+        # patch and copy the header before invoking the fake in-container compiler.
         upstream = self.root / "upstream.git"
         upstream.mkdir()
         (upstream / "firmware-bluetooth/src").mkdir(parents=True)
@@ -45,31 +45,30 @@ class PackageTest(unittest.TestCase):
             f"UPSTREAM_REPO={self.root / 'upstream'}\n"
             f"UPSTREAM_COMMIT={sha}\n"
             "UPSTREAM_ASSET=remapper_nice_nano.uf2\n"
-            "UPSTREAM_BUILD_IMAGE=test\n"
         )
         self.data = block()
         self.fixture = self.root / "fixture.uf2"
         self.fixture.write_bytes(self.data)
+        # Stub only the expensive SDK compilation. A regression that tries
+        # Docker or Podman from inside the container must fail the test.
+        helper = self.root / "scripts/universal-dongle-build.sh"
+        helper.write_text(
+            '#!/bin/bash\nset -euo pipefail\n'
+            'cd "$1"\n'
+            'grep -qx patched src/main.cc\n'
+            'test -f src/pairing_window.h\n'
+            'mkdir -p artifacts\n'
+            'cp "$UF2_FIXTURE" artifacts/remapper_nice_nano.uf2\n'
+        )
+        helper.chmod(0o755)
         bin_dir = self.root / "bin"
         bin_dir.mkdir()
-        engine = bin_dir / "docker"
-        engine.write_text(
-            '#!/bin/bash\nset -euo pipefail\n'
-            'while (( $# )); do\n'
-            '  if [[ "$1" == -v ]]; then\n'
-            '    src="${2%%:/workdir/project*}"\n'
-            '    grep -qx patched "$src/firmware-bluetooth/src/main.cc"\n'
-            '    test -f "$src/firmware-bluetooth/src/pairing_window.h"\n'
-            '    mkdir -p "$src/firmware-bluetooth/artifacts"\n'
-            '    cp "$UF2_FIXTURE" "$src/firmware-bluetooth/artifacts/remapper_nice_nano.uf2"\n'
-            '    exit 0\n'
-            '  fi\n'
-            '  shift\n'
-            'done\nexit 1\n'
-        )
-        engine.chmod(0o755)
+        for name in ("docker", "podman"):
+            engine = bin_dir / name
+            engine.write_text('#!/bin/bash\necho "Nested container runtime called" >&2\nexit 99\n')
+            engine.chmod(0o755)
         self.env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}",
-                        UF2_FIXTURE=str(self.fixture), DONGLE_CONTAINER_ENGINE="docker")
+                        UF2_FIXTURE=str(self.fixture))
         self.artifact = self.root / "build/artifacts/universal-dongle.uf2"
         self.source = self.root / "build/universal-dongle/source"
 
@@ -80,9 +79,9 @@ class PackageTest(unittest.TestCase):
             check=True, text=True,
         ).stdout
 
-    def run_target(self, *args):
+    def run_target(self, *args, target="universal-dongle"):
         return subprocess.run(
-            ["bash", "scripts/b.sh", "universal-dongle", *args],
+            ["bash", "scripts/b.sh", target, *args],
             cwd=self.root, env=self.env, capture_output=True, text=True,
         )
 
@@ -91,8 +90,9 @@ class PackageTest(unittest.TestCase):
         self.assertFalse((self.source / "firmware-bluetooth/src/pairing_window.h").exists())
 
     def test_build_entrypoint_publishes_patched_image_and_reuses_cache(self):
-        for args in [(), ("--source",)]:
-            result = self.run_target(*args)
+        for target, args in [("universal-dongle", ()), ("u", ()),
+                             ("u", ("-p", "-v")), ("universal-dongle", ("--source",))]:
+            result = self.run_target(*args, target=target)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(self.artifact.read_bytes(), self.data)
             self.assert_clean_source()
