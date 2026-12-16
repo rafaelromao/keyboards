@@ -1,0 +1,61 @@
+name: Universal BLE HID dongle
+
+on:
+  pull_request:
+    paths:
+      - "firmware/universal-dongle/**"
+      - "scripts/universal-dongle.sh"
+      - "scripts/b.sh"
+      - ".github/workflows/universal-dongle.yml"
+  push:
+    branches: [main]
+    paths:
+      - "firmware/universal-dongle/**"
+      - "scripts/universal-dongle.sh"
+      - "scripts/b.sh"
+      - ".github/workflows/universal-dongle.yml"
+  workflow_dispatch:
+    inputs:
+      build_from_source:
+        description: "Also compile the pinned firmware using its upstream SDK"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s firmware/universal-dongle -v
+      - run: bash -n scripts/universal-dongle.sh && bash -n scripts/b.sh
+      - run: bash scripts/b.sh universal-dongle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-dongle-supermini
+          path: |
+            build/artifacts/universal-dongle-supermini.uf2
+            firmware/universal-dongle/LICENSE.hid-remapper
+            firmware/universal-dongle/upstream.env
+          if-no-files-found: error
+
+  compile:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_from_source
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/universal-dongle.sh --source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-dongle-supermini-source-build
+          path: |
+            build/artifacts/universal-dongle-supermini.uf2
+            firmware/universal-dongle/LICENSE.hid-remapper
+            firmware/universal-dongle/upstream.env
+          if-no-files-found: error
