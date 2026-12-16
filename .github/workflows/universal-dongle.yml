@@ -41,7 +41,11 @@ jobs:
           bash -n scripts/b.sh
       - name: Build the repository toolchain image
         # The Containerfile needs no repository files in its build context.
-        run: docker build -t keyboards-toolchain:ci - < Containerfile
+        # Public runners may be throttled by Docker Hub; use its Ubuntu
+        # image via Google's public pull-through cache.
+        run: |
+          docker build --build-arg UBUNTU_BASE_IMAGE=mirror.gcr.io/library/ubuntu:22.04 \
+            -t keyboards-toolchain:ci - < Containerfile
       - name: Compile patched firmware inside the regular build container
         run: |
           docker run --rm -v "$PWD:/workdir" -w /workdir \
