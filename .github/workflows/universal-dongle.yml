@@ -38,9 +38,9 @@ jobs:
         run: bash scripts/b.sh universal-dongle
       - uses: actions/upload-artifact@v4
         with:
-          name: universal-dongle-supermini-reset-pairing
+          name: universal-dongle
           path: |
-            build/artifacts/universal-dongle-supermini-reset-pairing.uf2
+            build/artifacts/universal-dongle.uf2
             firmware/universal-dongle/LICENSE.hid-remapper
             firmware/universal-dongle/upstream.env
             firmware/universal-dongle/patches/0001-reset-button-pairing.patch

@@ -70,7 +70,7 @@ class PackageTest(unittest.TestCase):
         engine.chmod(0o755)
         self.env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}",
                         UF2_FIXTURE=str(self.fixture), DONGLE_CONTAINER_ENGINE="docker")
-        self.artifact = self.root / "build/artifacts/universal-dongle-supermini-reset-pairing.uf2"
+        self.artifact = self.root / "build/artifacts/universal-dongle.uf2"
         self.source = self.root / "build/universal-dongle/source"
 
     @staticmethod

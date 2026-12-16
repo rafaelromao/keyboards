@@ -57,7 +57,7 @@ Requirements: Git, Python 3.10+, Podman or Docker, network access to fetch the
 pinned SDK and container image. The output is:
 
 ```text
-build/artifacts/universal-dongle-supermini-reset-pairing.uf2
+build/artifacts/universal-dongle.uf2
 ```
 
 The [firmware directory](../../../../../../../firmware/universal-dongle/)
@@ -69,9 +69,9 @@ SDK/build cache is under `build/universal-dongle/source`; delete it if an initia
 checkout was interrupted or a patch-version change leaves stale local changes.
 Source builds are revision-pinned, not promised to be bit-identical.
 
-The older unmodified `universal-dongle-supermini.uf2` or the upstream release
-asset does **not** support reset-button pairing. Use only the new
-`-reset-pairing.uf2` image for this implementation. Existing ZMK firmware
+Unmodified upstream or previously downloaded stock firmware does **not** support
+reset-button pairing. Use the patched `universal-dongle.uf2`
+image for this implementation. Existing ZMK firmware
 builds and `b all` remain unchanged.
 
 ## Flash and pair without the browser
@@ -81,7 +81,7 @@ builds and `b all` remain unchanged.
    This intentionally clears previous ZMK bonds; keep the original matching
    dongle firmware for rollback.
 2. Double-press reset quickly to enter the existing UF2 bootloader. Copy
-   `universal-dongle-supermini-reset-pairing.uf2` to the mounted volume, not
+   `universal-dongle.uf2` to the mounted volume, not
    a SoftDevice, bootloader, or full-chip image.
 3. Power the receiver via USB. On the standalone ZMK keyboard choose an unused
    Bluetooth profile (`&bt BT_SEL n`; use `&bt BT_CLR` to clear that profile

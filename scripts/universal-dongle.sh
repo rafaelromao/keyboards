@@ -7,7 +7,7 @@ firmware="$root/firmware/universal-dongle"
 # shellcheck source=../firmware/universal-dongle/upstream.env
 source "$firmware/upstream.env"
 artifact_dir="$root/build/artifacts"
-artifact="$artifact_dir/universal-dongle-supermini-reset-pairing.uf2"
+artifact="$artifact_dir/universal-dongle.uf2"
 
 usage() {
     cat <<'HELP'
@@ -16,7 +16,7 @@ Build the patched nRF52840 SuperMini receiver from pinned upstream source.
 Run on a host with Podman or Docker (not inside the ZMK container).
   --source        Alias for the default source build.
   -h, --help      Show this help.
-Output: build/artifacts/universal-dongle-supermini-reset-pairing.uf2
+Output: build/artifacts/universal-dongle.uf2
 HELP
 }
 
