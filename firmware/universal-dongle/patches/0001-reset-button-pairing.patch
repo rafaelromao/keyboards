@@ -1,0 +1,318 @@
+diff --git a/firmware-bluetooth/prj.conf b/firmware-bluetooth/prj.conf
+index 750a149..574a857 100644
+--- a/firmware-bluetooth/prj.conf
++++ b/firmware-bluetooth/prj.conf
+@@ -50,7 +50,10 @@ CONFIG_BT_PRIVACY=y
+ CONFIG_BT_SETTINGS=y
+ CONFIG_BT_MAX_CONN=8
+ CONFIG_BT_MAX_PAIRED=32
+-CONFIG_BT_KEYS_OVERWRITE_OLDEST=y
++# Never evict an existing keyboard bond during enrollment.
++CONFIG_BT_KEYS_OVERWRITE_OLDEST=n
++CONFIG_BT_SMP_APP_PAIRING_ACCEPT=y
++CONFIG_HWINFO=y
+ CONFIG_BT_GATT_DM_MAX_ATTRS=100
+ CONFIG_BT_HOGP_REPORTS_MAX=32
+ CONFIG_BT_DEVICE_NAME="HID Remapper Bluetooth"
+diff --git a/firmware-bluetooth/src/main.cc b/firmware-bluetooth/src/main.cc
+index 1a23550..1119618 100644
+--- a/firmware-bluetooth/src/main.cc
++++ b/firmware-bluetooth/src/main.cc
+@@ -10,6 +10,7 @@
+ #include <zephyr/bluetooth/hci.h>
+ #include <zephyr/bluetooth/uuid.h>
+ #include <zephyr/drivers/gpio.h>
++#include <zephyr/drivers/hwinfo.h>
+ #include <zephyr/drivers/retained_mem.h>
+ #include <zephyr/drivers/usb/udc.h>
+ #include <zephyr/kernel.h>
+@@ -26,6 +27,7 @@
+ #include "descriptor_parser.h"
+ #include "globals.h"
+ #include "our_descriptor.h"
++#include "pairing_window.h"
+ #include "platform.h"
+ #include "remapper.h"
+ 
+@@ -127,7 +129,37 @@ static const struct gpio_dt_spec led0 = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
+ static const struct gpio_dt_spec led1 = GPIO_DT_SPEC_GET(LED1_NODE, gpios);
+ 
+ static bool scanning = false;
+-static bool peers_only = true;
++static bool scanning_for_new = false;
++static struct k_spinlock pairing_lock;
++static PairingWindow pairing;
++
++// BLE callbacks and the scan workqueue both access the enrollment state.
++template <typename Fn>
++static auto with_pairing(Fn fn) {
++    auto key = k_spin_lock(&pairing_lock);
++    auto result = fn(pairing, k_uptime_get());
++    k_spin_unlock(&pairing_lock, key);
++    return result;
++}
++
++static bool pairing_active() {
++    return with_pairing([](PairingWindow& window, int64_t now) { return window.active(now); });
++}
++
++static bool bonded_peer(struct bt_conn* conn) {
++    return bt_le_bond_exists(BT_ID_DEFAULT, bt_conn_get_dst(conn));
++}
++
++static bool reset_button_pressed() {
++    uint32_t cause = 0;
++    int read_err = hwinfo_get_reset_cause(&cause);
++    int clear_err = hwinfo_clear_reset_cause();
++    if (read_err || clear_err) {
++        LOG_WRN("cannot read/clear reset cause; use WebHID pairing");
++        return false;
++    }
++    return (cause & RESET_PIN) != 0;
++}
+ 
+ static struct bt_le_conn_param* conn_param = BT_LE_CONN_PARAM(6, 6, 44, 400);
+ 
+@@ -193,7 +225,7 @@ static void scan_start() {
+     // Some devices (e.g. the Stadia controller) only have the HID service UUID
+     // in the scan response, so we need active scanning to see it. Bonded peers
+     // are matched by address, so passive scanning is enough for them.
+-    if (CHK(bt_scan_start(peers_only ? BT_SCAN_TYPE_SCAN_PASSIVE : BT_SCAN_TYPE_SCAN_ACTIVE))) {
++    if (CHK(bt_scan_start(scanning_for_new ? BT_SCAN_TYPE_SCAN_ACTIVE : BT_SCAN_TYPE_SCAN_PASSIVE))) {
+         LOG_DBG("Scanning started.");
+         scanning = true;
+     }
+@@ -203,7 +235,7 @@ static void scan_stop() {
+     if (CHK(bt_scan_stop())) {
+         LOG_DBG("Scanning stopped.");
+         scanning = false;
+-        set_led_mode(LedMode::BLINK);
++        set_led_mode(pairing_active() ? LedMode::ON : LedMode::BLINK);
+     }
+ }
+ 
+@@ -238,22 +270,18 @@ static bool scan_setup_filters() {
+ 
+     int conn_count = count_connections();
+ 
+-    uint8_t filter_mode;
+-
+-    // When reconnecting, some devices (e.g. the Stadia controller) advertise
+-    // with no data at all for a while, so we don't require the HID service
+-    // UUID from bonded peers, the address is enough.
+-    if (peers_only && (bonded_count > 0)) {
+-        if (conn_count == bonded_count) {
+-            LOG_DBG("all bonded peers connected, not scanning");
+-            return false;
+-        }
+-        filter_mode = BT_SCAN_ADDR_FILTER;
+-        LOG_DBG("scanning for bonded peers only");
+-    } else {
+-        filter_mode = BT_SCAN_UUID_FILTER;
+-        LOG_DBG("scanning for new peers");
+-        peers_only = false;
++    // Known keyboards remain eligible throughout enrollment. A candidate gets
++    // exclusive permission to initiate SMP; other bonded devices can reconnect.
++    scanning_for_new = with_pairing([](PairingWindow& window, int64_t now) {
++        return window.discover_new(now);
++    });
++    if (conn_count >= CONFIG_BT_MAX_CONN ||
++        (!scanning_for_new && (bonded_count == 0 || conn_count >= bonded_count))) {
++        return false;
++    }
++    uint8_t filter_mode = bonded_count > 0 ? BT_SCAN_ADDR_FILTER : 0;
++    if (scanning_for_new) {
++        filter_mode |= BT_SCAN_UUID_FILTER;
+     }
+ 
+     if (!CHK(bt_scan_filter_enable(filter_mode, false))) {
+@@ -269,13 +297,26 @@ static void scan_start_work_fn(struct k_work* work) {
+     }
+     if (scan_setup_filters()) {
+         scan_start();
+-        set_led_mode(peers_only ? LedMode::BLINK : LedMode::ON);
+-    } else {
+-        set_led_mode(LedMode::BLINK);
+     }
++    set_led_mode(pairing_active() ? LedMode::ON : LedMode::BLINK);
+ }
+ static K_WORK_DELAYABLE_DEFINE(scan_start_work, scan_start_work_fn);
+ 
++static void pairing_timeout_fn(struct k_work* work);
++static K_WORK_DELAYABLE_DEFINE(pairing_timeout_work, pairing_timeout_fn);
++
++static void pairing_timeout_fn(struct k_work* work) {
++    auto remaining = with_pairing([](PairingWindow& window, int64_t now) {
++        return window.remaining(now);
++    });
++    if (remaining > 0) {
++        // A previous timeout may be executing while a new window is opened.
++        k_work_reschedule(&pairing_timeout_work, K_MSEC(remaining));
++        return;
++    }
++    k_work_reschedule(&scan_start_work, K_NO_WAIT);
++}
++
+ static void scan_stop_work_fn(struct k_work* work) {
+     scan_stop();
+     k_work_reschedule(&scan_start_work, K_MSEC(SCAN_DELAY_MS));
+@@ -287,13 +328,17 @@ static void disconnect_conn(struct bt_conn* conn, void* data) {
+ }
+ 
+ static void clear_bonds_work_fn(struct k_work* work) {
++    with_pairing([](PairingWindow& window, int64_t) { window.close(); return true; });
++    k_work_cancel_delayable(&pairing_timeout_work);
+     if (CHK(bt_unpair(BT_ID_DEFAULT, &BT_ADDR_LE_ANY_))) {
+         LOG_INF("Bonds cleared.");
+     } else {
+         return;
+     }
+ 
+-    scan_stop();
++    if (scanning) {
++        scan_stop();
++    }
+     bt_conn_foreach(BT_CONN_TYPE_LE, disconnect_conn, NULL);
+     k_work_reschedule(&scan_start_work, K_MSEC(SCAN_DELAY_MS));
+ }
+@@ -320,7 +365,8 @@ static void scan_filter_no_match(struct bt_scan_device_info* device_info, bool c
+     struct bt_conn* conn;
+     char addr[BT_ADDR_LE_STR_LEN];
+ 
+-    if (device_info->recv_info->adv_type == BT_GAP_ADV_TYPE_ADV_DIRECT_IND) {
++    if (device_info->recv_info->adv_type == BT_GAP_ADV_TYPE_ADV_DIRECT_IND &&
++        connectable && bt_le_bond_exists(BT_ID_DEFAULT, device_info->recv_info->addr)) {
+         bt_addr_le_to_str(device_info->recv_info->addr, addr, sizeof(addr));
+         LOG_INF("Direct advertising received from %s", addr);
+         scan_stop();  // XXX
+@@ -587,7 +633,7 @@ static void connected(struct bt_conn* conn, uint8_t conn_err) {
+ 
+     scanning = false;
+     count_connections();
+-    set_led_mode(LedMode::BLINK);
++    set_led_mode(pairing_active() ? LedMode::ON : LedMode::BLINK);
+ 
+     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+ 
+@@ -600,7 +646,14 @@ static void connected(struct bt_conn* conn, uint8_t conn_err) {
+ 
+     LOG_INF("%s", addr);
+ 
+-    CHK(bt_conn_set_security(conn, BT_SECURITY_L2));
++    const bool bonded = bonded_peer(conn);
++    const int index = bt_conn_index(conn);
++    const bool allowed = with_pairing([&](PairingWindow& window, int64_t now) {
++        return window.connect(now, index, bonded);
++    });
++    if (!allowed || !CHK(bt_conn_set_security(conn, BT_SECURITY_L2))) {
++        CHK(bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN));
++    }
+ }
+ 
+ static void disconnected(struct bt_conn* conn, uint8_t reason) {
+@@ -611,6 +664,7 @@ static void disconnected(struct bt_conn* conn, uint8_t reason) {
+     LOG_INF("%s (reason=%u)", addr, reason);
+ 
+     uint8_t conn_idx = bt_conn_index(conn);
++    with_pairing([&](PairingWindow& window, int64_t) { window.release(conn_idx); return true; });
+ 
+     discovery_started[conn_idx] = false;
+ 
+@@ -631,9 +685,15 @@ static void security_changed(struct bt_conn* conn, bt_security_t level, enum bt_
+ 
+     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+ 
+-    if (!err) {
++    if (!err && level >= BT_SECURITY_L2) {
+         LOG_INF("%s, level=%u.", addr, level);
+-        peers_only = true;
++        if (bonded_peer(conn)) {
++            const int index = bt_conn_index(conn);
++            with_pairing([&](PairingWindow& window, int64_t) {
++                window.recognize_existing(index);
++                return true;
++            });
++        }
+         // Some devices (e.g. the Stadia controller) refresh the encryption
+         // right after reconnecting, so we get here twice. Discovering again
+         // would reassign the HOGP handles, which frees the reports without
+@@ -645,6 +705,7 @@ static void security_changed(struct bt_conn* conn, bt_security_t level, enum bt_
+         }
+     } else {
+         LOG_ERR("security failed: %s, level=%u, err=%d", addr, level, err);
++        CHK(bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN));
+     }
+ }
+ 
+@@ -798,7 +859,25 @@ static void auth_cancel(struct bt_conn* conn) {
+     LOG_WRN("%s", addr);
+ }
+ 
++static enum bt_security_err pairing_accept(struct bt_conn* conn, const struct bt_conn_pairing_feat* const feat) {
++    const int index = bt_conn_index(conn);
++    bool allowed = with_pairing([&](PairingWindow& window, int64_t now) {
++        return window.authorize(now, index);
++    });
++    return allowed ? BT_SECURITY_ERR_SUCCESS : BT_SECURITY_ERR_PAIR_NOT_ALLOWED;
++}
++
+ static void pairing_complete(struct bt_conn* conn, bool bonded) {
++    const int index = bt_conn_index(conn);
++    bool closed = with_pairing([&](PairingWindow& window, int64_t) {
++        return window.complete(index, bonded);
++    });
++    if (closed) {
++        k_work_reschedule(&scan_start_work, K_NO_WAIT);
++    }
++    if (!bonded) {
++        CHK(bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN));
++    }
+     char addr[BT_ADDR_LE_STR_LEN];
+     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+     LOG_INF("%s, bonded=%d", addr, bonded);
+@@ -808,9 +887,12 @@ static void pairing_failed(struct bt_conn* conn, enum bt_security_err reason) {
+     char addr[BT_ADDR_LE_STR_LEN];
+     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+     LOG_ERR("%s, reason %d", addr, reason);
++    // Release the candidate in disconnected(), not before the old link closes.
++    CHK(bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN));
+ }
+ 
+ static struct bt_conn_auth_cb conn_auth_callbacks = {
++    .pairing_accept = pairing_accept,
+     .cancel = auth_cancel,
+ };
+ 
+@@ -1150,8 +1232,9 @@ void flash_b_side() {
+ }
+ 
+ void pair_new_device() {
+-    peers_only = false;
+-    k_work_reschedule(&scan_start_work, K_MSEC(SCAN_DELAY_MS));
++    with_pairing([](PairingWindow& window, int64_t now) { window.open(now); return true; });
++    k_work_reschedule(&pairing_timeout_work, K_MSEC(PairingWindow::duration_ms));
++    k_work_reschedule(&scan_start_work, K_NO_WAIT);
+ }
+ 
+ void clear_bonds() {
+@@ -1196,6 +1279,7 @@ void set_gpio_inout_masks(uint32_t in_mask, uint32_t out_mask) {
+ }
+ 
+ int main() {
++    const bool pair_on_start = reset_button_pressed();
+     LOG_INF("HID Remapper Bluetooth");
+ 
+     my_mutexes_init();
+@@ -1211,7 +1295,11 @@ int main() {
+     parse_our_descriptor();
+     set_mapping_from_config();
+ 
+-    k_work_reschedule(&scan_start_work, K_MSEC(SCAN_DELAY_MS));
++    if (pair_on_start) {
++        pair_new_device();
++    } else {
++        k_work_reschedule(&scan_start_work, K_MSEC(SCAN_DELAY_MS));
++    }
+ 
+     struct report_type incoming_report;
+     struct descriptor_type incoming_descriptor;
