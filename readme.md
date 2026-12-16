@@ -117,17 +117,6 @@ b wd # builds the left side of the wired diamond keyboard, equivalent to the com
 zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk
 ```
 
-## Universal BLE HID dongle
-
-A standalone, headless receiver for multiple BLE keyboards and pointing
-devices on the nice!nano-compatible nRF52840 SuperMini. Unlike native ZMK
-dongles, it leaves each keyboard's central, keymap and host profiles on the
-keyboard. Use `b universal-dongle` to package its pinned UF2 or run
-`scripts/universal-dongle.sh --source` on the host to rebuild from source.
-
-See the [universal dongle guide](firmware/universal-dongle/README.md) for
-flashing, pairing, standalone keyboard roles, and limitations.
-
 ## Diagram
 
 The diagrams for my keymap were created using [Keymap Drawer](https://github.com/caksoylar/keymap-drawer).

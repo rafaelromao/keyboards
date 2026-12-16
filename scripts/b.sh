@@ -177,7 +177,7 @@ if [[ -z "${1:-}" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "zmk.sh script (ZMK boards) or qmk-build.sh script (QMK boards) with the"
     echo "correct parameters."
     echo "Additional arguments are passed to zmk.sh; the QMK boards only take -p."
-    echo "universal-dongle is an independent BLE HID receiver (optional --source on host)."
+    echo "universal-dongle builds a standalone BLE HID receiver (run on host with Podman/Docker)."
     echo
     echo "Available keyboards: all, reset, rommana, wired_rommana, diamond, wired_diamond, choc_diamond, prisma, prisma-dongle, prisma-dongle-oled, prisma-trackball, prisma-trackpad, prisma-trackball-standalone, prisma-trackpad-standalone, zen, dilemma, dilemma-dongle, universal-dongle, bm40, xd75"
     echo
