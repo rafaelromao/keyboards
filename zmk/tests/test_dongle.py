@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 DILEMMA = ROOT / "zmk/keyboards/bastardkb/dilemma/boards/shields/dilemma"
+CHOC_DIAMOND = ROOT / "zmk/keyboards/rafaelromao/choc_diamond/boards/shields/choc_diamond"
 
 
 class DongleTests(unittest.TestCase):
@@ -59,6 +60,53 @@ class DongleTests(unittest.TestCase):
             ["bastardkb/dilemma", "pl"],
             ["bastardkb/dilemma", "cd"],
         ])
+
+    def test_choc_diamond_aliases_build_right_central(self):
+        for alias in ("c", "cd", "choc_diamond"):
+            with self.subTest(alias=alias):
+                self.assertEqual(self.builds(alias, "-p"), [
+                    ["rafaelromao/choc_diamond", "cr", "-p"],
+                ])
+
+    def test_complete_choc_diamond_keeps_peripherals_and_native_dongle(self):
+        builds = self.builds("c", "-c", "-p")
+        self.assertEqual([build[:2] for build in builds], [
+            ["rafaelromao/choc_diamond", "cr"],
+            ["rafaelromao/choc_diamond", "pr"],
+            ["rafaelromao/choc_diamond", "pl"],
+            ["rafaelromao/choc_diamond", "cd"],
+        ])
+        self.assertTrue(all(build[-1] == "-p" for build in builds))
+        self.assertIn("dongle_display", builds[-1])
+        self.assertIn("/display-module", builds[-1])
+
+    def test_choc_diamond_right_central_shield_roles_and_clock(self):
+        shield = (CHOC_DIAMOND / "Kconfig.shield").read_text()
+        self.assertIn("config SHIELD_CHOC_DIAMOND_CENTRAL_RIGHT", shield)
+        self.assertIn("shields_list_contains,choc_diamond_central_right", shield)
+        defaults = (CHOC_DIAMOND / "Kconfig.defconfig").read_text()
+        central_guard = defaults.split("config ZMK_SPLIT_ROLE_CENTRAL", 1)[0]
+        self.assertIn("SHIELD_CHOC_DIAMOND_CENTRAL_RIGHT", central_guard)
+        self.assertNotIn("SHIELD_CHOC_DIAMOND_PERIPHERAL_RIGHT", central_guard)
+        self.assertIn("default y", defaults.split("config ZMK_SPLIT_ROLE_CENTRAL", 1)[1].split("endif", 1)[0])
+        split_guard = defaults.rsplit("if SHIELD_CHOC_DIAMOND_", 1)[1].split("config ZMK_SPLIT", 1)[0]
+        self.assertIn("SHIELD_CHOC_DIAMOND_CENTRAL_RIGHT", split_guard)
+        self.assertIn("SHIELD_CHOC_DIAMOND_PERIPHERAL_LEFT", split_guard)
+        self.assertIn("SHIELD_CHOC_DIAMOND_PERIPHERAL_RIGHT", split_guard)
+
+        overlay = (CHOC_DIAMOND / "choc_diamond_central_right.overlay").read_text()
+        self.assertIn("col-offset = <5>;", overlay)
+        self.assertEqual(overlay, (CHOC_DIAMOND / "choc_diamond_peripheral_right.overlay").read_text())
+
+        central = (CHOC_DIAMOND / "choc_diamond_central_right.conf").read_text()
+        self.assertIn("CONFIG_ZMK_BLE_EXPERIMENTAL_FEATURES=y", central)
+        self.assertIn("CONFIG_ZMK_SLEEP=n", central)
+        self.assertIn("CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY=y", central)
+        self.assertNotIn("CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y", central)
+        for role in ("central_left", "peripheral_left"):
+            with self.subTest(role=role):
+                config = (CHOC_DIAMOND / f"choc_diamond_{role}.conf").read_text()
+                self.assertIn("CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y", config)
 
     def test_peripheral_preserves_small_display_widget_selection(self):
         central = (DILEMMA / "dilemma_central_left.conf").read_text()

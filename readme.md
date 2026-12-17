@@ -121,6 +121,29 @@ b wd # builds the left side of the wired diamond keyboard, equivalent to the com
 zmk rafaelromao/wired_diamond l -b xiao_rp2040//zmk
 ```
 
+Choc Diamond defaults to the **right half as central** (`b c`, also
+`b choc_diamond`). The left half retains its internal RC oscillator
+workaround. `b c -c` builds the right central, both peripherals and the
+native OLED dongle. The previous left-central firmware remains available
+with `zmk rafaelromao/choc_diamond cl`.
+
+When changing from left-central to right-central, clear the split bonds and
+host profiles on **both** halves first. Inside the build container:
+
+```sh
+# Use the internal RC clock for the settings-reset image, so it also runs on the left MCU.
+b reset -p -d CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+b c -c -p
+```
+
+Flash `nice_nano-settings_reset-zmk.uf2` to both halves and let it run
+before flashing normal firmware. Flash `choc_diamond_central_right-zmk.uf2`
+to the right half and `choc_diamond_peripheral_left-zmk.uf2` to the left.
+Remove the previous Choc Diamond pairing on the host and pair again.
+The reset erases settings on both keyboard halves, including saved Bluetooth
+profiles. For the native OLED dongle topology, continue to use the two
+peripheral images and the central dongle image instead.
+
 ## Diagram
 
 The diagrams for my keymap were created using [Keymap Drawer](https://github.com/caksoylar/keymap-drawer).
