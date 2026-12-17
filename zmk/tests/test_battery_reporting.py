@@ -14,6 +14,11 @@ class BatteryReportingTest(unittest.TestCase):
         centrals = sorted(KEYBOARDS.glob("**/*_central_left.conf"))
         centrals += sorted(KEYBOARDS.glob("**/*_central_right.conf"))
         centrals.append(KEYBOARDS / "lowprokb.ca/corneish-zen/corneish_zen_left.conf")
+        self.assertCountEqual([p.stem for p in centrals], [
+            "choc_diamond_central_left", "choc_diamond_central_right",
+            "corneish_zen_left", "diamond_central_left", "dilemma_central_left",
+            "prisma_central_left", "rommana_central_left",
+        ])
         for central in centrals:
             with self.subTest(target=central.stem):
                 lines = central.read_text().splitlines()
