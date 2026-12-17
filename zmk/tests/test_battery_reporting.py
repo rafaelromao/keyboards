@@ -7,13 +7,22 @@ import unittest
 KEYBOARDS = Path(__file__).resolve().parents[1] / "keyboards"
 FETCH = "CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING"
 PROXY = "CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY"
+REPORTING = "CONFIG_ZMK_BATTERY_REPORTING"
+BAS = "CONFIG_BT_BAS"
+BATTERY_OPTIONS = (FETCH, PROXY, REPORTING, BAS)
+ZEN = KEYBOARDS / "lowprokb.ca/corneish-zen"
+
+
+def battery_options(path):
+    entries = (line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
+    return {key: value for key, value in entries if key in BATTERY_OPTIONS}
 
 
 class BatteryReportingTest(unittest.TestCase):
     def test_standalone_split_centrals_forward_batteries(self):
         centrals = sorted(KEYBOARDS.glob("**/*_central_left.conf"))
         centrals += sorted(KEYBOARDS.glob("**/*_central_right.conf"))
-        centrals.append(KEYBOARDS / "lowprokb.ca/corneish-zen/corneish_zen_left.conf")
+        centrals.append(ZEN / "corneish_zen_left.conf")
         self.assertCountEqual([p.stem for p in centrals], [
             "choc_diamond_central_left", "choc_diamond_central_right",
             "corneish_zen_left", "diamond_central_left", "dilemma_central_left",
@@ -21,18 +30,46 @@ class BatteryReportingTest(unittest.TestCase):
         ])
         for central in centrals:
             with self.subTest(target=central.stem):
-                lines = central.read_text().splitlines()
-                self.assertIn(f"{FETCH}=y", lines)
-                self.assertIn(f"{PROXY}=y", lines)
+                options = battery_options(central)
+                if central.parent == ZEN:
+                    options = battery_options(ZEN / "corneish_zen.conf") | options
+                self.assertEqual(options.get(FETCH), "y")
+                self.assertEqual(options.get(PROXY), "y")
+                self.assertNotEqual(options.get(REPORTING), "n")
+                self.assertNotEqual(options.get(BAS), "n")
 
     def test_peripherals_keep_zmk_battery_defaults(self):
         peripherals = sorted(KEYBOARDS.glob("**/*_peripheral_*.conf"))
         peripherals += sorted((KEYBOARDS / "lowprokb.ca").glob("*/corneish_zen_right.conf"))
         peripherals.append(KEYBOARDS / "lowprokb.ca/corneish-zen-with-dongle/corneish_zen_left.conf")
+        # The standalone right half uses only the shared Zen configuration.
+        peripherals.append(ZEN / "corneish_zen.conf")
         for peripheral in peripherals:
             with self.subTest(target=peripheral):
-                lines = peripheral.read_text().splitlines()
-                self.assertNotIn(f"{FETCH}=y", lines)
-                self.assertNotIn(f"{PROXY}=y", lines)
-                self.assertNotIn("CONFIG_ZMK_BATTERY_REPORTING=n", lines)
-                self.assertNotIn("CONFIG_BT_BAS=n", lines)
+                options = battery_options(peripheral)
+                base = peripheral.with_name("corneish_zen.conf")
+                if peripheral.stem.startswith("corneish_zen_"):
+                    options = battery_options(base) | options
+                self.assertNotEqual(options.get(FETCH), "y")
+                self.assertNotEqual(options.get(PROXY), "y")
+                self.assertNotEqual(options.get(REPORTING), "n")
+                self.assertNotEqual(options.get(BAS), "n")
+
+    def test_native_receivers_preserve_their_battery_options(self):
+        fetch = {FETCH: "y"}
+        proxy = {FETCH: "y", PROXY: "y"}
+        no_bas = {FETCH: "y", BAS: "n"}
+        expected = {
+            "choc_diamond_central_dongle": no_bas,
+            "corneish_zen_dongle": proxy,
+            "diamond_central_dongle": no_bas,
+            "dilemma_central_dongle": {**proxy, REPORTING: "n", BAS: "n"},
+            "prisma_central_dongle": proxy,
+            "prisma_central_dongle_oled": proxy,
+            "rommana_central_dongle": no_bas,
+        }
+        actual = {
+            path.stem: battery_options(path)
+            for path in KEYBOARDS.glob("**/*dongle*.conf")
+        }
+        self.assertEqual(actual, expected)
