@@ -7,8 +7,6 @@
 # sizes of the two build paths identical; Ubuntu's gcc-avr 5.4 made the XD75
 # build some 1.3 KB bigger. The binaries need glibc 2.27 at most, which this
 # Ubuntu base has.
-# Allow CI to use a mirror of the same Ubuntu image when Docker Hub throttles.
-ARG UBUNTU_BASE_IMAGE=ubuntu:22.04
 FROM ghcr.io/qmk/qmk_cli:latest AS qmk_toolchain
 RUN mkdir -p /avr/bin /avr/lib/gcc /avr/libexec/gcc \
     && cp -a /opt/qmk/bin/avr-* /avr/bin/ \
@@ -17,7 +15,7 @@ RUN mkdir -p /avr/bin /avr/lib/gcc /avr/libexec/gcc \
     && cp -a /opt/qmk/lib/bfd-plugins /avr/lib/ \
     && cp -a /opt/qmk/libexec/gcc/avr /avr/libexec/gcc/
 
-FROM ${UBUNTU_BASE_IMAGE}
+FROM ubuntu:22.04
 
 # Prevent interactive prompts
 ENV DEBIAN_FRONTEND=noninteractive

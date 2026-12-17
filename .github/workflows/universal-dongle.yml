@@ -5,9 +5,7 @@ on:
     paths:
       - "modules/rafaelromao/universal-dongle"
       - ".gitmodules"
-      - "firmware/universal-dongle/**"
-      - "zmk/keyboards/rafaelromao/universal_dongle/**"
-      - "scripts/universal-dongle*.sh"
+      - "scripts/universal-dongle.sh"
       - "scripts/tests/test_universal_dongle.py"
       - "Containerfile"
       - "init.sh"
@@ -18,7 +16,7 @@ on:
     paths:
       - "modules/rafaelromao/universal-dongle"
       - ".gitmodules"
-      - "scripts/universal-dongle*.sh"
+      - "scripts/universal-dongle.sh"
       - "scripts/tests/test_universal_dongle.py"
       - "Containerfile"
       - "init.sh"
@@ -48,18 +46,9 @@ jobs:
             device-tree-compiler xz-utils file make gcc g++
       # The standalone repo tests its own build; also exercise the actual
       # consumer entrypoint, lazy submodule init, and shared artifact path.
-      - name: Build pinned submodule
-        run: bash scripts/b.sh u
-      - name: Test submodule's firmware
-        run: python3 -m unittest discover -s modules/rafaelromao/universal-dongle/firmware -v
-      - uses: actions/upload-artifact@v4
-        with:
-          name: universal-dongle
-          path: |
-            build/artifacts/universal-dongle.uf2
-            modules/rafaelromao/universal-dongle/LICENSE
-            modules/rafaelromao/universal-dongle/firmware/LICENSE.hid-remapper
-            modules/rafaelromao/universal-dongle/firmware/upstream.env
-            modules/rafaelromao/universal-dongle/firmware/patches/0001-reset-button-pairing.patch
-            modules/rafaelromao/universal-dongle/firmware/pairing_window.h
-          if-no-files-found: error
+      - name: Build pinned submodule and verify integration output
+        run: |
+          bash scripts/b.sh u
+          module=modules/rafaelromao/universal-dongle
+          test "$(git -C "$module" rev-parse HEAD)" = "$(git rev-parse "HEAD:$module")"
+          test -s build/artifacts/universal-dongle.uf2
