@@ -37,3 +37,6 @@
 [submodule "modules/rafaelromao/zmk-sentence-case"]
 	path = modules/rafaelromao/zmk-sentence-case
 	url = https://github.com/rafaelromao/zmk-sentence-case.git
+[submodule "modules/rafaelromao/universal-dongle"]
+	path = modules/rafaelromao/universal-dongle
+	url = https://github.com/rafaelromao/universal-dongle.git
