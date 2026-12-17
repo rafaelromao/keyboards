@@ -35,9 +35,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
         run: |
+          base="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .base.ref)"
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "base=$(gh api repos/${{ github.repository }}/pulls/$PR_NUMBER --jq .base.ref)" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v6
         with:
@@ -46,7 +48,9 @@ jobs:
           persist-credentials: false
 
       - name: Fetch base branch
-        run: git fetch --no-tags origin "${{ steps.pr.outputs.base }}"
+        env:
+          BASE: ${{ steps.pr.outputs.base }}
+        run: git fetch --no-tags origin "$BASE"
 
       - name: Run Codex
         id: run_codex
