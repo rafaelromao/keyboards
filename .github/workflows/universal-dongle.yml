@@ -1,11 +1,14 @@
-name: Universal BLE HID dongle
+name: Universal BLE HID dongle integration
 
 on:
   pull_request:
     paths:
+      - "modules/rafaelromao/universal-dongle"
+      - ".gitmodules"
       - "firmware/universal-dongle/**"
       - "zmk/keyboards/rafaelromao/universal_dongle/**"
       - "scripts/universal-dongle*.sh"
+      - "scripts/tests/test_universal_dongle.py"
       - "Containerfile"
       - "init.sh"
       - "scripts/b.sh"
@@ -13,9 +16,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "firmware/universal-dongle/**"
-      - "zmk/keyboards/rafaelromao/universal_dongle/**"
+      - "modules/rafaelromao/universal-dongle"
+      - ".gitmodules"
       - "scripts/universal-dongle*.sh"
+      - "scripts/tests/test_universal_dongle.py"
       - "Containerfile"
       - "init.sh"
       - "scripts/b.sh"
@@ -26,38 +30,36 @@ permissions:
   contents: read
 
 jobs:
-  package:
+  integration:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python3 -m unittest discover -s firmware/universal-dongle -v
-      - run: |
+      - name: Test pin, aliases and legacy paths
+        run: |
+          python3 -m unittest discover -s scripts/tests -p test_universal_dongle.py -v
           bash -n scripts/universal-dongle.sh
-          bash -n scripts/universal-dongle-build.sh
           bash -n scripts/b.sh
-      - name: Build the repository toolchain image
-        # The Containerfile needs no repository files in its build context.
-        # Public runners may be throttled by Docker Hub; use its Ubuntu
-        # image via Google's public pull-through cache.
+      - name: Install build prerequisites
         run: |
-          docker build --build-arg UBUNTU_BASE_IMAGE=mirror.gcr.io/library/ubuntu:22.04 \
-            -t keyboards-toolchain:ci - < Containerfile
-      - name: Compile patched firmware inside the regular build container
-        run: |
-          docker run --rm -v "$PWD:/workdir" -w /workdir \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e 'GIT_CONFIG_VALUE_0=*' \
-            keyboards-toolchain:ci bash -ic 'b u'
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y git wget python3-pip python3-dev \
+            python3-setuptools python3-wheel cmake ninja-build gperf ccache \
+            device-tree-compiler xz-utils file make gcc g++
+      # The standalone repo tests its own build; also exercise the actual
+      # consumer entrypoint, lazy submodule init, and shared artifact path.
+      - name: Build pinned submodule
+        run: bash scripts/b.sh u
+      - name: Test submodule's firmware
+        run: python3 -m unittest discover -s modules/rafaelromao/universal-dongle/firmware -v
       - uses: actions/upload-artifact@v4
         with:
           name: universal-dongle
           path: |
             build/artifacts/universal-dongle.uf2
-            firmware/universal-dongle/LICENSE.hid-remapper
-            firmware/universal-dongle/upstream.env
-            firmware/universal-dongle/patches/0001-reset-button-pairing.patch
-            firmware/universal-dongle/pairing_window.h
+            modules/rafaelromao/universal-dongle/LICENSE
+            modules/rafaelromao/universal-dongle/firmware/LICENSE.hid-remapper
+            modules/rafaelromao/universal-dongle/firmware/upstream.env
+            modules/rafaelromao/universal-dongle/firmware/patches/0001-reset-button-pairing.patch
+            modules/rafaelromao/universal-dongle/firmware/pairing_window.h
           if-no-files-found: error
