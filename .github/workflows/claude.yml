@@ -1,7 +1,7 @@
 name: Claude Code
 
-# Responde quando alguém menciona @claude em comentários de PR/issue
-# ou em revisões de PR. Só usuários com acesso de escrita podem acionar.
+# Responds when someone mentions @claude in a PR/issue comment
+# or in a PR review. Only users with write access can trigger it.
 on:
   issue_comment:
     types: [created]

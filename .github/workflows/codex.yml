@@ -1,8 +1,8 @@
 name: Codex
 
-# Revisa o PR quando alguém menciona @codex num comentário do PR,
-# num comentário de linha ou numa revisão. O Codex roda só com leitura;
-# um segundo job publica a resposta como comentário no PR.
+# Reviews the PR when someone mentions @codex in a PR comment,
+# an inline review comment or a review. Codex runs read-only;
+# a second job posts its answer as a comment on the PR.
 on:
   issue_comment:
     types: [created]
