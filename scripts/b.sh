@@ -53,7 +53,7 @@ build_wired_diamond() {
 
 build_choc_diamond() {
     echo "--- Building Choc Diamond ---"
-    ./scripts/zmk.sh "rafaelromao/choc_diamond" "cl" "$@"
+    ./scripts/zmk.sh "rafaelromao/choc_diamond" "cr" "$@"
     if [[ "$complete" == "true" ]]; then
         ./scripts/zmk.sh "rafaelromao/choc_diamond" "pr" "$@"
         ./scripts/zmk.sh "rafaelromao/choc_diamond" "pl" "$@"

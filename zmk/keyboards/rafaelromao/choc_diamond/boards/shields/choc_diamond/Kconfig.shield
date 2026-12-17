@@ -7,6 +7,9 @@ config SHIELD_CHOC_DIAMOND_CENTRAL_DONGLE
 config SHIELD_CHOC_DIAMOND_CENTRAL_LEFT
     def_bool $(shields_list_contains,choc_diamond_central_left)
 
+config SHIELD_CHOC_DIAMOND_CENTRAL_RIGHT
+    def_bool $(shields_list_contains,choc_diamond_central_right)
+
 config SHIELD_CHOC_DIAMOND_PERIPHERAL_LEFT
     def_bool $(shields_list_contains,choc_diamond_peripheral_left)
 
