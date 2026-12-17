@@ -1,0 +1,91 @@
+name: Codex
+
+# Revisa o PR quando alguém menciona @codex num comentário do PR,
+# num comentário de linha ou numa revisão. O Codex roda só com leitura;
+# um segundo job publica a resposta como comentário no PR.
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: codex-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  codex:
+    if: |
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@codex')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@codex')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@codex'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      final_message: ${{ steps.run_codex.outputs.final-message }}
+      pr_number: ${{ steps.pr.outputs.number }}
+    steps:
+      - name: Resolve PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: |
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "base=$(gh api repos/${{ github.repository }}/pulls/$PR_NUMBER --jq .base.ref)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ steps.pr.outputs.number }}/head
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch base branch
+        run: git fetch --no-tags origin "${{ steps.pr.outputs.base }}"
+
+      - name: Run Codex
+        id: run_codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          sandbox: read-only
+          prompt: |
+            You are reviewing pull request #${{ steps.pr.outputs.number }} in ${{ github.repository }}.
+            The PR head is checked out. Review ONLY the changes introduced by this PR:
+              git diff origin/${{ steps.pr.outputs.base }}...HEAD
+              git log --oneline origin/${{ steps.pr.outputs.base }}..HEAD
+
+            A collaborator asked for your help with this comment:
+            ---
+            ${{ github.event.comment.body || github.event.review.body }}
+            ---
+
+            Follow the request. If it is just a mention, do a code review: focus on bugs,
+            regressions, security issues and missing tests, cite file:line, and keep it concise.
+            Follow AGENTS.md if present. Answer in the language of the comment.
+
+  post_feedback:
+    needs: codex
+    if: needs.codex.outputs.final_message != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v8
+        env:
+          CODEX_MESSAGE: ${{ needs.codex.outputs.final_message }}
+          PR_NUMBER: ${{ needs.codex.outputs.pr_number }}
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(process.env.PR_NUMBER),
+              body: `**Codex**\n\n${process.env.CODEX_MESSAGE}`,
+            });
