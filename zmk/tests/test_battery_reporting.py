@@ -14,8 +14,15 @@ ZEN = KEYBOARDS / "lowprokb.ca/corneish-zen"
 
 
 def battery_options(path):
-    entries = (line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
-    return {key: value for key, value in entries if key in BATTERY_OPTIONS}
+    options = {}
+    for line in path.read_text().splitlines():
+        if line.startswith("# CONFIG_") and line.endswith(" is not set"):
+            key, value = line.removeprefix("# ").removesuffix(" is not set"), "n"
+        else:
+            key, _, value = line.partition("=")
+        if key in BATTERY_OPTIONS:
+            options[key] = value
+    return options
 
 
 class BatteryReportingTest(unittest.TestCase):
