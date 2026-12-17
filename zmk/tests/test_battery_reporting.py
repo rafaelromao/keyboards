@@ -72,4 +72,7 @@ class BatteryReportingTest(unittest.TestCase):
             path.stem: battery_options(path)
             for path in KEYBOARDS.glob("**/*dongle*.conf")
         }
+        # ZMK loads the shared configuration after the native receiver shield.
+        shared = ZEN.with_name("corneish-zen-with-dongle") / "corneish_zen.conf"
+        actual["corneish_zen_dongle"] |= battery_options(shared)
         self.assertEqual(actual, expected)
