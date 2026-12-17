@@ -86,6 +86,10 @@ This keymap is implemented using ZMK, with the following external modules:
 
 A limited port of this keymap is available in the [qmk](qmk) folder, for the BM40 and XD75 keyboards.
 
+## Universal Dongle
+
+The [Universal Dongle](https://github.com/rafaelromao/universal-dongle) is an independent BLE HID-to-USB receiver for multiple wireless keyboards, allowing them to retain their standalone functionality. This repository consumes it as a Git submodule; build it with `b u` inside the existing build container. See the [project documentation](https://rafaelromao.github.io/universal-dongle/) for hardware, flashing and pairing instructions.
+
 ## Local Build
 
 Unlike most ZMK users, I don't use GitHub Actions to build the firmware for my keyboards, and since I come from a legacy repo structure, from the time I used QMK and when they didn't even support external userspaces, I use git submodules to import ZMK and everything else I need into my repo, then I build the firmware using a custom script. 
