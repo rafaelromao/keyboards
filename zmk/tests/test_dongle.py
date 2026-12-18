@@ -115,7 +115,8 @@ class DongleTests(unittest.TestCase):
             setting = f"CONFIG_ZMK_DONGLE_DISPLAY_{widget}=n"
             self.assertIn(setting, central)
             self.assertIn(setting, peripheral)
-        self.assertIn("CONFIG_ZMK_DONGLE_DISPLAY_LAYER=n", central)
+        # The layer name is drawn on both left OLEDs.
+        self.assertIn("CONFIG_ZMK_DONGLE_DISPLAY_LAYER=y", central)
         self.assertIn("CONFIG_ZMK_DONGLE_DISPLAY_LAYER=y", peripheral)
         self.assertNotIn("CONFIG_ZMK_DONGLE_DISPLAY_STATUS_SCREEN=y", peripheral)
 
