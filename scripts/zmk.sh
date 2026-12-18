@@ -204,6 +204,14 @@ for ITEM in "${ADDR[@]}"; do
 
     MODULE_HOME=${PREFIX}${MODULE}
 
+    # Remember the revision this repository records for the detector before the
+    # recovery below can overwrite it: `git submodule add` stages the remote's
+    # default branch over the recorded gitlink.
+    PIN_SHA=""
+    if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
+        PIN_SHA="$(git ls-files -s -- "modules/$MODULE" | awk '$1 == "160000" { print $2 }')"
+    fi
+
     # Download the module if it is not already a usable Zephyr module.
     #
     # The test is for zephyr/module.yml rather than for the directory, because
@@ -261,6 +269,11 @@ for ITEM in "${ADDR[@]}"; do
         if [[ $DIFF_STATUS -eq 1 ]]; then
             echo "Keeping $MODULE as-is: it has uncommitted changes, so the pinned revision is not checked out." >&2
         else
+            # Put the recorded pin back in the index if the recovery replaced it,
+            # so the update below checks out the pin and not the default branch.
+            if [[ -n "$PIN_SHA" ]]; then
+                git update-index --add --cacheinfo "160000,$PIN_SHA,modules/$MODULE" || exit 1
+            fi
             git submodule update --init -- "modules/$MODULE" || exit 1
         fi
         if [[ ! -f "$MODULE_HOME/zephyr/module.yml" ]]; then
