@@ -203,6 +203,15 @@ for ITEM in "${ADDR[@]}"; do
     fi
 
     MODULE_HOME=${PREFIX}${MODULE}
+
+    # Remember the revision this repository records for the detector before the
+    # recovery below can overwrite it: `git submodule add` stages the remote's
+    # default branch over the recorded gitlink.
+    PIN_SHA=""
+    if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
+        PIN_SHA="$(git ls-files -s -- "modules/$MODULE" | awk '$1 == "160000" { print $2 }')"
+    fi
+
     # Download the module if it is not already a usable Zephyr module.
     #
     # The test is for zephyr/module.yml rather than for the directory, because
@@ -240,6 +249,36 @@ for ITEM in "${ADDR[@]}"; do
             git fetch
             git checkout -f "$MODULE_REVISION"
             cd "$PROJECT_DIR" || exit 1
+        fi
+    fi
+
+    # Honor the keymap's detector pin even when the container already has a
+    # working checkout of an older revision. This runs after the validation and
+    # recovery above, so a broken or partial checkout has been replaced by a
+    # usable one first. A checkout with local edits to tracked files is left
+    # alone, so detector development is not clobbered; pass an absolute path to
+    # build from any other working tree. Only exit status 1 of
+    # `git diff --quiet` means "edits": anything else is not a reason to skip.
+    # The module must have a .git of its own first, otherwise git would climb
+    # to this repository and report its changes as the module's.
+    if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
+        DIFF_STATUS=0
+        if [[ -e "$MODULE_HOME/.git" ]]; then
+            git -C "$MODULE_HOME" diff --quiet HEAD -- || DIFF_STATUS=$?
+        fi
+        if [[ $DIFF_STATUS -eq 1 ]]; then
+            echo "Keeping $MODULE as-is: it has uncommitted changes, so the pinned revision is not checked out." >&2
+        else
+            # Put the recorded pin back in the index if the recovery replaced it,
+            # so the update below checks out the pin and not the default branch.
+            if [[ -n "$PIN_SHA" ]]; then
+                git update-index --add --cacheinfo "160000,$PIN_SHA,modules/$MODULE" || exit 1
+            fi
+            git submodule update --init -- "modules/$MODULE" || exit 1
+        fi
+        if [[ ! -f "$MODULE_HOME/zephyr/module.yml" ]]; then
+            echo "Not a Zephyr module after updating to the pin: $MODULE_HOME" >&2
+            exit 1
         fi
     fi
 
