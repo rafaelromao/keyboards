@@ -10,3 +10,6 @@
 #include <dt-bindings/zmk/bt.h>
 
 #include "../../../../../../definitions/keymap.dtsi"
+
+// After the layer definitions: it refers to layers by name
+#include "dilemma_fast_pointer.dtsi"
