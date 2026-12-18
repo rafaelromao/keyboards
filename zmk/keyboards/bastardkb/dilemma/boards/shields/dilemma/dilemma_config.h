@@ -12,8 +12,8 @@
  * Pointer speed-up while a fast pointer layer is active, on top of the normal
  * trackpad speed. Scrolling and buttons are not affected.
  *
- * Change it here, or for one build only with
- * -DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=<n>.
+ * Change it here, or pass -DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=<n>
+ * to a build (the build directory then keeps that value; see the README).
  */
 #ifndef DILEMMA_NAV_POINTER_MULTIPLIER
 #define DILEMMA_NAV_POINTER_MULTIPLIER 10

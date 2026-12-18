@@ -174,12 +174,18 @@ In `dilemma_config.h`:
 | `DILEMMA_FAST_POINTER_LAYERS` | `NAV NAV_CP SHORTS MEDIA` | Layers with the faster pointer, by name. |
 | `DILEMMA_SCROLL_INVERT` | `0` | 1 reverses the scroll direction. |
 
-All three act on the central (left half or dongle). The multiplier and the
-scroll direction can also be set for a single build, without editing the file:
+All three act on the central (left half or dongle). Edit the file and rebuild.
+
+The multiplier and the scroll direction can also be given to a build without
+editing the file, as a devicetree preprocessor flag:
 
 ```sh
 b dilemma -d DTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=4
 ```
+
+The build directory remembers that flag: later builds of the same role keep
+the value until it is given again with another one, or the build is made
+pristine with `-p`.
 
 ## Checks
 
