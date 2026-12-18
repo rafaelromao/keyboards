@@ -1,4 +1,12 @@
-# Dilemma: optional headless dongle
+# Dilemma
+
+- [Optional headless dongle](#optional-headless-dongle)
+- [Left OLED](#left-oled)
+- [Trackpad](#trackpad): pointer speed, edge scrolling, driver
+- [Settings](#settings)
+- [Checks](#checks): what is automated and what still needs the keyboard
+
+## Optional headless dongle
 
 The normal `b dilemma` build keeps the left half as central. To move the central
 role to a USB-powered nice!nano dongle without a battery or OLED, build all
@@ -61,3 +69,145 @@ off changes `P2` to disconnected, the Cirque still moves/scrolls correctly,
 and host output/profile changes appear on the left OLED. Also check that the
 OLED blanks after a minute idle and wakes on a left key. Battery-life gains
 and physical OLED/BLE operation still need testing on the actual hardware.
+
+## Left OLED
+
+The left half shows the same screen whether it is the central (`b dilemma`) or
+a peripheral of the dongle (`b dilemma-dongle`): output and profile, the layer
+name, and two battery rows, with Bongo Cat and the modifier widget off. One renderer in the display module draws both; only the source of
+the status differs. The central reads its own state, the peripheral receives it
+from the dongle.
+
+What is the same by construction, and checked on every validation build: every
+generated display, LVGL and widget option of the two roles, except the two that
+select the status source.
+
+What differs, on purpose:
+
+- **Battery rows.** As the central, the first row is the left half's own
+  battery and the second the right half's. `CONFIG_ZMK_DONGLE_DISPLAY_DONGLE_BATTERY`
+  is the module's name for "the central's own battery": there is no dongle row.
+  Behind the dongle the rows follow pairing order (see Pairing above), which
+  gives left then right when the left is paired first.
+- **Waking the screen.** Both blank after 60 s idle. The central wakes on
+  activity from either half; the peripheral wakes on its own keys.
+- **Sleep.** The central left half never deep sleeps (it holds the layer
+  state); as a peripheral it sleeps after an hour like the right half.
+
+## Trackpad
+
+The Cirque trackpad is on the right half. Its events travel over the split
+link to the central (the left half, or the dongle), where
+`dilemma_glidepoint_listener.dtsi` turns them into pointer movement.
+
+### Pointer speed
+
+Movement is rotated to match how the sensor is mounted and scaled by 3/2.
+While the navigation layer (`NAV`, or its copy `NAV_CP` on the mouse layer),
+the shortcuts layer (`SHORTS`) or the media/mouse layer (`MEDIA`) is active, it
+is multiplied by 10 on top of that. Holding several of them is still 10, and
+releasing the last one returns to normal speed with the next movement.
+Scrolling and buttons are never scaled. `dilemma_fast_pointer.dtsi` explains
+why this is a full override of the listener and not a `process-next` one.
+
+### Edge scrolling
+
+Scrolling is the sensor's own: the right half's driver turns on the Pinnacle's
+IntelliMouse mode, and the sensor then reports wheel steps for a slide along
+one edge of the pad. Nothing in the keymap or the listener produces scrolling,
+and no layer changes it.
+
+The sensor's scroll zone is the right edge of its own coordinates. On the
+Dilemma the sensor is mounted a quarter turn away from that (which is why the
+listener swaps the axes), so expect the zone on the **top or bottom edge of the
+pad, scrolling with a left/right slide**. Which of the two edges it is, and
+which slide direction scrolls up, could not be checked without the keyboard.
+If the direction is backwards, set `DILEMMA_SCROLL_INVERT` to 1. The zone
+itself is fixed by the sensor and cannot be moved from firmware.
+
+**Hardware variant.** Cirque sells these trackpads in a variant with resistor
+R4 (470 kΩ) fitted, identified by the configuration digits at the end of the
+part number. According to Cirque's documentation, R4 locks IntelliMouse
+scrolling (with secondary tap and 180° orientation) off in the hardware, and
+firmware cannot turn it back on. If the pad never scrolls with this firmware,
+check that first. The pointer keeps working either way.
+
+### Driver
+
+The trackpad node uses the stock `cirque,pinnacle` binding. The driver ZMK
+builds for it is Zephyr's `drivers/input/input_pinnacle.c`, which keeps
+scrolling disabled and has no setting for it, so the right half builds a copy
+with scrolling enabled: `drivers/input/input_pinnacle_intellimouse.c` in this
+keyboard's own Zephyr module (`zmk/keyboards/bastardkb/dilemma`).
+`dilemma_peripheral_right.conf` selects it and turns the stock driver off.
+The file header lists every change against the original.
+
+`scripts/zmk.sh` (so every `b` build) and `scripts/validate-displays.sh` load
+that module automatically. A build of the right half that does not load it
+fails at link time instead of silently losing the trackpad.
+
+The copy is tied to the Zephyr that ZMK pins. When that changes,
+`scripts/test-zmk.sh` fails with a message saying the original moved: re-derive
+the copy from the new file and update the hash in its header.
+
+### Which firmware carries what
+
+| Change | Lives in | Flash |
+| --- | --- | --- |
+| Edge scrolling | right half (driver) | `dilemma_peripheral_right` |
+| Fast pointer layers | central (listener) | `dilemma_central_left`, or `dilemma_central_dongle` |
+| Matching OLED | central left half | `dilemma_central_left` |
+
+`b dilemma` builds the central left half, `b dilemma -c` all four roles, and
+`b dilemma-dongle` the dongle with both peripherals. With the
+[universal dongle](../../../../../../../modules/rafaelromao/universal-dongle), the left half is
+still the central and applies all of the above before the report reaches the
+dongle, so nothing changes for other keyboards using it.
+
+## Settings
+
+In `dilemma_config.h`:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `DILEMMA_NAV_POINTER_MULTIPLIER` | `10` | Pointer speed-up on the fast pointer layers, 1 to 16. 1 turns it off. |
+| `DILEMMA_FAST_POINTER_LAYERS` | `NAV NAV_CP SHORTS MEDIA` | Layers with the faster pointer, by name. |
+| `DILEMMA_SCROLL_INVERT` | `0` | 1 reverses the scroll direction. |
+
+All three act on the central (left half or dongle). The multiplier and the
+scroll direction can also be set for a single build, without editing the file:
+
+```sh
+b dilemma -d DTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=4
+```
+
+## Checks
+
+Automated, without the keyboard:
+
+- `python3 -m unittest discover -s zmk/tests -v`: the pointer devicetree after
+  preprocessing (layers by name, one multiplication, the limits of the
+  settings), the driver selection, and the OLED settings of both left roles.
+- `scripts/test-zmk.sh` (toolchain container): runs real firmware natively. A
+  simulated Pinnacle replays movement, wheel and tap packets on an emulated I2C
+  bus; the scrolling driver reads them and the real listener, under the
+  production keymap, produces the HID reports that are checked. See
+  [zmk/tests](../../../../../../tests/README.md).
+- `scripts/validate-displays.sh` (toolchain container): builds every role for
+  the nice!nano and checks the generated devicetree and configuration.
+
+Not simulated: the Bluetooth link between the halves (ZMK forwards trackpad
+events as they are, wheel included), the real sensor, and what the OLED
+actually draws.
+
+Still to be done on the keyboard, after flashing every half of the setup:
+
+- Central left half: the OLED shows the layer name and matches the peripheral
+  setup; batteries show left then right; it blanks after a minute and wakes.
+- The pad moves the pointer as before on the base layer, in all directions.
+- Find the scroll edge (top or bottom) and check that both directions scroll,
+  that the direction feels right, and that nothing scrolls twice.
+- `NAV`, `SHORTS` and `MEDIA` (held, and `MEDIA` toggled) each speed the
+  pointer up; several together are not faster still; speed is back to normal on
+  release; scrolling is the same on all of them.
+- The same with the dongle as central, and through the universal dongle.
