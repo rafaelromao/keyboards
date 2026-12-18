@@ -155,16 +155,43 @@ Order of pull requests: `zmk-os-detection`, then `universal-dongle`, then
 `keyboards`. Size, relative: stage 0 small, 1 medium, 2 medium, 3 medium, 4 small
 but needs the hardware, 5 small.
 
-## Decisions needed
+## Decisions
 
-1. Channel: dedicated GATT characteristic (recommended), or re-encode `vim_sync`
-   so an OS bit fits (a keymap-visible change; not recommended).
-2. Whether to also implement LED forwarding in the dongle's sink, which would fix
-   `vim_sync` through the dongle but is separate scope and has the same collision
-   with any LED-based OS flag.
-3. Availability to flash a logging build of the dongle and capture its output for
-   stage 0. The plan cannot be confirmed without it.
+Settled 2026-12-18 by the owner, with one hard requirement: the module must keep
+working exactly as before for a directly connected computer **and** work through
+the dongle.
+
+1. Channel: a dedicated GATT characteristic, not the LED bits.
+2. Also implement LED forwarding in the dongle's sink, so host-written keyboard
+   LEDs (including `vim_sync`) reach keyboards through the dongle. It is separate
+   from the OS signal and uses a different channel, so the two cannot collide.
+3. The owner can flash a logging build of the dongle for stage 0. Output is on
+   UART0, so capturing it needs a 3.3 V USB-serial adapter on the dongle's TX pad.
 4. Scope is Linux versus macOS only. Windows looks like Linux, as in the module.
+
+### Protocol, version 1
+
+- Service UUID `a559f391-f76f-470c-a6de-210f097cec9e`, characteristic UUID
+  `7a6c1df8-25a8-484a-b459-8fde245f5868`; write and write-without-response, no
+  read, encrypted link required.
+- Value: exactly one byte, the value of the module's `enum zmk_os`: `0` unknown,
+  `1` macOS, `2` Linux. Anything else is refused.
+- The signal outranks the keyboard's own fingerprint for the profile it arrived
+  on and is bound to the peer that wrote it; a profile that never receives one is
+  judged exactly as before.
+
+(An earlier draft of this plan, in conversation, had `1` as Linux and `2` as
+macOS. Using the enum's own values removes a translation table.)
+
+## Status
+
+| Stage | State |
+| --- | --- |
+| 1 Keyboard side (`zmk-os-detection`) | In progress: rules, write handler, Kconfig and README written with host-side tests; firmware build checks pending. |
+| 2 Dongle observer (patch 0002) | In progress on a branch of `universal-dongle`; CI build and linked-image check pending. |
+| 0 Hardware spike | Waits for the stage-2 UF2; needs the owner's USB-serial capture. |
+| 3 Dongle writer and LED forwarding | Not started. |
+| 4 Integration, 5 Release | Not started. |
 
 ## Risks
 
