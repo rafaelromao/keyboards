@@ -221,16 +221,33 @@ for ITEM in "${ADDR[@]}"; do
     # the remote answers, so an offline build keeps its cache instead of losing
     # it. When it cannot be re-added, say so: that build uses whatever revision
     # the cache holds, not the pin.
+    #
+    # Only two states count as "the metadata is not there": no .git at all, and
+    # a .git file naming a directory that does not exist. Any other git trouble
+    # is left to the update below, which reports it and deletes nothing.
     PIN_REPAIR=0
     PIN_ENFORCED=1
     if [[ $PIN_MODULE -eq 1 && -f "$MODULE_HOME/zephyr/module.yml" ]]; then
-        MODULE_TOP="$(git -C "$MODULE_HOME" rev-parse --show-toplevel 2>/dev/null)"
-        if [[ -z "$MODULE_TOP" || "$MODULE_TOP" != "$(cd "$MODULE_HOME" && pwd -P)" ]]; then
-            if GIT_TERMINAL_PROMPT=0 timeout 30 git ls-remote --exit-code "git@github.com:$MODULE" HEAD >/dev/null 2>&1; then
-                echo "$MODULE: the cached copy has no usable git metadata; adding it again."
+        GIT_LOST=0
+        if [[ -f "$MODULE_HOME/.git" ]]; then
+            GITDIR_TARGET="$(sed -n 's/^gitdir: *//p' "$MODULE_HOME/.git")"
+            [[ "$GITDIR_TARGET" == /* ]] || GITDIR_TARGET="$MODULE_HOME/$GITDIR_TARGET"
+            [[ -d "$GITDIR_TARGET" ]] || GIT_LOST=1
+        elif [[ ! -e "$MODULE_HOME/.git" ]]; then
+            GIT_LOST=1
+        fi
+        if [[ $GIT_LOST -eq 1 ]]; then
+            # A bounded probe, so an unreachable remote costs seconds, not a hang.
+            # Without `timeout` (a host without coreutils) it simply runs unbounded.
+            LS_REMOTE=(git ls-remote --exit-code "git@github.com:$MODULE" HEAD)
+            if command -v timeout >/dev/null 2>&1; then
+                LS_REMOTE=(timeout 30 "${LS_REMOTE[@]}")
+            fi
+            if GIT_TERMINAL_PROMPT=0 "${LS_REMOTE[@]}" >/dev/null 2>&1; then
+                echo "$MODULE: the cached copy has no git metadata; adding it again. Uncommitted edits in it are discarded, so build a working tree you are developing by its absolute path (-m)."
                 PIN_REPAIR=1
             else
-                echo "WARNING: $MODULE: the cached copy has no usable git metadata and the remote is not reachable, so the pinned revision is NOT enforced; this build uses the cached copy." >&2
+                echo "WARNING: $MODULE: the cached copy has no git metadata and the remote is not reachable, so the pinned revision is NOT enforced; this build uses the cached copy." >&2
                 PIN_ENFORCED=0
             fi
         fi

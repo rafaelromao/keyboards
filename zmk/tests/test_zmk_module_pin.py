@@ -36,7 +36,9 @@ def module_loop():
 
 def git_env(remote):
     """Environment that sends the GitHub URL to `remote` and ignores user config."""
-    env = dict(os.environ)
+    # A run from a git hook inherits GIT_DIR and friends, which would point
+    # every fixture command at the wrong repository.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update({
         "GIT_CONFIG_GLOBAL": os.devnull,
         "GIT_CONFIG_NOSYSTEM": "1",
@@ -145,6 +147,24 @@ class ModulePinTest(unittest.TestCase):
         self.assertNotEqual(self.git_ok(self.module, "rev-parse", "--git-dir"), 0)
         status, output, _ = self.run_loop()
         self.assert_on_pin(status, output)
+        # The repair deletes the copy, and git cannot say whether it had edits.
+        self.assertIn("discarded", output)
+
+    def test_cached_module_with_no_git_file_at_all_is_repaired(self):
+        # Without a .git of its own, git would climb to the project repository.
+        self.cut_git_metadata()
+        (self.module / ".git").unlink()
+        self.assert_on_pin(*self.run_loop()[:2])
+
+    def test_a_git_failure_that_is_not_missing_metadata_keeps_the_cache(self):
+        # Unrecognised trouble is reported by the update and must not delete
+        # anything: only the two states where the metadata is not there do.
+        (self.project / ".git" / "modules" / MODULE_PATH / "HEAD").write_text("garbage\n")
+        (self.module / "VERSION").write_text("edited\n")
+        status, output, _ = self.run_loop()
+        self.assertNotEqual(status, 0, output)
+        self.assertEqual((self.module / "VERSION").read_text(), "edited\n")
+        self.assertTrue((self.module / "zephyr" / "module.yml").is_file())
 
     def test_broken_cached_module_without_module_yml_is_repaired(self):
         self.cut_git_metadata()
