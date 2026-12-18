@@ -16,25 +16,25 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/util.h>
 
-#define REG_FIRMWARE_ID   0x00
-#define REG_STATUS1       0x02
-#define REG_SYS_CONFIG1   0x03
-#define REG_PACKET_BYTE0  0x12
-#define REG_ERA_VALUE     0x1B
+#define REG_FIRMWARE_ID 0x00
+#define REG_STATUS1 0x02
+#define REG_SYS_CONFIG1 0x03
+#define REG_PACKET_BYTE0 0x12
+#define REG_ERA_VALUE 0x1B
 #define REG_ERA_ADDR_HIGH 0x1C
-#define REG_ERA_ADDR_LOW  0x1D
-#define REG_ERA_CTRL      0x1E
-#define REG_COUNT         0x20
+#define REG_ERA_ADDR_LOW 0x1D
+#define REG_ERA_CTRL 0x1E
+#define REG_COUNT 0x20
 
-#define STATUS1_SW_DR     BIT(2)
-#define STATUS1_SW_CC     BIT(3)
+#define STATUS1_SW_DR BIT(2)
+#define STATUS1_SW_CC BIT(3)
 #define SYS_CONFIG1_RESET BIT(0)
-#define ERA_CTRL_READ     BIT(0)
-#define ERA_CTRL_WRITE    BIT(1)
-#define ERA_REG_CONFIG    0x0187
+#define ERA_CTRL_READ BIT(0)
+#define ERA_CTRL_WRITE BIT(1)
+#define ERA_REG_CONFIG 0x0187
 
-#define READ_MASK    0xA0
-#define WRITE_MASK   0x80
+#define READ_MASK 0xA0
+#define WRITE_MASK 0x80
 #define COMMAND_MASK 0xE0
 #define ADDRESS_MASK 0x1F
 
@@ -45,7 +45,7 @@ struct pinnacle_emul_data {
     uint8_t reg[REG_COUNT];
     uint8_t era_config;
     uint8_t read_address;
-    bool data_ready;
+    bool    data_ready;
 };
 
 struct pinnacle_emul_cfg {
@@ -53,8 +53,8 @@ struct pinnacle_emul_cfg {
 };
 
 static void set_data_ready(const struct emul *target, bool level) {
-    const struct pinnacle_emul_cfg *cfg = target->cfg;
-    struct pinnacle_emul_data *data = target->data;
+    const struct pinnacle_emul_cfg *cfg  = target->cfg;
+    struct pinnacle_emul_data      *data = target->data;
 
     /* The line idles low; the driver only makes it an input once it is set up. */
     if (data->data_ready != level) {
@@ -64,8 +64,8 @@ static void set_data_ready(const struct emul *target, bool level) {
 }
 
 static void extended_access(const struct emul *target, uint8_t control) {
-    struct pinnacle_emul_data *data = target->data;
-    uint16_t address = (data->reg[REG_ERA_ADDR_HIGH] << 8) | data->reg[REG_ERA_ADDR_LOW];
+    struct pinnacle_emul_data *data    = target->data;
+    uint16_t                   address = (data->reg[REG_ERA_ADDR_HIGH] << 8) | data->reg[REG_ERA_ADDR_LOW];
 
     if (address != ERA_REG_CONFIG) {
         printk("PINNACLE_EMUL unexpected extended register 0x%04x\n", address);
@@ -75,9 +75,9 @@ static void extended_access(const struct emul *target, uint8_t control) {
     } else if (control & ERA_CTRL_READ) {
         data->reg[REG_ERA_VALUE] = data->era_config;
     }
+    data->reg[REG_STATUS1] |= STATUS1_SW_CC;
     /* The real part clears the control register when the access is done. */
     data->reg[REG_ERA_CTRL] = 0;
-    data->reg[REG_STATUS1] |= STATUS1_SW_CC;
 }
 
 static void write_register(const struct emul *target, uint8_t address, uint8_t value) {
@@ -85,30 +85,29 @@ static void write_register(const struct emul *target, uint8_t address, uint8_t v
 
     printk("PINNACLE_EMUL write reg=0x%02x value=0x%02x\n", address, value);
     switch (address) {
-    case REG_STATUS1:
-        data->reg[REG_STATUS1] = value;
-        if (!(value & STATUS1_SW_DR)) {
-            set_data_ready(target, false);
-        }
-        break;
-    case REG_SYS_CONFIG1:
-        if (value & SYS_CONFIG1_RESET) {
-            /* Power-on reset ends with "calibration complete". */
-            data->reg[REG_STATUS1] |= STATUS1_SW_CC;
-        }
-        data->reg[REG_SYS_CONFIG1] = value & ~SYS_CONFIG1_RESET;
-        break;
-    case REG_ERA_CTRL:
-        extended_access(target, value);
-        break;
-    default:
-        data->reg[address] = value;
-        break;
+        case REG_STATUS1:
+            data->reg[REG_STATUS1] = value;
+            if (!(value & STATUS1_SW_DR)) {
+                set_data_ready(target, false);
+            }
+            break;
+        case REG_SYS_CONFIG1:
+            if (value & SYS_CONFIG1_RESET) {
+                /* Power-on reset ends with "calibration complete". */
+                data->reg[REG_STATUS1] |= STATUS1_SW_CC;
+            }
+            data->reg[REG_SYS_CONFIG1] = value & ~SYS_CONFIG1_RESET;
+            break;
+        case REG_ERA_CTRL:
+            extended_access(target, value);
+            break;
+        default:
+            data->reg[address] = value;
+            break;
     }
 }
 
-static int pinnacle_emul_transfer(const struct emul *target, struct i2c_msg *msgs, int num_msgs,
-                                  int addr) {
+static int pinnacle_emul_transfer(const struct emul *target, struct i2c_msg *msgs, int num_msgs, int addr) {
     struct pinnacle_emul_data *data = target->data;
 
     for (int m = 0; m < num_msgs; m++) {
@@ -116,11 +115,10 @@ static int pinnacle_emul_transfer(const struct emul *target, struct i2c_msg *msg
 
         if (msg->flags & I2C_MSG_READ) {
             if (data->read_address >= REG_PACKET_BYTE0 && data->read_address < REG_ERA_VALUE) {
-                printk("PINNACLE_EMUL packet_read reg=0x%02x len=%u\n", data->read_address,
-                       msg->len);
+                printk("PINNACLE_EMUL packet_read reg=0x%02x len=%u\n", data->read_address, msg->len);
             }
             for (uint32_t i = 0; i < msg->len; i++) {
-                msg->buf[i] = data->reg[data->read_address];
+                msg->buf[i]        = data->reg[data->read_address];
                 data->read_address = (data->read_address + 1) & ADDRESS_MASK;
             }
         } else if (msg->len == 1 && (msg->buf[0] & COMMAND_MASK) == READ_MASK) {
@@ -147,20 +145,21 @@ static int pinnacle_emul_init(const struct emul *target, const struct device *pa
     struct pinnacle_emul_data *data = target->data;
 
     data->reg[REG_FIRMWARE_ID] = 0x07;
-    data->era_config = ERA_CONFIG_AT_RESET;
+    data->era_config           = ERA_CONFIG_AT_RESET;
     return 0;
 }
 
 static struct pinnacle_emul_data pinnacle_emul_data_0;
+
 static const struct pinnacle_emul_cfg pinnacle_emul_cfg_0 = {
     .data_ready = GPIO_DT_SPEC_INST_GET(0, data_ready_gpios),
 };
-EMUL_DT_INST_DEFINE(0, pinnacle_emul_init, &pinnacle_emul_data_0, &pinnacle_emul_cfg_0,
-                    &pinnacle_emul_api, NULL);
+
+EMUL_DT_INST_DEFINE(0, pinnacle_emul_init, &pinnacle_emul_data_0, &pinnacle_emul_cfg_0, &pinnacle_emul_api, NULL);
 
 void pinnacle_emul_report_packet(uint32_t packet) {
-    const struct emul *target = EMUL_DT_GET(DT_DRV_INST(0));
-    struct pinnacle_emul_data *data = target->data;
+    const struct emul         *target = EMUL_DT_GET(DT_DRV_INST(0));
+    struct pinnacle_emul_data *data   = target->data;
 
     for (int i = 0; i < 4; i++) {
         data->reg[REG_PACKET_BYTE0 + i] = packet >> (8 * (3 - i));

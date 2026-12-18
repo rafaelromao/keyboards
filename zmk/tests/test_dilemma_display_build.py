@@ -62,8 +62,9 @@ class DilemmaDisplayBuildTests(unittest.TestCase):
     def test_both_left_oleds_are_set_up_to_look_the_same(self):
         central, peripheral = self.settings("central_left"), self.settings("peripheral_left")
         # Where the status comes from differs by role, not what is drawn: the
-        # central reads its own battery and state, the peripheral is sent both
-        # and renders them on a thread of its own.
+        # central reads its own battery and state, the peripheral is sent both.
+        # The stack size is one the peripheral's file spells out and the central
+        # gets by default; validate-displays.sh checks the generated values match.
         role_owned = {
             "CONFIG_ZMK_DONGLE_DISPLAY_DONGLE_BATTERY",
             "CONFIG_ZMK_DONGLE_DISPLAY_STATUS_SYNC",

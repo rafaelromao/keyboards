@@ -43,6 +43,10 @@ the snapshot diff; do not accept it just to silence a regression. The normal
 test command never updates expected output. Logs and actual output are saved
 under `build/zmk-tests` (override with `ZMK_TEST_BUILD_DIR`).
 
+These are firmware simulation tests, not host-application, USB/BLE transport,
+physical matrix, or real hardware tests. They cover individual taps/holds and
+the named interaction scenarios, not every possible simultaneous key sequence.
+
 ### Dilemma trackpad
 
 `native_dilemma_pointer.py`, also run by `scripts/test-zmk.sh`, follows trackpad
@@ -59,14 +63,12 @@ with the real thumb and pinky holds.
 Each packet is checked against the registers the driver wrote, the layers that
 were active, and the exact HID movement, scroll and button output: base speed,
 the 10x fast layers alone and combined, the largest packets, wheel steps of
-both signs, and one report per packet. A second firmware build runs with every
-setting away from its default (multiplier 1, scroll inverted, taps enabled on
-the sensor). The run also fails if Zephyr's Pinnacle driver no longer matches
-the file the Dilemma's copy was derived from.
+both signs, and one report per packet. That firmware is built at 10x with taps
+off, as the keyboard ships. A second build runs at multiplier 1 with scrolling
+inverted and taps enabled on the sensor, and a third at 10x with taps enabled.
+Each build is given its multiplier and scroll direction, so the scenarios keep
+their numbers when `dilemma_config.h` is tuned. The run also fails if Zephyr's
+Pinnacle driver no longer matches the file the Dilemma's copy was derived from.
 
 The Bluetooth link between the halves is not part of it: the listener reads the
 sensor directly, where the keyboard has ZMK's split input forwarding in between.
-
-These are firmware simulation tests, not host-application, USB/BLE transport,
-physical matrix, or real hardware tests. They cover individual taps/holds and
-the named interaction scenarios, not every possible simultaneous key sequence.

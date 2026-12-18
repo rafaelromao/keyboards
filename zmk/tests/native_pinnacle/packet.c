@@ -13,5 +13,4 @@ static int report(struct zmk_behavior_binding *binding, struct zmk_behavior_bind
 
 static const struct behavior_driver_api packet_api = {.binding_pressed = report};
 
-BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL,
-                        CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &packet_api);
+BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &packet_api);

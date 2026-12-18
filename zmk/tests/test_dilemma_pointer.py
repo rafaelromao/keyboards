@@ -51,6 +51,18 @@ def preprocess(listener=True, flags=()):
     return result.returncode, text, result.stderr
 
 
+def settings(multiplier=10, invert=0):
+    """Build flags that fix both pointer settings, whatever dilemma_config.h holds.
+
+    The header is there to be tuned; a test about one value names it here.
+    """
+    return [f"-DDILEMMA_NAV_POINTER_MULTIPLIER={multiplier}", f"-DDILEMMA_SCROLL_INVERT={invert}"]
+
+
+def header(name):
+    return re.search(rf"^#define {name} (.+)$", (SHIELD / "dilemma_config.h").read_text(), re.M)[1]
+
+
 def node(text, name):
     return re.search(rf"\b{name} \{{(.*?)\}};", text)[1]
 
@@ -61,16 +73,16 @@ def layer_index(name):
 
 class DilemmaPointerTests(unittest.TestCase):
     def test_fast_pointer_layers_are_named_not_numbered(self):
-        names = re.search(r"^#define DILEMMA_FAST_POINTER_LAYERS (.+)$",
-                          (SHIELD / "dilemma_config.h").read_text(), re.M)[1].split()
+        names = header("DILEMMA_FAST_POINTER_LAYERS").split()
         self.assertEqual(names, ["NAV", "NAV_CP", "SHORTS", "MEDIA"])
-        _, text, _ = preprocess()
+        code, text, error = preprocess()
+        self.assertEqual(code, 0, error)
         self.assertIn(f"layers = <{' '.join(str(layer_index(name)) for name in names)}>;",
                       node(text, "fast_pointer"))
         self.assertNotRegex((SHIELD / "dilemma_fast_pointer.dtsi").read_text(), r"layers\s*=\s*<\s*\d")
 
-    def test_fast_pointer_is_the_base_pointer_times_ten_applied_once(self):
-        _, text, _ = preprocess()
+    def test_fast_pointer_is_the_base_pointer_times_the_multiplier_applied_once(self):
+        _, text, _ = preprocess(flags=settings(multiplier=10))
         self.assertIn(f"input-processors = {BASE_PROCESSORS};", node(text, "glidepoint_listener"))
         fast = node(text, "fast_pointer")
         self.assertIn(f"input-processors = <&zip_xy_scaler 10 1>, {BASE_PROCESSORS};", fast)
@@ -78,8 +90,15 @@ class DilemmaPointerTests(unittest.TestCase):
         self.assertNotIn("process-next", fast)
 
     def test_multiplier_can_be_set_for_one_build(self):
-        _, text, _ = preprocess(flags=["-DDILEMMA_NAV_POINTER_MULTIPLIER=4"])
+        _, text, _ = preprocess(flags=settings(multiplier=4))
         self.assertIn(f"input-processors = <&zip_xy_scaler 4 1>, {BASE_PROCESSORS};", node(text, "fast_pointer"))
+
+    def test_a_build_that_sets_nothing_uses_the_settings_header(self):
+        multiplier, invert = int(header("DILEMMA_NAV_POINTER_MULTIPLIER")), int(header("DILEMMA_SCROLL_INVERT"))
+        code, text, error = preprocess()
+        self.assertEqual(code, 0, error)
+        self.assertEqual((code, text), preprocess(flags=settings(multiplier, invert))[:2])
+        self.assertIn(f"<&zip_xy_scaler {multiplier} 1>", node(text, "fast_pointer"))
 
     def test_multiplier_outside_1_to_16_stops_the_build(self):
         # 16 is the largest scaler parameter ZMK supports; with it the largest
@@ -93,12 +112,14 @@ class DilemmaPointerTests(unittest.TestCase):
             self.assertIn("DILEMMA_NAV_POINTER_MULTIPLIER must be between 1 and 16", error)
 
     def test_scroll_direction_is_untouched_unless_inverted(self):
-        _, text, _ = preprocess()
+        code, text, error = preprocess(flags=settings(invert=0))
+        self.assertEqual(code, 0, error)
+        self.assertIn("fast_pointer", text)
         self.assertNotIn("zip_scroll_transform", text)
 
     def test_inverted_scroll_flips_the_wheel_at_both_pointer_speeds(self):
         inverted = BASE_PROCESSORS + ", <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>"
-        _, text, _ = preprocess(flags=["-DDILEMMA_SCROLL_INVERT=1"])
+        _, text, _ = preprocess(flags=settings(multiplier=10, invert=1))
         self.assertIn(f"input-processors = {inverted};", node(text, "glidepoint_listener"))
         self.assertIn(f"input-processors = <&zip_xy_scaler 10 1>, {inverted};", node(text, "fast_pointer"))
 
@@ -136,10 +157,10 @@ class DilemmaTrackpadDriverTests(unittest.TestCase):
         for role in ("central_left", "central_dongle", "peripheral_left"):
             self.assertNotIn("INPUT_PINNACLE", (SHIELD / f"dilemma_{role}.conf").read_text(), role)
 
-    def test_driver_ships_as_the_keyboard_module_the_build_scripts_load(self):
-        # scripts/zmk.sh adds zmk/keyboards/<config> as a module when it has this file.
+    def test_driver_ships_as_a_module_of_the_keyboard_config(self):
+        # The build scripts add zmk/keyboards/<config> as a module when it has
+        # this file; the Dilemma builds in validate-displays.sh depend on it.
         self.assertTrue((self.MODULE / "zephyr/module.yml").is_file())
-        self.assertEqual(self.MODULE, ROOT / "zmk/keyboards/bastardkb/dilemma")
         kconfig = (self.MODULE / "Kconfig").read_text()
         self.assertIn("config INPUT_PINNACLE_INTELLIMOUSE", kconfig)
         self.assertIn("depends on !INPUT_PINNACLE", kconfig)
@@ -154,8 +175,10 @@ class DilemmaTrackpadDriverTests(unittest.TestCase):
         self.assertIn("#define DT_DRV_COMPAT cirque_pinnacle", driver)
 
     def test_trackpad_node_uses_the_stock_binding_unchanged(self):
-        node = re.search(r"glidepoint: glidepoint@2a \{(.*?)\n    \};",
-                         (SHIELD / "dilemma_right_i2c.dtsi").read_text(), re.S)[1]
+        found = re.search(r"glidepoint: glidepoint@2a \{(.*?)\n\s*\};",
+                          (SHIELD / "dilemma_right_i2c.dtsi").read_text(), re.S)
+        self.assertIsNotNone(found, "no glidepoint@2a node in dilemma_right_i2c.dtsi")
+        node = found[1]
         properties = set(re.findall(r"^\s*([\w#-]+)\s*(?:=|;)", node, re.M))
         self.assertEqual(properties, {"compatible", "reg", "status", "data-ready-gpios", "sensitivity"})
         self.assertIn('compatible = "cirque,pinnacle";', node)

@@ -74,9 +74,10 @@ and physical OLED/BLE operation still need testing on the actual hardware.
 
 The left half shows the same screen whether it is the central (`b dilemma`) or
 a peripheral of the dongle (`b dilemma-dongle`): output and profile, the layer
-name, and two battery rows, with Bongo Cat and the modifier widget off. One renderer in the display module draws both; only the source of
-the status differs. The central reads its own state, the peripheral receives it
-from the dongle.
+name, and two battery rows, with Bongo Cat and the modifier widget off. One
+renderer in the display module draws both; only the source of the status
+differs. The central reads its own state, the peripheral receives it from the
+dongle.
 
 What is the same by construction, and checked on every validation build: every
 generated display, LVGL and widget option of the two roles, except the two that
@@ -119,10 +120,12 @@ and no layer changes it.
 
 The sensor's scroll zone is the right edge of its own coordinates. On the
 Dilemma the sensor is mounted a quarter turn away from that (which is why the
-listener swaps the axes), so expect the zone on the **top or bottom edge of the
-pad, scrolling with a left/right slide**. Which of the two edges it is, and
-which slide direction scrolls up, could not be checked without the keyboard.
-If the direction is backwards, set `DILEMMA_SCROLL_INVERT` to 1. The zone
+listener swaps the axes): a finger moving up the pad is the sensor's "right".
+So the zone should be the **top edge of the pad, scrolling with a left/right
+slide**. That is derived from the pointer's orientation, not observed: it
+could not be checked without the keyboard, and neither could which slide
+direction scrolls up. If the top edge does nothing, try the bottom one. If the
+direction is backwards, set `DILEMMA_SCROLL_INVERT` to 1. The zone
 itself is fixed by the sensor and cannot be moved from firmware.
 
 **Hardware variant.** Cirque sells these trackpads in a variant with resistor
@@ -144,7 +147,8 @@ The file header lists every change against the original.
 
 `scripts/zmk.sh` (so every `b` build) and `scripts/validate-displays.sh` load
 that module automatically. A build of the right half that does not load it
-fails at link time instead of silently losing the trackpad.
+fails (the trackpad device is missing when the firmware is linked) instead of
+silently losing the trackpad.
 
 The copy is tied to the Zephyr that ZMK pins. When that changes,
 `scripts/test-zmk.sh` fails with a message saying the original moved: re-derive
@@ -159,10 +163,13 @@ the copy from the new file and update the hash in its header.
 | Matching OLED | central left half | `dilemma_central_left` |
 
 `b dilemma` builds the central left half, `b dilemma -c` all four roles, and
-`b dilemma-dongle` the dongle with both peripherals. With the
-[universal dongle](../../../../../../../modules/rafaelromao/universal-dongle), the left half is
-still the central and applies all of the above before the report reaches the
-dongle, so nothing changes for other keyboards using it.
+`b dilemma-dongle` the dongle with both peripherals.
+
+The [Universal Dongle](https://github.com/rafaelromao/universal-dongle) is a
+Bluetooth host to the keyboard, not its central: the left half stays the
+central, owns the layers and the listener, and sends finished HID reports. The
+dongle's firmware is untouched by this, and so are the other keyboards using
+it. That the Dilemma's wheel reports pass through it has not been tested.
 
 ## Settings
 
@@ -175,6 +182,9 @@ In `dilemma_config.h`:
 | `DILEMMA_SCROLL_INVERT` | `0` | 1 reverses the scroll direction. |
 
 All three act on the central (left half or dongle). Edit the file and rebuild.
+The checks follow the multiplier and the scroll direction set there. They name
+the four layers, so a change to the layer list goes with a change to
+`zmk/tests/test_dilemma_pointer.py` and `zmk/tests/native_dilemma_pointer.py`.
 
 The multiplier and the scroll direction can also be given to a build without
 editing the file, as a devicetree preprocessor flag:
@@ -202,18 +212,30 @@ Automated, without the keyboard:
 - `scripts/validate-displays.sh` (toolchain container): builds every role for
   the nice!nano and checks the generated devicetree and configuration.
 
-Not simulated: the Bluetooth link between the halves (ZMK forwards trackpad
-events as they are, wheel included), the real sensor, and what the OLED
-actually draws.
+Not simulated, so not verified: the Bluetooth link between the halves, the
+real sensor, and what the OLED actually draws. In the tests the listener reads
+the sensor directly. On the keyboard ZMK's split input forwarding sits in
+between; reading its code, it relays each event with its type, code and sync
+flag unchanged, so wheel steps should arrive once, like movement does today.
 
-Still to be done on the keyboard, after flashing every half of the setup:
+Still to be done on the keyboard, after flashing every half of the setup.
+None of it has been done:
 
-- Central left half: the OLED shows the layer name and matches the peripheral
-  setup; batteries show left then right; it blanks after a minute and wakes.
+- OLED, both left roles side by side: the same information, fonts and
+  positions; the layer name follows layer changes; output and profile follow
+  host changes (USB, each Bluetooth profile); battery rows show left then
+  right, and survive the right half disconnecting and reconnecting; both blank
+  after a minute and wake.
 - The pad moves the pointer as before on the base layer, in all directions.
-- Find the scroll edge (top or bottom) and check that both directions scroll,
-  that the direction feels right, and that nothing scrolls twice.
-- `NAV`, `SHORTS` and `MEDIA` (held, and `MEDIA` toggled) each speed the
-  pointer up; several together are not faster still; speed is back to normal on
-  release; scrolling is the same on all of them.
-- The same with the dongle as central, and through the universal dongle.
+- Scrolling: find the edge (top expected), check both directions, that the
+  direction feels right, that nothing scrolls twice, and that the pointer does
+  not drift while scrolling. If it never scrolls, check the part number for
+  the R4 variant (see Edge scrolling).
+- `NAV`, `SHORTS` and `MEDIA` held, `MEDIA` toggled, and `NAV_CP` alone (hold
+  the mouse layer, hold navigation on it, release the mouse layer): each speeds
+  the pointer up; several together are not faster still; speed is back to
+  normal on release; scrolling is the same on all of them.
+- After the right half reconnects (power cycle it): no stuck speed, button or
+  scroll.
+- All of the above over USB and over Bluetooth, with the dongle as central,
+  and through the Universal Dongle.

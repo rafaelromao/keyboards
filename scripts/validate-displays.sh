@@ -5,6 +5,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP="$ROOT/modules/zmkfirmware/zmk/app"
 DISPLAY_MODULE="${ZMK_DONGLE_DISPLAY_MODULE:?Set to the absolute module working-tree path}"
 OUTPUT="${ZMK_DISPLAY_BUILD_DIR:-$ROOT/build/display-validation}"
+# Relative to where this was started, not to the workspace entered below.
+[[ "$OUTPUT" == /* ]] || OUTPUT="$PWD/$OUTPUT"
 MODULES="$DISPLAY_MODULE"
 for module in rafaelromao/zmk-sentence-case urob/zmk-leader-key urob/zmk-auto-layer \
     urob/zmk-adaptive-key rafaelromao/zmk-layer-morph rafaelromao/zmk-vim-mode \
@@ -100,15 +102,20 @@ assert set(re.findall(r"^\s*([\w#-]+)\s*(?:=|;)", trackpad, re.M)) == {
     "compatible", "reg", "status", "data-ready-gpios", "sensitivity", "phandle"}, trackpad
 
 # Pointer: the roles that own the listener keep the base processors and replace
-# them, once, with the multiplied ones on the fast pointer layers. The layers
-# are looked up by name, so renumbering them cannot go unnoticed.
+# them, once, with the multiplied ones on the fast pointer layers. The layers,
+# the multiplier and the scroll direction are whatever dilemma_config.h holds;
+# the layers are looked up by name, so renumbering them cannot go unnoticed.
 definitions = (repository / "zmk/definitions/config.dtsi").read_text()
 knobs = (repository / "zmk/keyboards/bastardkb/dilemma/boards/shields/dilemma/dilemma_config.h").read_text()
-layers = re.search(r"^#define DILEMMA_FAST_POINTER_LAYERS (.+)$", knobs, re.M)[1].split()
-assert layers == ["NAV", "NAV_CP", "SHORTS", "MEDIA"], layers
+def knob(name):
+    return re.search(rf"^#define {name} (.+)$", knobs, re.M)[1]
+layers = knob("DILEMMA_FAST_POINTER_LAYERS").split()
 indices = [int(re.search(rf"^#define {layer} (\d+)$", definitions, re.M)[1]) for layer in layers]
-multiplier = int(re.search(r"^#define DILEMMA_NAV_POINTER_MULTIPLIER (\d+)$", knobs, re.M)[1])
+multiplier = int(knob("DILEMMA_NAV_POINTER_MULTIPLIER"))
+inverted = int(knob("DILEMMA_SCROLL_INVERT")) == 1
 base = "< &zip_xy_transform 0x7 >, < &zip_xy_scaler 0x3 0x2 >"
+if inverted:
+    base += ", < &zip_scroll_transform 0x4 >"
 for shield in ("dilemma_central_left", "dilemma_central_dongle"):
     listener = re.search(r"glidepoint_listener: glidepoint_listener \{(.*?\};)\s*\};", devicetree(shield), re.S)[1]
     own, fast = listener.split("fast_pointer {")
@@ -117,7 +124,7 @@ for shield in ("dilemma_central_left", "dilemma_central_dongle"):
     assert f"layers = < {' '.join(hex(index) for index in indices)} >;" in fast, (shield, fast)
     assert f"input-processors = < &zip_xy_scaler {hex(multiplier)} 0x1 >, {base};" in fast, (shield, fast)
     assert "process-next" not in listener, shield
-    assert "zip_scroll" not in listener, shield
+    assert ("zip_scroll" in listener) == inverted, shield
 for shield in ("dilemma_peripheral_left", "dilemma_peripheral_right"):
     assert "glidepoint_listener" not in devicetree(shield), shield
     assert "fast_pointer" not in devicetree(shield), shield
