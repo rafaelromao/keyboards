@@ -1,0 +1,95 @@
+"""Devicetree contracts of the Dilemma trackpad pointer, checked with the C preprocessor.
+
+The firmware itself is exercised by native_dilemma_pointer.py in the toolchain;
+these run anywhere and keep the wiring that test relies on honest.
+"""
+
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SHIELD = ROOT / "zmk/keyboards/bastardkb/dilemma/boards/shields/dilemma"
+CONFIG = ROOT / "zmk/definitions/config.dtsi"
+LISTENER = '#include "dilemma_glidepoint_listener.dtsi"'
+BASE_PROCESSORS = (
+    "<&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>, "
+    "<&zip_xy_scaler 3 2>"
+)
+
+
+def preprocess(listener=True, flags=()):
+    """What devicetree sees of the pointer for a role with or without the listener.
+
+    Mirrors the build: the role's overlay comes first, the keymap brings the
+    layer names, and the fast pointer follows them.
+    """
+    compiler = shutil.which("cc") or shutil.which("gcc")
+    if not compiler:
+        raise unittest.SkipTest("no C preprocessor")
+    with tempfile.TemporaryDirectory() as directory:
+        stubs = Path(directory)
+        for header in ("input/processors.dtsi", "dt-bindings/zmk/input_transform.h"):
+            (stubs / header).parent.mkdir(parents=True, exist_ok=True)
+            (stubs / header).write_text("")
+        source = stubs / "role.dts"
+        source.write_text(
+            (f'#include "{SHIELD / "dilemma_glidepoint_listener.dtsi"}"\n' if listener else "")
+            + f'#include "{CONFIG}"\n#include "{SHIELD / "dilemma_fast_pointer.dtsi"}"\n'
+        )
+        result = subprocess.run(
+            [compiler, "-E", "-P", "-x", "assembler-with-cpp", "-nostdinc", "-undef", "-I", str(stubs),
+             *flags, str(source)],
+            text=True, capture_output=True,
+        )
+    return result.returncode, " ".join(result.stdout.split()), result.stderr
+
+
+def node(text, name):
+    return re.search(rf"\b{name} \{{(.*?)\}};", text)[1]
+
+
+def layer_index(name):
+    return int(re.search(rf"^#define {name} (\d+)$", CONFIG.read_text(), re.M)[1])
+
+
+class DilemmaPointerTests(unittest.TestCase):
+    def test_fast_pointer_layers_are_named_not_numbered(self):
+        names = re.search(r"^#define DILEMMA_FAST_POINTER_LAYERS (.+)$",
+                          (SHIELD / "dilemma_config.h").read_text(), re.M)[1].split()
+        self.assertEqual(names, ["NAV", "NAV_CP", "SHORTS", "MEDIA"])
+        _, text, _ = preprocess()
+        self.assertIn(f"layers = <{' '.join(str(layer_index(name)) for name in names)}>;",
+                      node(text, "fast_pointer"))
+        self.assertNotRegex((SHIELD / "dilemma_fast_pointer.dtsi").read_text(), r"layers\s*=\s*<\s*\d")
+
+    def test_fast_pointer_is_the_base_pointer_times_ten_applied_once(self):
+        _, text, _ = preprocess()
+        self.assertIn(f"input-processors = {BASE_PROCESSORS};", node(text, "glidepoint_listener"))
+        fast = node(text, "fast_pointer")
+        self.assertIn(f"input-processors = <&zip_xy_scaler 10 1>, {BASE_PROCESSORS};", fast)
+        # ZMK repeats a process-next override for every active layer it names.
+        self.assertNotIn("process-next", fast)
+
+    def test_only_roles_with_the_listener_get_the_fast_pointer(self):
+        code, text, _ = preprocess(listener=False)
+        self.assertEqual(code, 0)
+        self.assertNotIn("fast_pointer", text)
+        self.assertNotIn("glidepoint_listener", text)
+        for role, owns_listener in (("central_left", True), ("central_dongle", True),
+                                    ("peripheral_left", False), ("peripheral_right", False)):
+            overlay = (SHIELD / f"dilemma_{role}.overlay").read_text()
+            self.assertEqual(LISTENER in overlay, owns_listener, role)
+
+    def test_keymap_adds_the_fast_pointer_after_the_layer_definitions(self):
+        keymap = (SHIELD / "dilemma.keymap").read_text()
+        definitions = keymap.index('definitions/keymap.dtsi"')
+        self.assertGreater(keymap.index('#include "dilemma_fast_pointer.dtsi"'), definitions)
+
+
+if __name__ == "__main__":
+    unittest.main()

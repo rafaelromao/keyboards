@@ -98,6 +98,66 @@ def base_pointer(scenario):
     scenario.tap("&none", wait=100)
 
 
+FAST_LAYERS = ("NAV", "NAV_CP", "SHORTS", "MEDIA")
+
+
+def fast_pointer(scenario):
+    """Navigation (and its copy), shortcuts and media move the pointer 10 times faster."""
+    for layer in FAST_LAYERS:
+        scenario.tap(f"&tog {layer}")
+        scenario.report((2, 4), (-60, -30), {layer})
+        scenario.report((-2, -4), (60, 30), {layer})
+        scenario.tap(f"&tog {layer}")
+        scenario.report((2, 4), (-6, -3))
+    # Several fast layers at once are still 10 times, not 100 or more.
+    held = set()
+    for layer in FAST_LAYERS:
+        scenario.tap(f"&tog {layer}")
+        held.add(layer)
+        scenario.report((2, 4), (-60, -30), held)
+    for layer in FAST_LAYERS:
+        scenario.report((2, 4), (-60, -30), held)
+        scenario.tap(f"&tog {layer}")
+        held.discard(layer)
+    scenario.report((2, 4), (-6, -3))
+    # Another layer on top does not hide a fast layer, and is not fast itself.
+    scenario.tap("&tog FUN")
+    scenario.report((2, 4), (-6, -3), {"FUN"})
+    scenario.tap("&tog NAV")
+    scenario.report((2, 4), (-60, -30), {"NAV", "FUN"})
+    scenario.tap("&tog FUN")
+    # The largest deltas still fit a report: 255 and -256 become 3825 and 3840 counts.
+    scenario.report((-256, 255), (-3825, 3840), {"NAV"})
+    scenario.report((255, -256), (3840, -3825), {"NAV"})
+    scenario.tap("&tog NAV")
+    scenario.report((2, 4), (-6, -3))
+
+
+def production_holds(scenario):
+    """The keys that reach those layers on the keyboard turn the fast pointer on."""
+    idle = lambda: scenario.tap("&none", wait=400)  # hold-taps want a pause before a hold
+    idle()
+    scenario.press(31, wait=400)  # left outer thumb: navigation
+    scenario.report((2, 4), (-60, -30), {"NAV"})
+    scenario.release(31)
+    scenario.report((2, 4), (-6, -3))
+    idle()
+    scenario.press(10, wait=400)  # left pinky: shortcuts
+    scenario.report((2, 4), (-60, -30), {"SHORTS"})
+    scenario.release(10)
+    scenario.report((2, 4), (-6, -3))
+    idle()
+    scenario.press(34, wait=400)  # right outer thumb: media
+    scenario.report((2, 4), (-60, -30), {"MEDIA"})
+    scenario.press(31)  # on media, the left thumb holds the navigation copy
+    scenario.report((2, 4), (-60, -30), {"MEDIA", "NAV_CP"})
+    scenario.release(34)  # the copy stays while its own thumb is down
+    scenario.report((2, 4), (-60, -30), {"NAV_CP"})
+    scenario.release(31)
+    scenario.report((2, 4), (-6, -3))
+    scenario.tap("&none", wait=100)
+
+
 def fixture(directory, scenario):
     """Production definitions verbatim, plus the sensor and the test controls."""
     source = directory / "source"
@@ -111,6 +171,7 @@ def fixture(directory, scenario):
         + trackpad_node()
         + f'#include "{SHIELD / "dilemma_glidepoint_listener.dtsi"}"\n'
         f'#include "{source / "definitions/keymap.dtsi"}"\n'
+        f'#include "{SHIELD / "dilemma_fast_pointer.dtsi"}"\n'
         '/ { behaviors { pinnacle_packet: pinnacle_packet { '
         'compatible = "test,pinnacle-packet"; #binding-cells = <1>; }; }; };\n'
     )
@@ -124,9 +185,12 @@ def fixture(directory, scenario):
 
 
 def layer_names():
+    """Layer symbols by index; config.dtsi defines them before any other number."""
     config = (ROOT / "zmk/definitions/config.dtsi").read_text()
-    return {int(index): name for name, index in re.findall(r"^#define (\w+) (\d+)$", config, re.M)
-            if name.isupper() and "_TERM" not in name and int(index) < len(native_keymap.layers())}
+    names = {}
+    for name, index in re.findall(r"^#define (\w+) (\d+)$", config, re.M):
+        names.setdefault(int(index), name)
+    return {index: names[index] for index in range(len(native_keymap.layers()))}
 
 
 def observe(log):
@@ -171,6 +235,8 @@ def main():
     app, build = args.zmk_app.resolve(), args.build_dir.resolve()
     scenario = Scenario()
     base_pointer(scenario)
+    fast_pointer(scenario)
+    production_holds(scenario)
     config = build / "config"
     fixture(config, scenario)
     defaults = re.search(r"^DEF_MODULES=\((.*?)\)$", (ROOT / "scripts/zmk.sh").read_text(), re.M)[1].split()

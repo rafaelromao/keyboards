@@ -1,13 +1,20 @@
 #include <input/processors.dtsi>
 #include <dt-bindings/zmk/input_transform.h>
+#include "dilemma_config.h"
 
 // Define the glidepoint_listener (only applicable to the central (left or dongle))
+
+// How trackpad movement becomes pointer movement. dilemma_fast_pointer.dtsi reuses it,
+// so both speeds share the same orientation and base speed.
+#define DILEMMA_POINTER_PROCESSORS \
+    <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>, \
+    <&zip_xy_scaler 3 2>
 
 / {
     glidepoint_listener: glidepoint_listener {
         compatible = "zmk,input-listener";
         status = "okay";
         device = <&glidepoint_split>;
-        input-processors = <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>, <&zip_xy_scaler 3 2>;
+        input-processors = DILEMMA_POINTER_PROCESSORS;
     };
 };
