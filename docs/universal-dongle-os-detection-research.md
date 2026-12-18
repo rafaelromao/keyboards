@@ -88,10 +88,11 @@ to each keyboard, **consume** it in the keyboard.
 - **The obvious channel is taken.** `zmk/features/vim.dtsi:29-44` declares
   `vim_sync` (`zmk,hid-indicator-code-listener`) over Compose, Kana and Scroll
   Lock as a 3-bit code, with codes 1-7 all assigned. Num and Caps are left to the
-  OS. An OS flag on Compose or Kana would be decoded as a vim mode, and real hosts
-  write all five LED bits on every LED change (Linux
-  [hid-input.c:1799-1845][lnx-hid]). The comment in `vim.dtsi` makes the same
-  point for the three bits it uses.
+  OS. An OS flag on Compose or Kana would be decoded as a vim mode. Separately,
+  Linux sends the whole LED report on any LED change
+  ([hid-input.c:1799-1845][lnx-hid]), and `vim.dtsi` documents that Linux
+  compositors write all five indicators without ever setting those three. macOS
+  behaviour is not verified.
 - `zmk-os-detection` keeps one verdict per BLE profile and settles the
   fingerprint about 1 s after discovery. The dongle itself fingerprints as some
   OS, so a signal would be overwritten by it unless the module holds two slots
