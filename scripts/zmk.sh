@@ -205,9 +205,15 @@ for ITEM in "${ADDR[@]}"; do
     MODULE_HOME=${PREFIX}${MODULE}
 
     # Honor the keymap's detector pin even when the container already has a
-    # working checkout of an older revision.
+    # working checkout of an older revision. A checkout with local edits to
+    # tracked files is left alone, so detector development is not clobbered;
+    # pass an absolute path to build from any other working tree.
     if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
-        git submodule update --init -- "modules/$MODULE" || exit 1
+        if [[ -e "$MODULE_HOME/.git" ]] && ! git -C "$MODULE_HOME" diff --quiet HEAD --; then
+            echo "Keeping $MODULE as-is: it has uncommitted changes, so the pinned revision is not checked out." >&2
+        else
+            git submodule update --init -- "modules/$MODULE" || exit 1
+        fi
         TEMP+="${MODULE_HOME};"
         continue
     fi
