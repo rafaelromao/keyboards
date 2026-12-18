@@ -203,6 +203,15 @@ for ITEM in "${ADDR[@]}"; do
     fi
 
     MODULE_HOME=${PREFIX}${MODULE}
+
+    # Honor the keymap's detector pin even when the container already has a
+    # working checkout of an older revision.
+    if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
+        git submodule update --init -- "modules/$MODULE" || exit 1
+        TEMP+="${MODULE_HOME};"
+        continue
+    fi
+
     # Download the module if it is not already a usable Zephyr module.
     #
     # The test is for zephyr/module.yml rather than for the directory, because
