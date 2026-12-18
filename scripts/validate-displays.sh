@@ -12,11 +12,19 @@ for module in rafaelromao/zmk-sentence-case urob/zmk-leader-key urob/zmk-auto-la
     MODULES+=";$ROOT/modules/$module"
 done
 
+# west only knows "build" inside its workspace, wherever this was started from.
+cd "$APP"
+
 build() {
     local config="$1" shield="$2" extra="${3:-}"
     local variant="${4:-$shield}"
     local directory="$OUTPUT/$variant"
     local extra_args=()
+    # Like scripts/zmk.sh: a keyboard config can carry its own module.
+    local modules="$MODULES"
+    if [[ -f "$ROOT/zmk/keyboards/$config/zephyr/module.yml" ]]; then
+        modules+=";$ROOT/zmk/keyboards/$config"
+    fi
     if [[ -n "${5:-}" ]]; then
         extra_args+=("-DEXTRA_CONF_FILE=$5")
     fi
@@ -26,7 +34,7 @@ build() {
     mkdir -p "$OUTPUT"
     if ! west build -s "$APP" -b nice_nano//zmk -d "$directory" -S layer-hud-usb-uart -- \
         "-DSHIELD=$shield $extra" "-DZMK_CONFIG=$ROOT/zmk/keyboards/$config" \
-        "-DZMK_EXTRA_MODULES=$MODULES" "${extra_args[@]}" >"$OUTPUT/$variant.log" 2>&1; then
+        "-DZMK_EXTRA_MODULES=$modules" "${extra_args[@]}" >"$OUTPUT/$variant.log" 2>&1; then
         tail -100 "$OUTPUT/$variant.log"
         return 1
     fi
@@ -49,7 +57,7 @@ build bastardkb/dilemma dilemma_peripheral_left dongle_display dilemma_periphera
 build bastardkb/dilemma dilemma_peripheral_left dongle_display dilemma_peripheral_all_64 "$WIDGETS" "$TALL"
 build bastardkb/dilemma dilemma_central_left dongle_display dilemma_central_all_32 "$WIDGETS"
 
-python3 - "$OUTPUT" <<'PY'
+python3 - "$OUTPUT" "$ROOT" <<'PY'
 from pathlib import Path
 import os
 import re
@@ -57,8 +65,13 @@ import subprocess
 import sys
 
 root = Path(sys.argv[1])
+repository = Path(sys.argv[2])
 def config(shield):
     return (root / shield / "zephyr/.config").read_text()
+def settings(shield):
+    return dict(re.findall(r"^(CONFIG_\w+)=(.*)$", config(shield), re.MULTILINE))
+def devicetree(shield):
+    return (root / shield / "zephyr/zephyr.dts").read_text()
 central = config("dilemma_central_dongle")
 left = config("dilemma_peripheral_left")
 right = config("dilemma_peripheral_right")
@@ -74,7 +87,60 @@ for name in ("ZMK_WPM", "ZMK_HID_INDICATORS"):
     assert f"CONFIG_{name}=y" in central, name
     assert f"CONFIG_{name}=y" not in left, name
 assert "CONFIG_ZMK_INPUT_SPLIT=y" in right
-assert "CONFIG_INPUT_PINNACLE=y" in right
+
+# Trackpad: the right half builds the keyboard's scrolling copy of the Pinnacle
+# driver, not Zephyr's, for the unchanged stock devicetree node.
+assert "CONFIG_INPUT_PINNACLE_INTELLIMOUSE=y" in right
+assert "CONFIG_INPUT_PINNACLE=y" not in right
+objects = [path.name for path in (root / "dilemma_peripheral_right").rglob("input_pinnacle*.obj")]
+assert objects == ["input_pinnacle_intellimouse.c.obj"], objects
+trackpad = re.search(r"glidepoint: glidepoint@2a \{(.*?)\};", devicetree("dilemma_peripheral_right"), re.S)[1]
+assert 'compatible = "cirque,pinnacle";' in trackpad
+assert set(re.findall(r"^\s*([\w#-]+)\s*(?:=|;)", trackpad, re.M)) == {
+    "compatible", "reg", "status", "data-ready-gpios", "sensitivity", "phandle"}, trackpad
+
+# Pointer: the roles that own the listener keep the base processors and replace
+# them, once, with the multiplied ones on the fast pointer layers. The layers
+# are looked up by name, so renumbering them cannot go unnoticed.
+definitions = (repository / "zmk/definitions/config.dtsi").read_text()
+knobs = (repository / "zmk/keyboards/bastardkb/dilemma/boards/shields/dilemma/dilemma_config.h").read_text()
+layers = re.search(r"^#define DILEMMA_FAST_POINTER_LAYERS (.+)$", knobs, re.M)[1].split()
+assert layers == ["NAV", "NAV_CP", "SHORTS", "MEDIA"], layers
+indices = [int(re.search(rf"^#define {layer} (\d+)$", definitions, re.M)[1]) for layer in layers]
+multiplier = int(re.search(r"^#define DILEMMA_NAV_POINTER_MULTIPLIER (\d+)$", knobs, re.M)[1])
+base = "< &zip_xy_transform 0x7 >, < &zip_xy_scaler 0x3 0x2 >"
+for shield in ("dilemma_central_left", "dilemma_central_dongle"):
+    listener = re.search(r"glidepoint_listener: glidepoint_listener \{(.*?\};)\s*\};", devicetree(shield), re.S)[1]
+    own, fast = listener.split("fast_pointer {")
+    assert "device = < &glidepoint_split >;" in own, shield
+    assert f"input-processors = {base};" in own, (shield, own)
+    assert f"layers = < {' '.join(hex(index) for index in indices)} >;" in fast, (shield, fast)
+    assert f"input-processors = < &zip_xy_scaler {hex(multiplier)} 0x1 >, {base};" in fast, (shield, fast)
+    assert "process-next" not in listener, shield
+    assert "zip_scroll" not in listener, shield
+for shield in ("dilemma_peripheral_left", "dilemma_peripheral_right"):
+    assert "glidepoint_listener" not in devicetree(shield), shield
+    assert "fast_pointer" not in devicetree(shield), shield
+
+# OLED: the left half draws the same screen as the central and as a peripheral
+# of the dongle. Only where the status comes from may differ: the central reads
+# its own battery (first row), the peripheral is sent everything.
+standalone, relayed = settings("dilemma_central_left"), settings("dilemma_peripheral_left")
+role_owned = {"CONFIG_ZMK_DONGLE_DISPLAY_DONGLE_BATTERY", "CONFIG_ZMK_DONGLE_DISPLAY_STATUS_SYNC"}
+prefixes = ("CONFIG_ZMK_DISPLAY", "CONFIG_ZMK_DONGLE_DISPLAY", "CONFIG_LV_", "CONFIG_LVGL", "CONFIG_SSD1306",
+            "CONFIG_DISPLAY")
+compared = {name for name in standalone.keys() | relayed.keys() if name.startswith(prefixes)} - role_owned
+different = {name: (standalone.get(name), relayed.get(name)) for name in compared
+             if standalone.get(name) != relayed.get(name)}
+assert not different, different
+assert len(compared) > 50, len(compared)
+for name in ("CONFIG_ZMK_DISPLAY", "CONFIG_ZMK_DONGLE_DISPLAY_LAYER", "CONFIG_ZMK_DONGLE_DISPLAY_MAC_MODIFIERS",
+             "CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE"):
+    assert standalone.get(name) == relayed.get(name) == "y", name
+assert standalone["CONFIG_ZMK_IDLE_TIMEOUT"] == relayed["CONFIG_ZMK_IDLE_TIMEOUT"] == "60000"
+assert standalone.get("CONFIG_ZMK_DONGLE_DISPLAY_DONGLE_BATTERY") == "y"
+assert "CONFIG_ZMK_DONGLE_DISPLAY_STATUS_SYNC" not in standalone
+assert "CONFIG_ZMK_SLEEP" not in standalone and relayed.get("CONFIG_ZMK_SLEEP") == "y"
 nm = Path(os.environ["ZEPHYR_SDK_INSTALL_DIR"]) / "arm-zephyr-eabi/bin/arm-zephyr-eabi-nm"
 elf = root / "dilemma_peripheral_left/zephyr/zmk.elf"
 symbols = subprocess.check_output([str(nm), str(elf)], text=True)
@@ -100,4 +166,7 @@ for variant in ("dilemma_peripheral_all_32", "dilemma_peripheral_all_64", "dilem
     height = "0x40" if variant.endswith("64") else "0x20"
     assert f"height = < {height} >" in dts, variant
 print("PASS generated roles, headless central, and original widgets on 128x32/128x64")
+print("PASS trackpad scrolling driver, fast pointer layers, and matching left OLEDs")
 PY
+# The display module is not pinned: say which revision these builds used.
+echo "Display module: $(git -C "$DISPLAY_MODULE" rev-parse HEAD 2>/dev/null || echo "not a git checkout")"
