@@ -1,0 +1,5 @@
+name: pinnacle-test-emulator
+build:
+  cmake: .
+  settings:
+    dts_root: .
