@@ -11,8 +11,22 @@
 /*
  * Pointer speed-up while a fast pointer layer is active, on top of the normal
  * trackpad speed. Scrolling and buttons are not affected.
+ *
+ * Change it here, or for one build only with
+ * -DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=<n>.
  */
+#ifndef DILEMMA_NAV_POINTER_MULTIPLIER
 #define DILEMMA_NAV_POINTER_MULTIPLIER 10
+#endif
+
+/*
+ * ZMK's scaler works in 16 bits and supports parameters up to 16. Within that,
+ * the largest trackpad packet (256 counts) times 16, times the 3/2 base speed,
+ * is 6144: far from the 32767 a report can carry.
+ */
+#if DILEMMA_NAV_POINTER_MULTIPLIER < 1 || DILEMMA_NAV_POINTER_MULTIPLIER > 16
+#error "DILEMMA_NAV_POINTER_MULTIPLIER must be between 1 and 16"
+#endif
 
 /*
  * Layers with the faster pointer, by their names in zmk/definitions/config.dtsi:

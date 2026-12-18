@@ -158,6 +158,26 @@ def production_holds(scenario):
     scenario.tap("&none", wait=100)
 
 
+def multiplier_one(scenario):
+    """Built with DILEMMA_NAV_POINTER_MULTIPLIER=1, a fast layer is as slow as no layer."""
+    scenario.tap("&none", wait=100)
+    scenario.report((2, 4), (-6, -3))
+    scenario.tap("&tog NAV")
+    scenario.report((2, 4), (-6, -3), {"NAV"})
+    scenario.report((1, 0), (0, -1), {"NAV"})
+    scenario.report((1, 0), (0, -2), {"NAV"})
+    scenario.tap("&tog NAV")
+    scenario.report((2, 4), (-6, -3))
+    scenario.tap("&none", wait=100)
+
+
+# Firmware builds to run: name, extra build arguments, and what to do with each.
+VARIANTS = (
+    ("default", (), (base_pointer, fast_pointer, production_holds)),
+    ("multiplier-1", ("-DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=1",), (multiplier_one,)),
+)
+
+
 def fixture(directory, scenario):
     """Production definitions verbatim, plus the sensor and the test controls."""
     source = directory / "source"
@@ -226,24 +246,13 @@ def check(scenario, log):
     return failures
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--zmk-app", type=Path, required=True)
-    parser.add_argument("--modules-dir", type=Path, required=True)
-    parser.add_argument("--build-dir", type=Path, required=True)
-    args = parser.parse_args()
-    app, build = args.zmk_app.resolve(), args.build_dir.resolve()
-    scenario = Scenario()
-    base_pointer(scenario)
-    fast_pointer(scenario)
-    production_holds(scenario)
+def run(app, modules, build, arguments, scenario):
+    """Build one firmware variant, run it, and return what failed."""
     config = build / "config"
     fixture(config, scenario)
-    defaults = re.search(r"^DEF_MODULES=\((.*?)\)$", (ROOT / "scripts/zmk.sh").read_text(), re.M)[1].split()
-    modules = [args.modules_dir.resolve() / name for name in defaults] + [ROOT / "zmk/tests/native_pinnacle"]
     command = ["west", "build", "-s", str(app), "-d", str(build / "firmware"), "-b", "native_sim//zmk_test_mock",
-               "--", f"-DZMK_CONFIG={config}", f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}", "-DCONFIG_ASSERT=y"]
-    build.mkdir(parents=True, exist_ok=True)
+               "--", f"-DZMK_CONFIG={config}", f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}",
+               "-DCONFIG_ASSERT=y", *arguments]
     with (build / "build.log").open("w") as log:
         result = subprocess.run(command, cwd=app, stdout=log, stderr=subprocess.STDOUT)
     if result.returncode:
@@ -251,12 +260,35 @@ def main():
     result = subprocess.run([str(build / "firmware/zephyr/zmk.exe"), "-no-rt"], text=True, capture_output=True,
                             check=True, timeout=120)
     (build / "events.log").write_text(result.stdout + result.stderr)
-    failures = check(scenario, result.stdout)
-    for failure in failures:
-        print("FAIL " + failure)
-    if failures:
-        raise SystemExit(f"{len(failures)} Dilemma pointer checks failed; see {build / 'events.log'}")
-    print(f"PASS: {len(scenario.expected)} trackpad packets reached HID as expected.")
+    return check(scenario, result.stdout)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--zmk-app", type=Path, required=True)
+    parser.add_argument("--modules-dir", type=Path, required=True)
+    parser.add_argument("--build-dir", type=Path, required=True)
+    args = parser.parse_args()
+    app = args.zmk_app.resolve()
+    defaults = re.search(r"^DEF_MODULES=\((.*?)\)$", (ROOT / "scripts/zmk.sh").read_text(), re.M)[1].split()
+    modules = [args.modules_dir.resolve() / name for name in defaults] + [ROOT / "zmk/tests/native_pinnacle"]
+    failed = packets = 0
+    for name, arguments, parts in VARIANTS:
+        scenario = Scenario()
+        for part in parts:
+            part(scenario)
+        build = args.build_dir.resolve() / name
+        build.mkdir(parents=True, exist_ok=True)
+        failures = run(app, modules, build, arguments, scenario)
+        for failure in failures:
+            print(f"FAIL {name}: {failure}")
+        if failures:
+            print(f"  see {build / 'events.log'}")
+        failed += len(failures)
+        packets += len(scenario.expected)
+    if failed:
+        raise SystemExit(f"{failed} Dilemma pointer checks failed.")
+    print(f"PASS: {packets} trackpad packets reached HID as expected in {len(VARIANTS)} firmware builds.")
 
 
 if __name__ == "__main__":

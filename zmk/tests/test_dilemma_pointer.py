@@ -75,6 +75,21 @@ class DilemmaPointerTests(unittest.TestCase):
         # ZMK repeats a process-next override for every active layer it names.
         self.assertNotIn("process-next", fast)
 
+    def test_multiplier_can_be_set_for_one_build(self):
+        _, text, _ = preprocess(flags=["-DDILEMMA_NAV_POINTER_MULTIPLIER=4"])
+        self.assertIn(f"input-processors = <&zip_xy_scaler 4 1>, {BASE_PROCESSORS};", node(text, "fast_pointer"))
+
+    def test_multiplier_outside_1_to_16_stops_the_build(self):
+        # 16 is the largest scaler parameter ZMK supports; with it the largest
+        # packet (256 counts) still stays far inside a 16-bit report.
+        for value in (1, 16):
+            code, _, error = preprocess(flags=[f"-DDILEMMA_NAV_POINTER_MULTIPLIER={value}"])
+            self.assertEqual(code, 0, error)
+        for value in (0, 17, -1):
+            code, _, error = preprocess(flags=[f"-DDILEMMA_NAV_POINTER_MULTIPLIER={value}"])
+            self.assertNotEqual(code, 0, value)
+            self.assertIn("DILEMMA_NAV_POINTER_MULTIPLIER must be between 1 and 16", error)
+
     def test_only_roles_with_the_listener_get_the_fast_pointer(self):
         code, text, _ = preprocess(listener=False)
         self.assertEqual(code, 0)
