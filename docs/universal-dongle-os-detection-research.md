@@ -187,10 +187,10 @@ macOS. Using the enum's own values removes a translation table.)
 
 | Stage | State |
 | --- | --- |
-| 1 Keyboard side (`zmk-os-detection`) | In progress: rules, write handler, Kconfig and README written with host-side tests; firmware build checks pending. |
-| 2 Dongle observer (patch 0002) | In progress on a branch of `universal-dongle`; CI build and linked-image check pending. |
-| 0 Hardware spike | Waits for the stage-2 UF2; needs the owner's USB-serial capture. |
-| 3 Dongle writer and LED forwarding | Not started. |
+| 1 Keyboard side (`zmk-os-detection`) | [zmk-os-detection#2](https://github.com/rafaelromao/zmk-os-detection/pull/2): host-side tests and firmware builds pass (signal on and off); blind review approved the first head; a fresh round is needed after a README fix. Not merged. Not tried against a real central. |
+| 2 Dongle observer (patch 0003) | [universal-dongle#5](https://github.com/rafaelromao/universal-dongle/pull/5): CI green, blind review approved, linked image shows the string-descriptor handler calling `__wrap_usbd_get_descriptor`. Draft, not merged. Numbered 0003 because `main` already has a battery patch as 0002. |
+| 0 Hardware spike | A CI-built UF2 exists. Waiting for the owner to flash it and capture UART0 (921600 8N1, TX pad P0.06) while switching hosts through the monitor. |
+| 3 Dongle writer (patch 0004) and LED forwarding (patch 0005) | In progress, stacked on stage 2. |
 | 4 Integration, 5 Release | Not started. |
 
 ## Risks
