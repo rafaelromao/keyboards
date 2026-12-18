@@ -58,9 +58,6 @@ def trackpad_driver():
 class Scenario:
     """Key events for the mocked matrix and what each packet must produce."""
 
-    def __init__(self):
-        self.steps, self.expected = [], []
-
     def press(self, key, wait=10):
         self.steps.append(("PRESS", key, wait))
 
@@ -71,16 +68,20 @@ class Scenario:
         self.press(key)
         self.release(key, wait)
 
+    def __init__(self, scroll_sign=1):
+        self.steps, self.expected, self.scroll_sign = [], [], scroll_sign
+
     def report(self, raw, hid, layers=(), wheel=0, tapped=False, button=None):
         """The sensor reports raw (x, y) and wheel steps; HID must move by hid (x, y).
 
+        HID scrolls by the wheel steps, in the direction the build is set to.
         button is the HID button state the report must set, None for no change.
         """
         value = packet(*raw, wheel=wheel, tapped=tapped)
         self.tap(f"&pinnacle_packet 0x{value:08x}")
         # One report per packet: scroll if any, movement, button change if any,
         # then ZMK clears scroll and movement for the next one.
-        frames = [("scroll", 0, wheel)] if wheel else []
+        frames = [("scroll", 0, wheel * self.scroll_sign)] if wheel else []
         frames.append(("movement", *hid))
         if button is not None:
             frames.append(("buttons", button))
@@ -236,12 +237,15 @@ def multiplier_one(scenario):
 INTELLIMOUSE, ALL_TAPS_OFF, SECONDARY_TAP_OFF, SCROLL_OFF, GLIDE_EXTEND_OFF = 0x01, 0x02, 0x04, 0x08, 0x10
 
 # Firmware builds to run: name, extra build arguments, extra sensor node
-# properties, the FeedConfig2 value they must lead to, and what to do with each.
+# properties, the FeedConfig2 value they must lead to, the HID scroll direction
+# and what to do with each. The second build turns every knob away from its
+# default: multiplier 1, scroll inverted, taps enabled on the sensor.
 VARIANTS = (
-    ("default", (), "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF,
+    ("default", (), "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1,
      (base_pointer, fast_pointer, production_holds, scrolling)),
-    ("taps-multiplier-1", ("-DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=1",), "primary-tap-enable;",
-     INTELLIMOUSE | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, (multiplier_one, tapping)),
+    ("other-settings",
+     ("-DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=1;-DDILEMMA_SCROLL_INVERT=1",), "primary-tap-enable;",
+     INTELLIMOUSE | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, -1, (multiplier_one, tapping)),
 )
 
 
@@ -362,8 +366,8 @@ def main():
     for failure in drift:
         print(f"FAIL {failure}")
     failed, packets = len(drift), 0
-    for name, arguments, properties, feed_config2, parts in VARIANTS:
-        scenario = Scenario()
+    for name, arguments, properties, feed_config2, scroll_sign, parts in VARIANTS:
+        scenario = Scenario(scroll_sign)
         for part in parts:
             part(scenario)
         build = args.build_dir.resolve() / name

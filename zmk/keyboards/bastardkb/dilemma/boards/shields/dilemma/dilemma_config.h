@@ -29,6 +29,18 @@
 #endif
 
 /*
+ * Direction of the trackpad's edge scrolling: 0 keeps the direction the sensor
+ * reports, 1 reverses it. Set it to 1 if scrolling goes the wrong way.
+ */
+#ifndef DILEMMA_SCROLL_INVERT
+#define DILEMMA_SCROLL_INVERT 0
+#endif
+
+#if DILEMMA_SCROLL_INVERT != 0 && DILEMMA_SCROLL_INVERT != 1
+#error "DILEMMA_SCROLL_INVERT must be 0 or 1"
+#endif
+
+/*
  * Layers with the faster pointer, by their names in zmk/definitions/config.dtsi:
  * navigation and its copy on the mouse layer, shortcuts, and media (mouse).
  * The speed-up is applied once, however many of them are active.

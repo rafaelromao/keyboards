@@ -46,7 +46,9 @@ def preprocess(listener=True, flags=()):
              *flags, str(source)],
             text=True, capture_output=True,
         )
-    return result.returncode, " ".join(result.stdout.split()), result.stderr
+    # One space between tokens, none before a separator: macros leave both.
+    text = re.sub(r" ([,;])", r"\1", " ".join(result.stdout.split()))
+    return result.returncode, text, result.stderr
 
 
 def node(text, name):
@@ -89,6 +91,21 @@ class DilemmaPointerTests(unittest.TestCase):
             code, _, error = preprocess(flags=[f"-DDILEMMA_NAV_POINTER_MULTIPLIER={value}"])
             self.assertNotEqual(code, 0, value)
             self.assertIn("DILEMMA_NAV_POINTER_MULTIPLIER must be between 1 and 16", error)
+
+    def test_scroll_direction_is_untouched_unless_inverted(self):
+        _, text, _ = preprocess()
+        self.assertNotIn("zip_scroll_transform", text)
+
+    def test_inverted_scroll_flips_the_wheel_at_both_pointer_speeds(self):
+        inverted = BASE_PROCESSORS + ", <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>"
+        _, text, _ = preprocess(flags=["-DDILEMMA_SCROLL_INVERT=1"])
+        self.assertIn(f"input-processors = {inverted};", node(text, "glidepoint_listener"))
+        self.assertIn(f"input-processors = <&zip_xy_scaler 10 1>, {inverted};", node(text, "fast_pointer"))
+
+    def test_scroll_invert_is_a_switch(self):
+        code, _, error = preprocess(flags=["-DDILEMMA_SCROLL_INVERT=2"])
+        self.assertNotEqual(code, 0)
+        self.assertIn("DILEMMA_SCROLL_INVERT must be 0 or 1", error)
 
     def test_only_roles_with_the_listener_get_the_fast_pointer(self):
         code, text, _ = preprocess(listener=False)
