@@ -208,8 +208,32 @@ for ITEM in "${ADDR[@]}"; do
     # recovery below can overwrite it: `git submodule add` stages the remote's
     # default branch over the recorded gitlink.
     PIN_SHA=""
+    PIN_MODULE=0
     if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
+        PIN_MODULE=1
         PIN_SHA="$(git ls-files -s -- "modules/$MODULE" | awk '$1 == "160000" { print $2 }')"
+    fi
+
+    # A cached detector can be a complete Zephyr module that git cannot work in:
+    # the container's module volume keeps the files, but their .git file points
+    # into a repository this container does not have. Nothing can update such a
+    # copy to the pin, so add it again like any incomplete clone -- but only if
+    # the remote answers, so an offline build keeps its cache instead of losing
+    # it. When it cannot be re-added, say so: that build uses whatever revision
+    # the cache holds, not the pin.
+    PIN_REPAIR=0
+    PIN_ENFORCED=1
+    if [[ $PIN_MODULE -eq 1 && -f "$MODULE_HOME/zephyr/module.yml" ]]; then
+        MODULE_TOP="$(git -C "$MODULE_HOME" rev-parse --show-toplevel 2>/dev/null)"
+        if [[ -z "$MODULE_TOP" || "$MODULE_TOP" != "$(cd "$MODULE_HOME" && pwd -P)" ]]; then
+            if GIT_TERMINAL_PROMPT=0 timeout 30 git ls-remote --exit-code "git@github.com:$MODULE" HEAD >/dev/null 2>&1; then
+                echo "$MODULE: the cached copy has no usable git metadata; adding it again."
+                PIN_REPAIR=1
+            else
+                echo "WARNING: $MODULE: the cached copy has no usable git metadata and the remote is not reachable, so the pinned revision is NOT enforced; this build uses the cached copy." >&2
+                PIN_ENFORCED=0
+            fi
+        fi
     fi
 
     # Download the module if it is not already a usable Zephyr module.
@@ -220,7 +244,7 @@ for ITEM in "${ADDR[@]}"; do
     # A `git submodule add` that fails part way leaves a directory behind --
     # sometimes empty, sometimes holding only a .git gitlink -- and a mere
     # existence check treats all of those as "already cloned" forever.
-    if [[ ! -f "$MODULE_HOME/zephyr/module.yml" ]]
+    if [[ ! -f "$MODULE_HOME/zephyr/module.yml" || $PIN_REPAIR -eq 1 ]]
     then
         echo "Add git sub-module: $MODULE"
         # Clear partial state so `git submodule add` gets a clean path. Guarded
@@ -261,7 +285,7 @@ for ITEM in "${ADDR[@]}"; do
     # `git diff --quiet` means "edits": anything else is not a reason to skip.
     # The module must have a .git of its own first, otherwise git would climb
     # to this repository and report its changes as the module's.
-    if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
+    if [[ $PIN_MODULE -eq 1 && $PIN_ENFORCED -eq 1 ]]; then
         DIFF_STATUS=0
         if [[ -e "$MODULE_HOME/.git" ]]; then
             git -C "$MODULE_HOME" diff --quiet HEAD -- || DIFF_STATUS=$?
