@@ -10,6 +10,7 @@ Run in the ZMK toolchain with --zmk-app, --modules-dir and --build-dir.
 """
 
 import argparse
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -22,14 +23,18 @@ SHIELD = ROOT / "zmk/keyboards/bastardkb/dilemma/boards/shields/dilemma"
 KEYS = 36  # positions of the production layout; test controls come after them
 
 
-def packet(x=0, y=0):
-    """One relative packet as a devicetree cell, byte 0 first."""
-    assert -256 <= x <= 255 and -256 <= y <= 255
-    flags = 0x08 | (0x10 if x < 0 else 0) | (0x20 if y < 0 else 0)
-    return flags << 24 | (x & 0xFF) << 16 | (y & 0xFF) << 8
+def packet(x=0, y=0, wheel=0, tapped=False):
+    """One relative packet as a devicetree cell, byte 0 first.
+
+    Byte 0 holds the tap (primary button) bit and the X/Y signs, then come the
+    X and Y counts and, with IntelliMouse scrolling on, the signed wheel count.
+    """
+    assert -256 <= x <= 255 and -256 <= y <= 255 and -128 <= wheel <= 127
+    flags = 0x08 | (0x10 if x < 0 else 0) | (0x20 if y < 0 else 0) | (0x01 if tapped else 0)
+    return flags << 24 | (x & 0xFF) << 16 | (y & 0xFF) << 8 | (wheel & 0xFF)
 
 
-def trackpad_node():
+def trackpad_node(properties=""):
     """The right half's own Pinnacle node, wired to the emulated bus.
 
     The listener points at the split input device; here that label sits on the
@@ -38,7 +43,16 @@ def trackpad_node():
     text = (SHIELD / "dilemma_right_i2c.dtsi").read_text()
     node = re.search(r"glidepoint: glidepoint@2a \{.*?\n    \};", text, re.S)[0]
     assert "&pro_micro" in node
-    return "&i2c0 { glidepoint_split: " + node.replace("&pro_micro", "&gpio0") + " };\n"
+    node = node.replace("&pro_micro", "&gpio0").replace("{", "{ " + properties, 1)
+    return "&i2c0 { glidepoint_split: " + node + " };\n"
+
+
+def trackpad_driver():
+    """The driver the right half selects, with the keyboard's own module if it has one."""
+    conf = (SHIELD / "dilemma_peripheral_right.conf").read_text()
+    lines = [line for line in conf.splitlines() if line.startswith("CONFIG_INPUT_PINNACLE")]
+    module = SHIELD.parents[2]
+    return "".join(line + "\n" for line in lines), [module] if (module / "zephyr/module.yml").exists() else []
 
 
 class Scenario:
@@ -57,16 +71,25 @@ class Scenario:
         self.press(key)
         self.release(key, wait)
 
-    def report(self, raw, hid, layers=()):
-        """The sensor reports raw (x, y); HID must move by hid (x, y)."""
-        key = f"&pinnacle_packet 0x{packet(*raw):08x}"
-        self.tap(key)
+    def report(self, raw, hid, layers=(), wheel=0, tapped=False, button=None):
+        """The sensor reports raw (x, y) and wheel steps; HID must move by hid (x, y).
+
+        button is the HID button state the report must set, None for no change.
+        """
+        value = packet(*raw, wheel=wheel, tapped=tapped)
+        self.tap(f"&pinnacle_packet 0x{value:08x}")
+        # One report per packet: scroll if any, movement, button change if any,
+        # then ZMK clears scroll and movement for the next one.
+        frames = [("scroll", 0, wheel)] if wheel else []
+        frames.append(("movement", *hid))
+        if button is not None:
+            frames.append(("buttons", button))
         self.expected.append({
-            "name": f"packet {len(self.expected) + 1}: raw {raw} on {sorted(layers) or 'no fast layer'}",
-            "packet": packet(*raw),
+            "name": f"packet {len(self.expected) + 1}: raw {raw} wheel {wheel} on {sorted(layers) or 'no fast layer'}",
+            "packet": value,
             "layers": frozenset(layers),
-            # One report: the movement, then ZMK clears scroll and movement.
-            "frames": [("movement", *hid), ("scroll", 0, 0), ("movement", 0, 0)],
+            "read": (0x12, 4),
+            "frames": frames + [("scroll", 0, 0), ("movement", 0, 0)],
         })
 
     def controls(self):
@@ -158,6 +181,42 @@ def production_holds(scenario):
     scenario.tap("&none", wait=100)
 
 
+def scrolling(scenario):
+    """The sensor's own edge scrolling reaches HID as wheel steps, one for one."""
+    scenario.tap("&none", wait=100)
+    for wheel in (1, -1, 127, -128):
+        scenario.report((0, 0), (0, 0), wheel=wheel)
+    # Movement in the same packet keeps its speed; one report carries both.
+    scenario.report((2, 4), (-6, -3), wheel=3)
+    # A fast pointer layer speeds up the pointer, never the wheel.
+    held = set()
+    for layer in FAST_LAYERS:
+        scenario.tap(f"&tog {layer}")
+        held.add(layer)
+        scenario.report((2, 4), (-60, -30), held, wheel=3)
+        scenario.report((0, 0), (0, 0), held, wheel=-2)
+    for layer in FAST_LAYERS:
+        scenario.tap(f"&tog {layer}")
+    scenario.report((0, 0), (0, 0), wheel=5)
+    # Taps are off on the keyboard: a tapped packet presses nothing.
+    scenario.report((2, 4), (-6, -3), tapped=True)
+    scenario.tap("&none", wait=100)
+
+
+def tapping(scenario):
+    """With taps enabled on the sensor, a tap is button 1, also with scroll and on a fast layer."""
+    scenario.tap("&none", wait=100)
+    scenario.report((2, 4), (-6, -3), tapped=True, button=1)
+    scenario.report((2, 4), (-6, -3), button=0)
+    scenario.report((0, 0), (0, 0), wheel=2, tapped=True, button=1)
+    scenario.report((0, 0), (0, 0), wheel=-2, button=0)
+    scenario.tap("&tog NAV")
+    scenario.report((2, 4), (-6, -3), {"NAV"}, wheel=1, tapped=True, button=1)
+    scenario.report((2, 4), (-6, -3), {"NAV"}, button=0)
+    scenario.tap("&tog NAV")
+    scenario.tap("&none", wait=100)
+
+
 def multiplier_one(scenario):
     """Built with DILEMMA_NAV_POINTER_MULTIPLIER=1, a fast layer is as slow as no layer."""
     scenario.tap("&none", wait=100)
@@ -171,14 +230,22 @@ def multiplier_one(scenario):
     scenario.tap("&none", wait=100)
 
 
-# Firmware builds to run: name, extra build arguments, and what to do with each.
+# FeedConfig2 as the sensor must receive it: IntelliMouse scrolling on, scroll
+# not disabled, GlideExtend and secondary tap off, and all taps off unless the
+# node enables the primary tap.
+INTELLIMOUSE, ALL_TAPS_OFF, SECONDARY_TAP_OFF, SCROLL_OFF, GLIDE_EXTEND_OFF = 0x01, 0x02, 0x04, 0x08, 0x10
+
+# Firmware builds to run: name, extra build arguments, extra sensor node
+# properties, the FeedConfig2 value they must lead to, and what to do with each.
 VARIANTS = (
-    ("default", (), (base_pointer, fast_pointer, production_holds)),
-    ("multiplier-1", ("-DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=1",), (multiplier_one,)),
+    ("default", (), "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF,
+     (base_pointer, fast_pointer, production_holds, scrolling)),
+    ("taps-multiplier-1", ("-DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=1",), "primary-tap-enable;",
+     INTELLIMOUSE | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, (multiplier_one, tapping)),
 )
 
 
-def fixture(directory, scenario):
+def fixture(directory, scenario, properties):
     """Production definitions verbatim, plus the sensor and the test controls."""
     source = directory / "source"
     for name in ("definitions", "features"):
@@ -188,7 +255,7 @@ def fixture(directory, scenario):
         '#include <behaviors.dtsi>\n#include <dt-bindings/zmk/keys.h>\n'
         '#include <dt-bindings/zmk/bt.h>\n#include <dt-bindings/zmk/kscan_mock.h>\n'
         '#include <dt-bindings/gpio/gpio.h>\n'
-        + trackpad_node()
+        + trackpad_node(properties)
         + f'#include "{SHIELD / "dilemma_glidepoint_listener.dtsi"}"\n'
         f'#include "{source / "definitions/keymap.dtsi"}"\n'
         f'#include "{SHIELD / "dilemma_fast_pointer.dtsi"}"\n'
@@ -201,7 +268,7 @@ def fixture(directory, scenario):
     text += f"&kscan {{ rows = <1>; columns = <{KEYS + len(controls)}>; events = <{scenario.events()}>; }};\n"
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "native_sim.keymap").write_text(text)
-    (directory / "native_sim.conf").write_text("CONFIG_ZMK_POINTING=y\nCONFIG_EMUL=y\n")
+    (directory / "native_sim.conf").write_text("CONFIG_ZMK_POINTING=y\nCONFIG_EMUL=y\n" + trackpad_driver()[0])
 
 
 def layer_names():
@@ -220,36 +287,54 @@ def observe(log):
         if match := re.search(r"layer_changed: layer (\d+) state (\d+)", line):
             (active.add if int(match[2]) else active.discard)(names.get(int(match[1]), match[1]))
         elif match := re.search(r"PINNACLE_EMUL packet 0x([0-9a-f]{8})", line):
-            packets.append({"packet": int(match[1], 16), "layers": frozenset(active), "frames": []})
+            packets.append({"packet": int(match[1], 16), "layers": frozenset(active), "read": None, "frames": []})
+        elif match := re.search(r"PINNACLE_EMUL packet_read reg=0x([0-9a-f]+) len=(\d+)", line):
+            packets[-1]["read"] = (int(match[1], 16), int(match[2]))
         elif match := re.search(r"PINNACLE_EMUL (write|era_write) \w+=0x([0-9a-f]+) value=0x([0-9a-f]+)", line):
             if not packets:
                 setup.append((match[1], int(match[2], 16), int(match[3], 16)))
         elif packets and (match := re.search(r"Mouse (movement|scroll) set to (-?\d+)/(-?\d+)", line)):
             packets[-1]["frames"].append((match[1], int(match[2]), int(match[3])))
+        elif packets and (match := re.search(r"Mouse buttons set to 0x([0-9A-Fa-f]+)", line)):
+            packets[-1]["frames"].append(("buttons", int(match[1], 16)))
     return setup, packets
 
 
-def check(scenario, log):
+def check(scenario, log, feed_config2):
     setup, packets = observe(log)
     failures = []
     # Pointer settings of the sensor: feed on in relative mode, 2x sensitivity
-    # (low bits of the extended register kept), no sleep.
-    for wanted in (("write", 0x04, 0x01), ("era_write", 0x0187, 0x55), ("write", 0x03, 0x00)):
+    # (low bits of the extended register kept), no sleep; then the scroll and
+    # tap features.
+    for wanted in (("write", 0x04, 0x01), ("era_write", 0x0187, 0x55), ("write", 0x03, 0x00),
+                   ("write", 0x05, feed_config2)):
         if wanted not in setup:
-            failures.append(f"sensor setup lacks {wanted[0]} 0x{wanted[1]:02x} = 0x{wanted[2]:02x}")
+            failures.append(f"sensor setup lacks {wanted[0]} 0x{wanted[1]:02x} = 0x{wanted[2]:02x}"
+                            f" (it has {[hex(value) for kind, reg, value in setup if (kind, reg) == wanted[:2]]})")
     if len(packets) != len(scenario.expected):
         failures.append(f"expected {len(scenario.expected)} packets, the sensor reported {len(packets)}")
     for wanted, seen in zip(scenario.expected, packets):
-        for field in ("packet", "layers", "frames"):
+        for field in ("packet", "layers", "read", "frames"):
             if wanted[field] != seen[field]:
                 failures.append(f"{wanted['name']}: {field} expected {wanted[field]}, got {seen[field]}")
     return failures
 
 
-def run(app, modules, build, arguments, scenario):
+def driver_drift(app):
+    """The keyboard's driver is a patched copy: say so when its base moves on."""
+    copy = SHIELD.parents[2] / "drivers/input/input_pinnacle_intellimouse.c"
+    base = app.parent / "zephyr/drivers/input/input_pinnacle.c"
+    recorded = re.search(r"Base-SHA256: ([0-9a-f]{64})", copy.read_text())[1]
+    if hashlib.sha256(base.read_bytes()).hexdigest() == recorded:
+        return []
+    return [f"{base} is no longer the file {copy.name} was derived from; "
+            "re-derive the copy from it and update its Base-SHA256"]
+
+
+def run(app, modules, build, arguments, properties, feed_config2, scenario):
     """Build one firmware variant, run it, and return what failed."""
     config = build / "config"
-    fixture(config, scenario)
+    fixture(config, scenario, properties)
     command = ["west", "build", "-s", str(app), "-d", str(build / "firmware"), "-b", "native_sim//zmk_test_mock",
                "--", f"-DZMK_CONFIG={config}", f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}",
                "-DCONFIG_ASSERT=y", *arguments]
@@ -260,7 +345,7 @@ def run(app, modules, build, arguments, scenario):
     result = subprocess.run([str(build / "firmware/zephyr/zmk.exe"), "-no-rt"], text=True, capture_output=True,
                             check=True, timeout=120)
     (build / "events.log").write_text(result.stdout + result.stderr)
-    return check(scenario, result.stdout)
+    return check(scenario, result.stdout, feed_config2)
 
 
 def main():
@@ -272,14 +357,18 @@ def main():
     app = args.zmk_app.resolve()
     defaults = re.search(r"^DEF_MODULES=\((.*?)\)$", (ROOT / "scripts/zmk.sh").read_text(), re.M)[1].split()
     modules = [args.modules_dir.resolve() / name for name in defaults] + [ROOT / "zmk/tests/native_pinnacle"]
-    failed = packets = 0
-    for name, arguments, parts in VARIANTS:
+    modules += trackpad_driver()[1]
+    drift = driver_drift(app)
+    for failure in drift:
+        print(f"FAIL {failure}")
+    failed, packets = len(drift), 0
+    for name, arguments, properties, feed_config2, parts in VARIANTS:
         scenario = Scenario()
         for part in parts:
             part(scenario)
         build = args.build_dir.resolve() / name
         build.mkdir(parents=True, exist_ok=True)
-        failures = run(app, modules, build, arguments, scenario)
+        failures = run(app, modules, build, arguments, properties, feed_config2, scenario)
         for failure in failures:
             print(f"FAIL {name}: {failure}")
         if failures:

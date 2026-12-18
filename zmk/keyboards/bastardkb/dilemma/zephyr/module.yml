@@ -1,0 +1,4 @@
+name: dilemma_trackpad
+build:
+  cmake: .
+  kconfig: Kconfig

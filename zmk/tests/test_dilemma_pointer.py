@@ -106,5 +106,43 @@ class DilemmaPointerTests(unittest.TestCase):
         self.assertGreater(keymap.index('#include "dilemma_fast_pointer.dtsi"'), definitions)
 
 
+class DilemmaTrackpadDriverTests(unittest.TestCase):
+    """The right half swaps Zephyr's Pinnacle driver for the keyboard's scrolling copy."""
+
+    MODULE = SHIELD.parents[2]
+
+    def test_only_the_trackpad_half_selects_the_scrolling_driver(self):
+        right = (SHIELD / "dilemma_peripheral_right.conf").read_text().splitlines()
+        # Both lines: the two drivers bind to the same devicetree node.
+        self.assertIn("CONFIG_INPUT_PINNACLE=n", right)
+        self.assertIn("CONFIG_INPUT_PINNACLE_INTELLIMOUSE=y", right)
+        for role in ("central_left", "central_dongle", "peripheral_left"):
+            self.assertNotIn("INPUT_PINNACLE", (SHIELD / f"dilemma_{role}.conf").read_text(), role)
+
+    def test_driver_ships_as_the_keyboard_module_the_build_scripts_load(self):
+        # scripts/zmk.sh adds zmk/keyboards/<config> as a module when it has this file.
+        self.assertTrue((self.MODULE / "zephyr/module.yml").is_file())
+        self.assertEqual(self.MODULE, ROOT / "zmk/keyboards/bastardkb/dilemma")
+        kconfig = (self.MODULE / "Kconfig").read_text()
+        self.assertIn("config INPUT_PINNACLE_INTELLIMOUSE", kconfig)
+        self.assertIn("depends on !INPUT_PINNACLE", kconfig)
+        self.assertIn("zephyr_library_sources(drivers/input/input_pinnacle_intellimouse.c)",
+                      (self.MODULE / "CMakeLists.txt").read_text())
+
+    def test_driver_copy_keeps_its_license_and_names_its_base(self):
+        driver = (self.MODULE / "drivers/input/input_pinnacle_intellimouse.c").read_text()
+        self.assertIn("Copyright (c) 2024 Ilia Kharin", driver)
+        self.assertIn("SPDX-License-Identifier: Apache-2.0", driver)
+        self.assertRegex(driver, r"Base-SHA256: [0-9a-f]{64}\n")
+        self.assertIn("#define DT_DRV_COMPAT cirque_pinnacle", driver)
+
+    def test_trackpad_node_uses_the_stock_binding_unchanged(self):
+        node = re.search(r"glidepoint: glidepoint@2a \{(.*?)\n    \};",
+                         (SHIELD / "dilemma_right_i2c.dtsi").read_text(), re.S)[1]
+        properties = set(re.findall(r"^\s*([\w#-]+)\s*(?:=|;)", node, re.M))
+        self.assertEqual(properties, {"compatible", "reg", "status", "data-ready-gpios", "sensitivity"})
+        self.assertIn('compatible = "cirque,pinnacle";', node)
+
+
 if __name__ == "__main__":
     unittest.main()
