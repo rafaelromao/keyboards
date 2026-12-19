@@ -79,29 +79,13 @@ This keymap is implemented using ZMK, with the following external modules:
 - [Sentence Case](https://github.com/rafaelromao/zmk-sentence-case)
 - [Vim Mode](https://github.com/rafaelromao/zmk-vim-mode)
 - [Dongle Display](https://github.com/rafaelromao/zmk-dongle-display)
+- [Universal Dongle](https://github.com/rafaelromao/universal-dongle).
 
 ## QMK
 
 A limited port of this keymap is available in the [qmk](qmk) folder, for the BM40 and XD75 keyboards.
 
 ## Universal Dongle
-
-### Battery reporting over Bluetooth
-
-Standalone BLE centrals for Rommana, Diamond, Prisma, Dilemma and Corne-ish
-Zen report their own battery from the left half and proxy the right half.
-Choc Diamond defaults to the **right** central and proxies the left half; the
-optional left-central build reverses that mapping. Prisma can also proxy its
-optional pointing module. For new reporting on a standalone Corne-ish Zen,
-update the left half first; the right half already inherits ZMK battery
-reporting. Existing native-dongle and standalone USB setups keep their roles.
-
-ZMK uses a second standard Battery Service with `Peripheral N` labels. These
-numbers identify split slots, not physical sides; with multiple peripherals,
-verify the mapping before assigning labels. ZMK can publish 0% for a slot
-whose peripheral has not reported or has disconnected. BLE clients differ in
-whether they show all Battery Level characteristics. Reporting works without
-a Universal Dongle.
 
 The [Universal Dongle](https://github.com/rafaelromao/universal-dongle) is an independent BLE HID-to-USB receiver for multiple wireless keyboards, allowing them to retain their standalone functionality. This repository consumes it as a Git submodule; build it with `b u` inside the existing build container. See the [project documentation](https://rafaelromao.github.io/universal-dongle/) for hardware, flashing and pairing instructions.
 
