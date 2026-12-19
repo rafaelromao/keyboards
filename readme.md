@@ -8,8 +8,6 @@ A split keyboard layout optimized for Portuguese, English, working with numbers 
 
 The image above shows just the most relevant layers. You can see the full diagram [here](docs/img/diagrams/all.png).
 
-![img](docs/img/vim-mode.gif)
-
 ## How this layout works?
 
 The rationale behind the decisions that led to this keymap can be found in [this page](https://rafaelromao.github.io/keyboards), but here is a summary:
