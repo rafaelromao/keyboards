@@ -189,9 +189,15 @@ macOS. Using the enum's own values removes a translation table.)
 | --- | --- |
 | 1 Keyboard side (`zmk-os-detection`) | [zmk-os-detection#2](https://github.com/rafaelromao/zmk-os-detection/pull/2): host-side tests and firmware builds pass (signal on and off); blind review approved the first head; a fresh round is needed after a README fix. Not merged. Not tried against a real central. |
 | 2 Dongle observer (patch 0003) | [universal-dongle#5](https://github.com/rafaelromao/universal-dongle/pull/5): CI green, blind review approved, linked image shows the string-descriptor handler calling `__wrap_usbd_get_descriptor`. Draft, not merged. Numbered 0003 because `main` already has a battery patch as 0002. |
-| 0 Hardware spike | A CI-built UF2 exists. Waiting for the owner to flash it and capture UART0 (921600 8N1, TX pad P0.06) while switching hosts through the monitor. |
-| 3 Dongle writer (patch 0004) and LED forwarding (patch 0005) | In progress, stacked on stage 2. |
-| 4 Integration, 5 Release | Not started. |
+| 0 Hardware spike | The owner has no serial adapter, so the UART capture is replaced by a flash code on the dongle's status LED (patch 0006): macOS 3 flashes, Linux 2, unknown 1 long. Folded into stage 4. |
+| 3 Dongle writer (patch 0004), LED forwarding (patch 0005), flash code (patch 0006) | [universal-dongle#6](https://github.com/rafaelromao/universal-dongle/pull/6), stacked on #5: CI green; blind review found a lost-update race in the writer, fixed, second round approved. Draft, not merged. |
+| Consumer keys (found during testing; patch 0007) | [universal-dongle#7](https://github.com/rafaelromao/universal-dongle/pull/7), stacked on #6: `C_SLEEP` and other consumer keys were dropped because the dongle's USB descriptor did not declare them. CI green, blind review approved. Draft, not merged. |
+| 4 Integration | Firmware for the dongle (from #7) and the Rommana left half (from the detector branch) handed to the owner. Waiting for the hardware result. |
+| 5 Release | Not started: merge the detector, then the dongle PRs in order, then bump both submodule pins here. |
+
+Known limitation, unchanged by this work: the dongle's Bluetooth build never
+requests USB remote wakeup, so a key on a keyboard behind it cannot wake a
+sleeping computer.
 
 ## Risks
 
