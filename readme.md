@@ -79,7 +79,7 @@ This keymap is implemented using ZMK, with the following external modules:
 - [Sentence Case](https://github.com/rafaelromao/zmk-sentence-case)
 - [Vim Mode](https://github.com/rafaelromao/zmk-vim-mode)
 - [Dongle Display](https://github.com/rafaelromao/zmk-dongle-display)
-- [Universal Dongle](https://github.com/rafaelromao/universal-dongle).
+- [Universal Dongle](https://github.com/rafaelromao/universal-dongle)
 
 ## QMK
 
