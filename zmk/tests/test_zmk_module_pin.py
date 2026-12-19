@@ -1,4 +1,4 @@
-"""scripts/zmk.sh builds the OS detection module at the revision this repo records.
+"""scripts/zmk.sh builds selected firmware modules at the revision this repo records.
 
 The script's module loop runs against throwaway repositories that stand in for
 GitHub, one per state a build container's module cache can be in. Git settings
@@ -17,9 +17,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = Path(os.environ.get("ZMK_SH", ROOT / "scripts" / "zmk.sh"))
-MODULE = "rafaelromao/zmk-os-detection"
-MODULE_PATH = f"modules/{MODULE}"
-REMOTE_URL = f"git@github.com:{MODULE}"
 
 
 def module_loop():
@@ -34,7 +31,7 @@ def module_loop():
     return match.group(0)
 
 
-def git_env(remote):
+def git_env(remote, remote_url):
     """Environment that sends the GitHub URL to `remote` and ignores user config."""
     # A run from a git hook inherits GIT_DIR and friends, which would point
     # every fixture command at the wrong repository.
@@ -47,7 +44,7 @@ def git_env(remote):
         "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "test@example.invalid",
         "GIT_CONFIG_COUNT": "2",
         "GIT_CONFIG_KEY_0": f"url.{remote}.insteadOf",
-        "GIT_CONFIG_VALUE_0": REMOTE_URL,
+        "GIT_CONFIG_VALUE_0": remote_url,
         "GIT_CONFIG_KEY_1": "protocol.file.allow",
         "GIT_CONFIG_VALUE_1": "always",
     })
@@ -55,23 +52,27 @@ def git_env(remote):
 
 
 class ModulePinTest(unittest.TestCase):
+    module_name = "rafaelromao/zmk-os-detection"
+
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.tmp = Path(scratch.name)
         self.remote = self.tmp / "remote"
         self.project = self.tmp / "project"
-        self.env = git_env(self.remote)
-        self.module = self.project / MODULE_PATH
+        self.module_path = f"modules/{self.module_name}"
+        self.remote_url = f"git@github.com:{self.module_name}"
+        self.env = git_env(self.remote, self.remote_url)
+        self.module = self.project / self.module_path
 
-        # The detector: an old commit, the pin, and a newer default branch, so
+        # The module: an old commit, the pin, and a newer default branch, so
         # "the default branch" and "the recorded pin" are different revisions.
         self.remote.mkdir()
         self.git(self.remote, "init", "-q", "-b", "main")
         self.commits = {}
         for name in ("old", "pin", "tip"):
             (self.remote / "zephyr").mkdir(exist_ok=True)
-            (self.remote / "zephyr" / "module.yml").write_text("name: zmk-os-detection\n")
+            (self.remote / "zephyr" / "module.yml").write_text(f"name: {self.module_name.split('/')[-1]}\n")
             (self.remote / "VERSION").write_text(name + "\n")
             self.git(self.remote, "add", "-A")
             self.git(self.remote, "commit", "-q", "-m", name)
@@ -80,7 +81,7 @@ class ModulePinTest(unittest.TestCase):
         # The keymap repo records the pin as a submodule.
         self.project.mkdir()
         self.git(self.project, "init", "-q", "-b", "main")
-        self.git(self.project, "submodule", "add", "-q", REMOTE_URL, MODULE_PATH)
+        self.git(self.project, "submodule", "add", "-q", self.remote_url, self.module_path)
         self.git(self.module, "checkout", "-q", self.commits["pin"])
         self.git(self.project, "add", "-A")
         self.git(self.project, "commit", "-q", "-m", "record the pin")
@@ -98,7 +99,7 @@ class ModulePinTest(unittest.TestCase):
         script.write_text(
             'cd "$1" || exit 1\n'
             "PROJECT_DIR=$(pwd)\n"
-            f"MODULES={MODULE}\n"
+            f"MODULES={self.module_name}\n"
             + module_loop()
             + 'echo "MODULES=$MODULES"\n'
         )
@@ -114,7 +115,7 @@ class ModulePinTest(unittest.TestCase):
     def assert_on_pin(self, status, output):
         self.assertEqual(status, 0, output)
         self.assertEqual(self.checked_out(), self.commits["pin"], output)
-        recorded = self.git(self.project, "ls-files", "-s", "--", MODULE_PATH).split()[1]
+        recorded = self.git(self.project, "ls-files", "-s", "--", self.module_path).split()[1]
         self.assertEqual(recorded, self.commits["pin"], "the recorded pin was overwritten")
         self.assertEqual(self.git(self.project, "diff", "--cached", "--name-only"), "",
                          "the build left staged changes behind")
@@ -122,7 +123,7 @@ class ModulePinTest(unittest.TestCase):
 
     def cut_git_metadata(self):
         """The container's module cache: files kept, gitdir the .git file names gone."""
-        shutil.rmtree(self.project / ".git" / "modules" / MODULE_PATH)
+        shutil.rmtree(self.project / ".git" / "modules" / self.module_path)
 
     def test_clean_checkout_at_the_pin_is_left_there(self):
         status, output, modules = self.run_loop()
@@ -134,9 +135,9 @@ class ModulePinTest(unittest.TestCase):
         self.assert_on_pin(*self.run_loop()[:2])
 
     def test_missing_module_is_added_at_the_pin_not_the_default_branch(self):
-        self.git(self.project, "submodule", "deinit", "-q", "-f", MODULE_PATH)
+        self.git(self.project, "submodule", "deinit", "-q", "-f", self.module_path)
         shutil.rmtree(self.module, ignore_errors=True)
-        shutil.rmtree(self.project / ".git" / "modules" / MODULE_PATH)
+        shutil.rmtree(self.project / ".git" / "modules" / self.module_path)
         self.assert_on_pin(*self.run_loop()[:2])
 
     def test_cached_module_whose_git_metadata_is_gone_is_repaired(self):
@@ -159,7 +160,7 @@ class ModulePinTest(unittest.TestCase):
     def test_a_git_failure_that_is_not_missing_metadata_keeps_the_cache(self):
         # Unrecognised trouble is reported by the update and must not delete
         # anything: only the two states where the metadata is not there do.
-        (self.project / ".git" / "modules" / MODULE_PATH / "HEAD").write_text("garbage\n")
+        (self.project / ".git" / "modules" / self.module_path / "HEAD").write_text("garbage\n")
         (self.module / "VERSION").write_text("edited\n")
         status, output, _ = self.run_loop()
         self.assertNotEqual(status, 0, output)
@@ -183,7 +184,7 @@ class ModulePinTest(unittest.TestCase):
 
     def test_unreachable_remote_keeps_the_cache_and_says_the_pin_is_not_enforced(self):
         self.cut_git_metadata()
-        status, output, modules = self.run_loop(git_env(self.tmp / "nowhere"))
+        status, output, modules = self.run_loop(git_env(self.tmp / "nowhere", self.remote_url))
         self.assertEqual(status, 0, output)
         self.assertIn("NOT enforced", output)
         self.assertTrue((self.module / "zephyr" / "module.yml").is_file())
@@ -193,7 +194,7 @@ class ModulePinTest(unittest.TestCase):
         script = self.tmp / "explicit.sh"
         script.write_text(
             'cd "$1" || exit 1\nPROJECT_DIR=$(pwd)\n'
-            f"MODULES={MODULE}:{self.commits['old']}\n"
+            f"MODULES={self.module_name}:{self.commits['old']}\n"
             + module_loop() + 'echo "MODULES=$MODULES"\n')
         done = subprocess.run(["bash", str(script), str(self.project)], env=self.env,
                               text=True, capture_output=True)
@@ -203,6 +204,10 @@ class ModulePinTest(unittest.TestCase):
     def git_ok(self, cwd, *args):
         return subprocess.run(["git", *args], cwd=cwd, env=self.env,
                               capture_output=True).returncode
+
+
+class LayerHUDPinTest(ModulePinTest):
+    module_name = "rafaelromao/zmk-layer-hud"
 
 
 if __name__ == "__main__":
