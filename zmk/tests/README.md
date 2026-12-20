@@ -62,11 +62,12 @@ with the real thumb and pinky holds.
 
 Each packet is checked against the registers the driver wrote, the layers that
 were active, and the exact HID movement, scroll and button output: base speed,
-the 10x fast layers alone and combined, the largest packets, wheel steps of
-both signs, and one report per packet. That firmware is built at 10x with taps
-off, as the keyboard ships. A second build runs at multiplier 1 with scrolling
-inverted and taps enabled on the sensor, and a third at 10x with taps enabled.
-Each build is given its multiplier and scroll direction, so the scenarios keep
+the one- and two-step layers alone and combined, highest-tier precedence,
+restoration on release, large packets, wheel steps of both signs, and one
+report per packet. The default step is 3/2 with taps off. Additional builds
+cover a neutral 1/1 step with inverted scrolling and taps enabled, default
+steps with taps enabled, and the maximum 4/1 step. Each build receives its
+step ratio and scroll direction, so the scenarios keep
 their numbers when `dilemma_config.h` is tuned. The run also fails if Zephyr's
 Pinnacle driver no longer matches the file the Dilemma's copy was derived from.
 

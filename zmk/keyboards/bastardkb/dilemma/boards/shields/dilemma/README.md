@@ -104,12 +104,21 @@ link to the central (the left half, or the dongle), where
 ### Pointer speed
 
 Movement is rotated to match how the sensor is mounted and scaled by 3/2.
-While the navigation layer (`NAV`, or its copy `NAV_CP` on the mouse layer),
-the shortcuts layer (`SHORTS`) or the media/mouse layer (`MEDIA`) is active, it
-is multiplied by 10 on top of that. Holding several of them is still 10, and
-releasing the last one returns to normal speed with the next movement.
-Scrolling and buttons are never scaled. `dilemma_fast_pointer.dtsi` explains
-why this is a full override of the listener and not a `process-next` one.
+The normal pointer speed stays unchanged. A configurable step (default 3/2,
+or 1.5x) increases it on selected layers:
+
+| Active layer(s) | Extra speed relative to normal |
+| --- | --- |
+| No accelerated layer | 1x |
+| `NAV`, `NAV_CP`, `SHORTS`, `MEDIA`, `NUM`, `NUM_CP`, `SYM`, `SYM_CP` | 1 step (1.5x) |
+| `TEXT`, `FUN`, `MACROS` | 2 steps (2.25x) |
+
+The highest active tier wins, even if other layers are active. Steps compound
+only within the selected tier, not for each layer. The two-step override
+appears first, so a one-step layer never masks it. Releasing the last
+accelerating layer restores normal speed with the next movement. Scrolling
+and buttons are never scaled. The integer scalers retain fractional
+remainders within each tier; individual small reports may round.
 
 ### Edge scrolling
 
@@ -177,25 +186,23 @@ In `dilemma_config.h`:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `DILEMMA_NAV_POINTER_MULTIPLIER` | `10` | Pointer speed-up on the fast pointer layers, 1 to 16. 1 turns it off. |
-| `DILEMMA_FAST_POINTER_LAYERS` | `NAV NAV_CP SHORTS MEDIA` | Layers with the faster pointer, by name. |
+| `DILEMMA_POINTER_STEP_NUMERATOR` | `3` | Step numerator (integer 1–16). |
+| `DILEMMA_POINTER_STEP_DENOMINATOR` | `2` | Step denominator (integer 1–16). Ratio must be between 1 and 4; 1/1 disables acceleration. |
+| `DILEMMA_POINTER_ONE_STEP_LAYERS` | `NAV NAV_CP SHORTS MEDIA NUM NUM_CP SYM SYM_CP` | Layers with one extra step. |
+| `DILEMMA_POINTER_TWO_STEP_LAYERS` | `TEXT FUN MACROS` | Layers with two extra steps. |
 | `DILEMMA_SCROLL_INVERT` | `0` | 1 reverses the scroll direction. |
 
-All three act on the central (left half or dongle). Edit the file and rebuild.
-The checks follow the multiplier and the scroll direction set there. They name
-the four layers, so a change to the layer list goes with a change to
-`zmk/tests/test_dilemma_pointer.py` and `zmk/tests/native_dilemma_pointer.py`.
-
-The multiplier and the scroll direction can also be given to a build without
-editing the file, as a devicetree preprocessor flag:
+All settings act on the central (left half or dongle). Edit the file and
+rebuild. The checks cover both tier groups and step ratios. For example, tune
+the step to 1.25x (two steps = 1.5625x):
 
 ```sh
-b dilemma -d DTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=4
+b dilemma -d 'DTS_EXTRA_CPPFLAGS="-DDILEMMA_POINTER_STEP_NUMERATOR=5;-DDILEMMA_POINTER_STEP_DENOMINATOR=4"'
 ```
 
-The build directory remembers that flag: later builds of the same role keep
-the value until it is given again with another one, or the build is made
-pristine with `-p`.
+The build directory remembers those flags. Rebuild pristine with `-p` if
+switching back to defaults. The former `DILEMMA_NAV_POINTER_MULTIPLIER` is
+no longer used.
 
 ## Checks
 
@@ -219,7 +226,11 @@ between; reading its code, it relays each event with its type, code and sync
 flag unchanged, so wheel steps should arrive once, like movement does today.
 
 Still to be done on the keyboard, after flashing every half of the setup.
-None of it has been done:
+Physical feedback: the matching display and speed-up worked with the initial
+firmware, but native scrolling did not through the Universal Dongle. Retest
+with direct USB on the left (after flashing both halves) to distinguish
+sensor/split issues from the receiver path. The new speed tiers still need
+physical validation:
 
 - OLED, both left roles side by side: the same information, fonts and
   positions; the layer name follows layer changes; output and profile follow
@@ -231,10 +242,10 @@ None of it has been done:
   direction feels right, that nothing scrolls twice, and that the pointer does
   not drift while scrolling. If it never scrolls, check the part number for
   the R4 variant (see Edge scrolling).
-- `NAV`, `SHORTS` and `MEDIA` held, `MEDIA` toggled, and `NAV_CP` alone (hold
-  the mouse layer, hold navigation on it, release the mouse layer): each speeds
-  the pointer up; several together are not faster still; speed is back to
-  normal on release; scrolling is the same on all of them.
+- Every one-step layer accelerates by 1.5x (including the NAV/NUM/SYM copies);
+  every two-step layer accelerates by 2.25x. Mixed active tiers select the
+  higher speed, and releasing layers restores the lower tier immediately.
+  Scrolling is the same at every speed.
 - After the right half reconnects (power cycle it): no stuck speed, button or
   scroll.
 - All of the above over USB and over Bluetooth, with the dongle as central,

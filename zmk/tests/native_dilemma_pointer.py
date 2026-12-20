@@ -71,8 +71,8 @@ class Scenario:
         self.press(key)
         self.release(key, wait)
 
-    def __init__(self, scroll_sign=1, multiplier=10):
-        self.steps, self.expected, self.scroll_sign, self.multiplier = [], [], scroll_sign, multiplier
+    def __init__(self, scroll_sign=1, step=(3, 2)):
+        self.steps, self.expected, self.scroll_sign, self.step = [], [], scroll_sign, step
 
     def report(self, raw, hid, layers=(), wheel=0, tapped=False, button=None):
         """The sensor reports raw (x, y) and wheel steps; HID must move by hid (x, y).
@@ -125,39 +125,52 @@ def base_pointer(scenario):
     scenario.tap("&none", wait=100)
 
 
-FAST_LAYERS = ("NAV", "NAV_CP", "SHORTS", "MEDIA")
+ONE_STEP_LAYERS = ("NAV", "NAV_CP", "SHORTS", "MEDIA", "NUM", "NUM_CP", "SYM", "SYM_CP")
+TWO_STEP_LAYERS = ("TEXT", "FUN", "MACROS")
+FAST_LAYERS = ONE_STEP_LAYERS + TWO_STEP_LAYERS
 
 
-def fast_pointer(scenario):
-    """Navigation (and its copy), shortcuts and media move the pointer 10 times faster."""
+def tier_pointer(scenario):
+    """The highest active tier wins, independent of any other active layers."""
+    # Multiples of 8 avoid fractional remainder ambiguity for the default 3/2
+    # step and base 3/2 scale. Verify the exact expected output at each tier.
+    def check(layers, raw=(8, 16), wheel=0):
+        tier = 2 if set(layers).intersection(TWO_STEP_LAYERS) else int(bool(set(layers).intersection(ONE_STEP_LAYERS)))
+        num, den = scenario.step
+        def scale(value):
+            numerator, denominator = value * 3 * num ** tier, 2 * den ** tier
+            assert numerator % denominator == 0
+            return numerator // denominator
+        scenario.report(raw, (-scale(raw[1]), -scale(raw[0])), layers, wheel=wheel)
+
     for layer in FAST_LAYERS:
         scenario.tap(f"&tog {layer}")
-        scenario.report((2, 4), (-60, -30), {layer})
-        scenario.report((-2, -4), (60, 30), {layer})
+        check({layer}, wheel=3)
+        check({layer}, (-8, -16), wheel=-2)
         scenario.tap(f"&tog {layer}")
-        scenario.report((2, 4), (-6, -3))
-    # Several fast layers at once are still 10 times, not 100 or more.
+        check(set())
+
+    # Stack all one-step layers, then all two-step layers; remove in reverse
+    # order to check that the exact lower tier is restored.
     held = set()
     for layer in FAST_LAYERS:
         scenario.tap(f"&tog {layer}")
         held.add(layer)
-        scenario.report((2, 4), (-60, -30), held)
-    for layer in FAST_LAYERS:
-        scenario.report((2, 4), (-60, -30), held)
+        check(held)
+    for layer in reversed(FAST_LAYERS):
+        check(held)
         scenario.tap(f"&tog {layer}")
-        held.discard(layer)
-    scenario.report((2, 4), (-6, -3))
-    # Another layer on top does not hide a fast layer, and is not fast itself.
-    scenario.tap("&tog FUN")
-    scenario.report((2, 4), (-6, -3), {"FUN"})
-    scenario.tap("&tog NAV")
-    scenario.report((2, 4), (-60, -30), {"NAV", "FUN"})
-    scenario.tap("&tog FUN")
-    # The largest deltas still fit a report: 255 and -256 become 3825 and 3840 counts.
-    scenario.report((-256, 255), (-3825, 3840), {"NAV"})
-    scenario.report((255, -256), (3840, -3825), {"NAV"})
-    scenario.tap("&tog NAV")
-    scenario.report((2, 4), (-6, -3))
+        held.remove(layer)
+        check(held)
+
+    # Largest negative delta and near-maximum positive delta; values
+    # divisible by 8 test both tiers without carrying fractional remainders.
+    for layer in ("NAV", "TEXT"):
+        scenario.tap(f"&tog {layer}")
+        check({layer}, (-256, 248))
+        check({layer}, (248, -256))
+        scenario.tap(f"&tog {layer}")
+    check(set())
 
 
 def production_holds(scenario):
@@ -165,23 +178,23 @@ def production_holds(scenario):
     idle = lambda: scenario.tap("&none", wait=400)  # hold-taps want a pause before a hold
     idle()
     scenario.press(31, wait=400)  # left outer thumb: navigation
-    scenario.report((2, 4), (-60, -30), {"NAV"})
+    scenario.report((8, 16), (-36, -18), {"NAV"})
     scenario.release(31)
-    scenario.report((2, 4), (-6, -3))
+    scenario.report((8, 16), (-24, -12))
     idle()
     scenario.press(10, wait=400)  # left pinky: shortcuts
-    scenario.report((2, 4), (-60, -30), {"SHORTS"})
+    scenario.report((8, 16), (-36, -18), {"SHORTS"})
     scenario.release(10)
-    scenario.report((2, 4), (-6, -3))
+    scenario.report((8, 16), (-24, -12))
     idle()
     scenario.press(34, wait=400)  # right outer thumb: media
-    scenario.report((2, 4), (-60, -30), {"MEDIA"})
+    scenario.report((8, 16), (-36, -18), {"MEDIA"})
     scenario.press(31)  # on media, the left thumb holds the navigation copy
-    scenario.report((2, 4), (-60, -30), {"MEDIA", "NAV_CP"})
+    scenario.report((8, 16), (-36, -18), {"MEDIA", "NAV_CP"})
     scenario.release(34)  # the copy stays while its own thumb is down
-    scenario.report((2, 4), (-60, -30), {"NAV_CP"})
+    scenario.report((8, 16), (-36, -18), {"NAV_CP"})
     scenario.release(31)
-    scenario.report((2, 4), (-6, -3))
+    scenario.report((8, 16), (-24, -12))
     scenario.tap("&none", wait=100)
 
 
@@ -191,49 +204,54 @@ def scrolling(scenario):
     for wheel in (1, -1, 127, -128):
         scenario.report((0, 0), (0, 0), wheel=wheel)
     # Movement in the same packet keeps its speed; one report carries both.
-    scenario.report((2, 4), (-6, -3), wheel=3)
+    scenario.report((8, 16), (-24, -12), wheel=3)
     # A fast pointer layer speeds up the pointer, never the wheel.
     held = set()
     for layer in FAST_LAYERS:
         scenario.tap(f"&tog {layer}")
         held.add(layer)
-        scenario.report((2, 4), (-60, -30), held, wheel=3)
+        expected = (-54, -27) if any(layer in held for layer in TWO_STEP_LAYERS) else (-36, -18)
+        scenario.report((8, 16), expected, held, wheel=3)
         scenario.report((0, 0), (0, 0), held, wheel=-2)
     for layer in FAST_LAYERS:
         scenario.tap(f"&tog {layer}")
     scenario.report((0, 0), (0, 0), wheel=5)
     # Taps are off on the keyboard: a tapped packet presses nothing.
-    scenario.report((2, 4), (-6, -3), tapped=True)
+    scenario.report((8, 16), (-24, -12), tapped=True)
     scenario.tap("&none", wait=100)
 
 
 def tapping(scenario):
     """With taps enabled on the sensor, a tap is button 1, also with scroll and on a fast layer."""
-    fast = (-6 * scenario.multiplier, -3 * scenario.multiplier)
+    num, den = scenario.step
+    fast = (-24 * num // den, -12 * num // den)
     scenario.tap("&none", wait=100)
-    scenario.report((2, 4), (-6, -3), tapped=True, button=1)
-    scenario.report((2, 4), (-6, -3), button=0)
+    scenario.report((8, 16), (-24, -12), tapped=True, button=1)
+    scenario.report((8, 16), (-24, -12), button=0)
     scenario.report((0, 0), (0, 0), wheel=2, tapped=True, button=1)
     scenario.report((0, 0), (0, 0), wheel=-2, button=0)
     # A fast pointer layer speeds up the movement of a tapped packet, and
     # leaves its button and its wheel steps as they are.
     scenario.tap("&tog NAV")
-    scenario.report((2, 4), fast, {"NAV"}, wheel=1, tapped=True, button=1)
-    scenario.report((2, 4), fast, {"NAV"}, button=0)
+    scenario.report((8, 16), fast, {"NAV"}, wheel=1, tapped=True, button=1)
+    scenario.report((8, 16), fast, {"NAV"}, button=0)
     scenario.tap("&tog NAV")
     scenario.tap("&none", wait=100)
 
 
-def multiplier_one(scenario):
-    """Built with DILEMMA_NAV_POINTER_MULTIPLIER=1, a fast layer is as slow as no layer."""
+def neutral_step(scenario):
+    """When the step is 1/1, both higher tiers have base speed."""
     scenario.tap("&none", wait=100)
-    scenario.report((2, 4), (-6, -3))
+    scenario.report((8, 16), (-24, -12))
     scenario.tap("&tog NAV")
-    scenario.report((2, 4), (-6, -3), {"NAV"})
+    scenario.report((8, 16), (-24, -12), {"NAV"})
     scenario.report((1, 0), (0, -1), {"NAV"})
     scenario.report((1, 0), (0, -2), {"NAV"})
     scenario.tap("&tog NAV")
-    scenario.report((2, 4), (-6, -3))
+    scenario.report((8, 16), (-24, -12))
+    scenario.tap("&tog TEXT")
+    scenario.report((8, 16), (-24, -12), {"TEXT"})
+    scenario.tap("&tog TEXT")
     scenario.tap("&none", wait=100)
 
 
@@ -242,17 +260,17 @@ def multiplier_one(scenario):
 # node enables the primary tap.
 INTELLIMOUSE, ALL_TAPS_OFF, SECONDARY_TAP_OFF, SCROLL_OFF, GLIDE_EXTEND_OFF = 0x01, 0x02, 0x04, 0x08, 0x10
 
-# Firmware builds to run: name, extra sensor node properties, the FeedConfig2
-# value they must lead to, the HID scroll direction, the fast pointer multiplier
-# and what to do with each. The first is the keyboard as it ships: 10 times, no
-# taps. The second turns the multiplier down to 1, inverts scrolling and enables
-# taps on the sensor. The third enables taps alone, for a tap at 10 times.
+# Firmware variants: default speed steps, neutral step with inverted wheel
+# and taps, and default step with taps. All use native IntelliMouse packets.
 VARIANTS = (
-    ("x10", "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, 10,
-     (base_pointer, fast_pointer, production_holds, scrolling)),
-    ("x1-inverted-taps", "primary-tap-enable;", INTELLIMOUSE | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, -1, 1,
-     (multiplier_one, tapping)),
-    ("x10-taps", "primary-tap-enable;", INTELLIMOUSE | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, 10, (tapping,)),
+    ("step-3-2", "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, (3, 2),
+     (base_pointer, tier_pointer, production_holds, scrolling)),
+    ("step-1-1-inverted-taps", "primary-tap-enable;", INTELLIMOUSE | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, -1, (1, 1),
+     (neutral_step, tapping)),
+    ("step-3-2-taps", "primary-tap-enable;", INTELLIMOUSE | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, (3, 2),
+     (tapping,)),
+    ("step-4-1", "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, (4, 1),
+     (tier_pointer,)),
 )
 
 
@@ -353,7 +371,8 @@ def run(app, modules, build, properties, feed_config2, scenario):
     fixture(config, scenario, properties)
     # Both settings are given to the build, so the scenarios keep their numbers
     # when dilemma_config.h is tuned.
-    settings = (f"-DDILEMMA_NAV_POINTER_MULTIPLIER={scenario.multiplier};"
+    settings = (f"-DDILEMMA_POINTER_STEP_NUMERATOR={scenario.step[0]};"
+                f"-DDILEMMA_POINTER_STEP_DENOMINATOR={scenario.step[1]};"
                 f"-DDILEMMA_SCROLL_INVERT={int(scenario.scroll_sign < 0)}")
     command = ["west", "build", "-s", str(app), "-d", str(build / "firmware"), "-b", "native_sim//zmk_test_mock",
                "--", f"-DZMK_CONFIG={config}", f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}",
@@ -393,8 +412,8 @@ def main():
     for failure in drift:
         print(f"FAIL {failure}")
     failed, packets = len(drift), 0
-    for name, properties, feed_config2, scroll_sign, multiplier, parts in VARIANTS:
-        scenario = Scenario(scroll_sign, multiplier)
+    for name, properties, feed_config2, scroll_sign, step, parts in VARIANTS:
+        scenario = Scenario(scroll_sign, step)
         for part in parts:
             part(scenario)
         build = args.build_dir.resolve() / name

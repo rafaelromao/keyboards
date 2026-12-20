@@ -2,26 +2,28 @@
  * Copyright (c) 2026 Rafael Romão
  * SPDX-License-Identifier: MIT
  *
- * Faster trackpad pointer on the layers listed in dilemma_config.h.
- *
- * Included by the keymap after the layer definitions, because the layer names
- * only exist from there on. Only the roles that own the trackpad listener (the
- * central left half and the dongle) define DILEMMA_POINTER_PROCESSORS.
- *
- * This replaces the listener's processors while one of those layers is active,
- * instead of adding to them with process-next: ZMK runs a process-next override
- * once per active layer it names, which would multiply the speed again for each
- * of them. Only X/Y movement is scaled; scrolling and buttons pass through.
+ * Layer-specific pointer speed, with the highest active tier taking precedence.
+ * Included after the layer definitions and only on roles owning the listener.
+ * ZMK visits overrides in child order and stops at the first matching override
+ * without process-next. Two steps therefore come first; multiple active layers
+ * never add more scaling. Wheel events and buttons remain unaffected.
  */
 
 #include "dilemma_config.h"
 
 #ifdef DILEMMA_POINTER_PROCESSORS
 
+#define DILEMMA_POINTER_STEP <&zip_xy_scaler DILEMMA_POINTER_STEP_NUMERATOR DILEMMA_POINTER_STEP_DENOMINATOR>
+
 &glidepoint_listener {
+    faster_pointer {
+        layers = <DILEMMA_POINTER_TWO_STEP_LAYERS>;
+        input-processors = DILEMMA_POINTER_STEP, DILEMMA_POINTER_STEP, DILEMMA_POINTER_PROCESSORS;
+    };
+
     fast_pointer {
-        layers = <DILEMMA_FAST_POINTER_LAYERS>;
-        input-processors = <&zip_xy_scaler DILEMMA_NAV_POINTER_MULTIPLIER 1>, DILEMMA_POINTER_PROCESSORS;
+        layers = <DILEMMA_POINTER_ONE_STEP_LAYERS>;
+        input-processors = DILEMMA_POINTER_STEP, DILEMMA_POINTER_PROCESSORS;
     };
 };
 

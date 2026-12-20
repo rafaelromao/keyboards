@@ -109,25 +109,33 @@ definitions = (repository / "zmk/definitions/config.dtsi").read_text()
 knobs = (repository / "zmk/keyboards/bastardkb/dilemma/boards/shields/dilemma/dilemma_config.h").read_text()
 def knob(name):
     return re.search(rf"^#define {name} (.+)$", knobs, re.M)[1]
-layers = knob("DILEMMA_FAST_POINTER_LAYERS").split()
-indices = [int(re.search(rf"^#define {layer} (\d+)$", definitions, re.M)[1]) for layer in layers]
-multiplier = int(knob("DILEMMA_NAV_POINTER_MULTIPLIER"))
+def layer_indices(group):
+    return [int(re.search(rf"^#define {layer} (\d+)$", definitions, re.M)[1])
+            for layer in knob(f"DILEMMA_POINTER_{group}_STEP_LAYERS").split()]
+numerator = int(knob("DILEMMA_POINTER_STEP_NUMERATOR"))
+denominator = int(knob("DILEMMA_POINTER_STEP_DENOMINATOR"))
 inverted = int(knob("DILEMMA_SCROLL_INVERT")) == 1
 base = "< &zip_xy_transform 0x7 >, < &zip_xy_scaler 0x3 0x2 >"
+step = f"< &zip_xy_scaler {hex(numerator)} {hex(denominator)} >, "
 if inverted:
     base += ", < &zip_scroll_transform 0x4 >"
 for shield in ("dilemma_central_left", "dilemma_central_dongle"):
-    listener = re.search(r"glidepoint_listener: glidepoint_listener \{(.*?\};)\s*\};", devicetree(shield), re.S)[1]
-    own, fast = listener.split("fast_pointer {")
+    listener = re.search(r"glidepoint_listener: glidepoint_listener \{(.*?faster_pointer \{.*?\};.*?fast_pointer \{.*?\};)\s*\};", devicetree(shield), re.S)[1]
+    own = listener.split("faster_pointer {")[0]
     assert "device = < &glidepoint_split >;" in own, shield
     assert f"input-processors = {base};" in own, (shield, own)
-    assert f"layers = < {' '.join(hex(index) for index in indices)} >;" in fast, (shield, fast)
-    assert f"input-processors = < &zip_xy_scaler {hex(multiplier)} 0x1 >, {base};" in fast, (shield, fast)
+    assert listener.index("faster_pointer {") < listener.index("fast_pointer {"), shield
+    for name, group, count in (("fast_pointer", "ONE", 1), ("faster_pointer", "TWO", 2)):
+        child = re.search(rf"\b{name} \{{(.*?)\}};", listener, re.S)[1]
+        indices = layer_indices(group)
+        assert f"layers = < {' '.join(hex(index) for index in indices)} >;" in child, (shield, child)
+        assert f"input-processors = {step * count}{base};" in child, (shield, child)
     assert "process-next" not in listener, shield
     assert ("zip_scroll" in listener) == inverted, shield
 for shield in ("dilemma_peripheral_left", "dilemma_peripheral_right"):
     assert "glidepoint_listener" not in devicetree(shield), shield
     assert "fast_pointer" not in devicetree(shield), shield
+    assert "faster_pointer" not in devicetree(shield), shield
 
 # OLED: the left half draws the same screen as the central and as a peripheral
 # of the dongle. Only where the status comes from may differ: the central reads

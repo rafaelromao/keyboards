@@ -51,12 +51,10 @@ def preprocess(listener=True, flags=()):
     return result.returncode, text, result.stderr
 
 
-def settings(multiplier=10, invert=0):
-    """Build flags that fix both pointer settings, whatever dilemma_config.h holds.
-
-    The header is there to be tuned; a test about one value names it here.
-    """
-    return [f"-DDILEMMA_NAV_POINTER_MULTIPLIER={multiplier}", f"-DDILEMMA_SCROLL_INVERT={invert}"]
+def settings(numerator=3, denominator=2, invert=0):
+    return [f"-DDILEMMA_POINTER_STEP_NUMERATOR={numerator}",
+            f"-DDILEMMA_POINTER_STEP_DENOMINATOR={denominator}",
+            f"-DDILEMMA_SCROLL_INVERT={invert}"]
 
 
 def header(name):
@@ -72,56 +70,64 @@ def layer_index(name):
 
 
 class DilemmaPointerTests(unittest.TestCase):
-    def test_fast_pointer_layers_are_named_not_numbered(self):
-        names = header("DILEMMA_FAST_POINTER_LAYERS").split()
-        self.assertEqual(names, ["NAV", "NAV_CP", "SHORTS", "MEDIA"])
+    def assert_processors(self, text, numerator, denominator, invert=0):
+        base = BASE_PROCESSORS + (", <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>" if invert else "")
+        step = f"<&zip_xy_scaler {numerator} {denominator}>, "
+        self.assertIn(f"input-processors = {base};", node(text, "glidepoint_listener"))
+        for name, count in (("fast_pointer", 1), ("faster_pointer", 2)):
+            self.assertIn(f"input-processors = {step * count}{base};", node(text, name))
+            self.assertNotIn("process-next", node(text, name))
+
+    def test_layer_groups_are_named_not_numbered_and_highest_tier_first(self):
         code, text, error = preprocess()
         self.assertEqual(code, 0, error)
-        self.assertIn(f"layers = <{' '.join(str(layer_index(name)) for name in names)}>;",
-                      node(text, "fast_pointer"))
+        for name, group, expected in (
+            ("fast_pointer", "ONE", ["NAV", "NAV_CP", "SHORTS", "MEDIA", "NUM", "NUM_CP", "SYM", "SYM_CP"]),
+            ("faster_pointer", "TWO", ["TEXT", "FUN", "MACROS"]),
+        ):
+            names = header(f"DILEMMA_POINTER_{group}_STEP_LAYERS").split()
+            self.assertEqual(names, expected)
+            self.assertIn(f"layers = <{' '.join(str(layer_index(layer)) for layer in names)}>;", node(text, name))
+        self.assertLess(text.index("faster_pointer {"), text.index("fast_pointer {"))
         self.assertNotRegex((SHIELD / "dilemma_fast_pointer.dtsi").read_text(), r"layers\s*=\s*<\s*\d")
 
-    def test_fast_pointer_is_the_base_pointer_times_the_multiplier_applied_once(self):
-        _, text, _ = preprocess(flags=settings(multiplier=10))
-        self.assertIn(f"input-processors = {BASE_PROCESSORS};", node(text, "glidepoint_listener"))
-        fast = node(text, "fast_pointer")
-        self.assertIn(f"input-processors = <&zip_xy_scaler 10 1>, {BASE_PROCESSORS};", fast)
-        # ZMK repeats a process-next override for every active layer it names.
-        self.assertNotIn("process-next", fast)
+    def test_one_and_two_steps_preserve_base_processors(self):
+        code, text, error = preprocess(flags=settings())
+        self.assertEqual(code, 0, error)
+        self.assert_processors(text, 3, 2)
 
-    def test_multiplier_can_be_set_for_one_build(self):
-        _, text, _ = preprocess(flags=settings(multiplier=4))
-        self.assertIn(f"input-processors = <&zip_xy_scaler 4 1>, {BASE_PROCESSORS};", node(text, "fast_pointer"))
+    def test_step_can_be_set_for_one_build(self):
+        code, text, error = preprocess(flags=settings(5, 4))
+        self.assertEqual(code, 0, error)
+        self.assert_processors(text, 5, 4)
 
     def test_a_build_that_sets_nothing_uses_the_settings_header(self):
-        multiplier, invert = int(header("DILEMMA_NAV_POINTER_MULTIPLIER")), int(header("DILEMMA_SCROLL_INVERT"))
+        numerator = int(header("DILEMMA_POINTER_STEP_NUMERATOR"))
+        denominator = int(header("DILEMMA_POINTER_STEP_DENOMINATOR"))
+        invert = int(header("DILEMMA_SCROLL_INVERT"))
         code, text, error = preprocess()
         self.assertEqual(code, 0, error)
-        self.assertEqual((code, text), preprocess(flags=settings(multiplier, invert))[:2])
-        self.assertIn(f"<&zip_xy_scaler {multiplier} 1>", node(text, "fast_pointer"))
+        self.assertEqual((code, text), preprocess(flags=settings(numerator, denominator, invert))[:2])
+        self.assert_processors(text, numerator, denominator, invert)
 
-    def test_multiplier_outside_1_to_16_stops_the_build(self):
-        # 16 is the largest scaler parameter ZMK supports; with it the largest
-        # packet (256 counts) still stays far inside a 16-bit report.
-        for value in (1, 16):
-            code, _, error = preprocess(flags=[f"-DDILEMMA_NAV_POINTER_MULTIPLIER={value}"])
+    def test_unsafe_step_ratios_stop_the_build(self):
+        for numerator, denominator in ((1, 1), (16, 4), (16, 16), (3, 2)):
+            code, _, error = preprocess(flags=settings(numerator, denominator))
             self.assertEqual(code, 0, error)
-        for value in (0, 17, -1):
-            code, _, error = preprocess(flags=[f"-DDILEMMA_NAV_POINTER_MULTIPLIER={value}"])
-            self.assertNotEqual(code, 0, value)
-            self.assertIn("DILEMMA_NAV_POINTER_MULTIPLIER must be between 1 and 16", error)
+        for numerator, denominator in ((0, 1), (1, 0), (17, 5), (1, 17), (1, 2), (5, 1), (-1, 1)):
+            code, _, error = preprocess(flags=settings(numerator, denominator))
+            self.assertNotEqual(code, 0, (numerator, denominator))
+            self.assertIn("Dilemma pointer step must be a ratio from 1 to 4", error)
 
     def test_scroll_direction_is_untouched_unless_inverted(self):
         code, text, error = preprocess(flags=settings(invert=0))
         self.assertEqual(code, 0, error)
-        self.assertIn("fast_pointer", text)
         self.assertNotIn("zip_scroll_transform", text)
 
-    def test_inverted_scroll_flips_the_wheel_at_both_pointer_speeds(self):
-        inverted = BASE_PROCESSORS + ", <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>"
-        _, text, _ = preprocess(flags=settings(multiplier=10, invert=1))
-        self.assertIn(f"input-processors = {inverted};", node(text, "glidepoint_listener"))
-        self.assertIn(f"input-processors = <&zip_xy_scaler 10 1>, {inverted};", node(text, "fast_pointer"))
+    def test_inverted_scroll_flips_the_wheel_at_all_pointer_speeds(self):
+        code, text, error = preprocess(flags=settings(invert=1))
+        self.assertEqual(code, 0, error)
+        self.assert_processors(text, 3, 2, invert=1)
 
     def test_scroll_invert_is_a_switch(self):
         code, _, error = preprocess(flags=["-DDILEMMA_SCROLL_INVERT=2"])
@@ -132,6 +138,7 @@ class DilemmaPointerTests(unittest.TestCase):
         code, text, _ = preprocess(listener=False)
         self.assertEqual(code, 0)
         self.assertNotIn("fast_pointer", text)
+        self.assertNotIn("faster_pointer", text)
         self.assertNotIn("glidepoint_listener", text)
         for role, owns_listener in (("central_left", True), ("central_dongle", True),
                                     ("peripheral_left", False), ("peripheral_right", False)):

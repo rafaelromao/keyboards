@@ -9,23 +9,28 @@
 #define DILEMMA_CONFIG_H
 
 /*
- * Pointer speed-up while a fast pointer layer is active, on top of the normal
- * trackpad speed. Scrolling and buttons are not affected.
- *
- * Change it here, or pass -DDTS_EXTRA_CPPFLAGS=-DDILEMMA_NAV_POINTER_MULTIPLIER=<n>
- * to a build (the build directory then keeps that value; see the README).
+ * One additional pointer speed step, expressed as a rational number for
+ * ZMK's integer devicetree cells. The default 3/2 is 1.5x:
+ * one step = 1.5x, two steps = 2.25x, relative to the normal pointer.
  */
-#ifndef DILEMMA_NAV_POINTER_MULTIPLIER
-#define DILEMMA_NAV_POINTER_MULTIPLIER 10
+#ifndef DILEMMA_POINTER_STEP_NUMERATOR
+#define DILEMMA_POINTER_STEP_NUMERATOR 3
+#endif
+#ifndef DILEMMA_POINTER_STEP_DENOMINATOR
+#define DILEMMA_POINTER_STEP_DENOMINATOR 2
 #endif
 
 /*
- * ZMK's scaler works in 16 bits and supports parameters up to 16. Within that,
- * the largest trackpad packet (256 counts) times 16, times the 3/2 base speed,
- * is 6144: far from the 32767 a report can carry.
+ * Each scaler uses signed 16-bit intermediate arithmetic. Limit each cell
+ * to 16 and the ratio to [1, 4]. Even at the maximum, a 256-count packet
+ * is at most 1024 after one step and 4096 after two, and the subsequent
+ * base 3/2 scaling remains safely within a signed 16-bit report.
  */
-#if DILEMMA_NAV_POINTER_MULTIPLIER < 1 || DILEMMA_NAV_POINTER_MULTIPLIER > 16
-#error "DILEMMA_NAV_POINTER_MULTIPLIER must be between 1 and 16"
+#if DILEMMA_POINTER_STEP_NUMERATOR < 1 || DILEMMA_POINTER_STEP_NUMERATOR > 16 || \
+    DILEMMA_POINTER_STEP_DENOMINATOR < 1 || DILEMMA_POINTER_STEP_DENOMINATOR > 16 || \
+    DILEMMA_POINTER_STEP_NUMERATOR < DILEMMA_POINTER_STEP_DENOMINATOR || \
+    DILEMMA_POINTER_STEP_NUMERATOR > 4 * DILEMMA_POINTER_STEP_DENOMINATOR
+#error "Dilemma pointer step must be a ratio from 1 to 4, with cells from 1 to 16"
 #endif
 
 /*
@@ -40,11 +45,8 @@
 #error "DILEMMA_SCROLL_INVERT must be 0 or 1"
 #endif
 
-/*
- * Layers with the faster pointer, by their names in zmk/definitions/config.dtsi:
- * navigation and its copy on the mouse layer, shortcuts, and media (mouse).
- * The speed-up is applied once, however many of them are active.
- */
-#define DILEMMA_FAST_POINTER_LAYERS NAV NAV_CP SHORTS MEDIA
+/* Layer groups by symbolic name. The highest active tier wins. */
+#define DILEMMA_POINTER_ONE_STEP_LAYERS NAV NAV_CP SHORTS MEDIA NUM NUM_CP SYM SYM_CP
+#define DILEMMA_POINTER_TWO_STEP_LAYERS TEXT FUN MACROS
 
 #endif /* DILEMMA_CONFIG_H */
