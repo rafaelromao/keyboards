@@ -1,0 +1,5 @@
+description: |
+  Native-test-only key binding: the emulated Pinnacle reports one relative
+  packet. The parameter is the four packet bytes, byte 0 first (0xB0B1B2B3).
+compatible: "test,pinnacle-packet"
+include: one_param.yaml

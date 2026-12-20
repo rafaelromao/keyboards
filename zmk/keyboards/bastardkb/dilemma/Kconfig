@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Rafael Romão
+# SPDX-License-Identifier: MIT
+
+config INPUT_PINNACLE_INTELLIMOUSE
+    bool "Cirque Pinnacle driver with native IntelliMouse edge scrolling"
+    depends on INPUT && DT_HAS_CIRQUE_PINNACLE_ENABLED
+    depends on !INPUT_PINNACLE
+    select GPIO
+    select I2C if $(dt_compat_on_bus,$(DT_COMPAT_CIRQUE_PINNACLE),i2c)
+    select SPI if $(dt_compat_on_bus,$(DT_COMPAT_CIRQUE_PINNACLE),spi)
+    help
+      Use the Dilemma's copy of Zephyr's Cirque Pinnacle driver instead of the
+      in-tree one (INPUT_PINNACLE, which must be off). In relative mode it turns
+      on the sensor's own edge scrolling and reports it as INPUT_REL_WHEEL.
+      It binds to the same cirque,pinnacle devicetree nodes.
+
+config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+    bool "Log Cirque native scroll diagnostics"
+    depends on INPUT_PINNACLE_INTELLIMOUSE && LOG
+    default n
+    help
+      Read back the sensor configuration and report relative packet and wheel
+      counters on the trackpad half. Enable input INFO logging to see them.
+      Logging does not change sensor behavior and is off in normal builds.

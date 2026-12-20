@@ -1,0 +1,30 @@
+/*
+ * Copyright (c) 2026 Rafael Romão
+ * SPDX-License-Identifier: MIT
+ *
+ * Layer-specific pointer speed, with the highest active tier taking precedence.
+ * Included after the layer definitions and only on roles owning the listener.
+ * ZMK visits overrides in child order and stops at the first matching override
+ * without process-next. Two steps therefore come first; multiple active layers
+ * never add more scaling. Wheel events and buttons remain unaffected.
+ */
+
+#include "dilemma_config.h"
+
+#ifdef DILEMMA_POINTER_PROCESSORS
+
+#define DILEMMA_POINTER_STEP <&zip_xy_scaler DILEMMA_POINTER_STEP_NUMERATOR DILEMMA_POINTER_STEP_DENOMINATOR>
+
+&glidepoint_listener {
+    faster_pointer {
+        layers = <DILEMMA_POINTER_TWO_STEP_LAYERS>;
+        input-processors = DILEMMA_POINTER_STEP, DILEMMA_POINTER_STEP, DILEMMA_POINTER_PROCESSORS;
+    };
+
+    fast_pointer {
+        layers = <DILEMMA_POINTER_ONE_STEP_LAYERS>;
+        input-processors = DILEMMA_POINTER_STEP, DILEMMA_POINTER_PROCESSORS;
+    };
+};
+
+#endif

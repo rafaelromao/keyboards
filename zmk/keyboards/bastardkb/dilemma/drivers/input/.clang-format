@@ -1,0 +1,5 @@
+# input_pinnacle_intellimouse.c is a copy of a Zephyr driver, kept in Zephyr's
+# own style (tabs, 100 columns) so that it can be compared with the original and
+# re-derived from it. Do not reformat it to this repository's style.
+DisableFormat: true
+SortIncludes: false
