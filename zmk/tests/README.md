@@ -66,8 +66,11 @@ the one- and two-step layers alone and combined, highest-tier precedence,
 restoration on release, large packets, wheel steps of both signs, and one
 report per packet. The default base and step are 2/1 with taps off; this
 build also enables the opt-in native scroll diagnostics and checks the
-register readback and nonzero wheel counters. Additional builds (diagnostics
-off) cover a neutral 1/1 step with inverted scrolling and taps enabled,
+register readback, ADC configuration written, and nonzero wheel counters.
+Three isolated diagnostic builds test sensor tap recognition (0x11), 1x ADC
+attenuation, and both together; they must preserve the wheel and movement
+reports and must not produce clicks from sensor tap bits. Additional builds
+(diagnostics off) cover a neutral 1/1 step with inverted scrolling and taps enabled,
 default steps with taps enabled, a fractional 3/2 step, and the maximum 4/1
 step. Each build receives its base ratio, step ratio and scroll direction,
 so the scenarios keep their numbers when `dilemma_config.h` is tuned. The run also fails if Zephyr's

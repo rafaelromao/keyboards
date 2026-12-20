@@ -191,7 +191,7 @@ class DilemmaTrackpadDriverTests(unittest.TestCase):
 
     def test_scroll_diagnostics_are_opt_in_and_read_only(self):
         kconfig = (self.MODULE / "Kconfig").read_text()
-        diag = kconfig.split("config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS", 1)[1]
+        diag = kconfig.split("config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS", 1)[1].split("\nconfig ", 1)[0]
         self.assertIn("depends on INPUT_PINNACLE_INTELLIMOUSE && LOG", diag)
         self.assertIn("default n", diag)
         right = (SHIELD / "dilemma_peripheral_right.conf").read_text()
@@ -202,6 +202,19 @@ class DilemmaTrackpadDriverTests(unittest.TestCase):
             self.assertIn(f"pinnacle_read(dev, PINNACLE_REG_{reg}", init)
         self.assertNotIn("pinnacle_write", init)
         self.assertIn("pinnacle_scroll_diag_sample(drv_data, sample->rel_wheel);", driver)
+
+    def test_scroll_diagnostic_overrides_require_explicit_opt_in(self):
+        kconfig = (self.MODULE / "Kconfig").read_text()
+        right = (SHIELD / "dilemma_peripheral_right.conf").read_text()
+        driver = (self.MODULE / "drivers/input/input_pinnacle_intellimouse.c").read_text()
+        for suffix in ("ALLOW_TAPS", "1X"):
+            option = f"INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_{suffix}"
+            block = kconfig.split(f"config {option}\n", 1)[1].split("\nconfig ", 1)[0]
+            self.assertIn("depends on INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS", block)
+            self.assertIn("default n", block)
+            self.assertNotIn(f"CONFIG_{option}=y", right)
+            self.assertIn(f"IS_ENABLED(CONFIG_{option})", driver)
+        self.assertIn("adc_config_written=0x%02x", driver)
 
     def test_driver_copy_keeps_its_license_and_names_its_base(self):
         driver = (self.MODULE / "drivers/input/input_pinnacle_intellimouse.c").read_text()

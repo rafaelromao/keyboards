@@ -15,7 +15,8 @@
  *   - the relative packet is read with its fourth byte, the signed wheel count;
  *   - a non-zero wheel count is reported as INPUT_REL_WHEEL, with the sync flag
  *     moved to the last event of the packet;
- *   - optional read-only configuration/packet diagnostics for hardware tests.
+ *   - optional configuration/packet diagnostics and isolated sensor setting
+ *     overrides for hardware tests (off in normal builds).
  * The devicetree binding (cirque,pinnacle) is the in-tree one, unchanged.
  *
  * When ZMK moves to another Zephyr, re-derive this file from the new in-tree
@@ -233,6 +234,7 @@ struct pinnacle_data {
 	struct gpio_callback dr_cb_data;
 	struct k_work work;
 #ifdef CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+	uint8_t diag_adc_config_written;
 	uint8_t diag_feed_config2;
 	uint8_t diag_product_id;
 	uint8_t diag_firmware_version;
@@ -370,7 +372,15 @@ static int pinnacle_set_sensitivity(const struct device *dev)
 	/* Clear BIT(7) and BIT(6) */
 	value &= 0x3F;
 
-	switch (config->sensitivity) {
+	/* IntelliMouse diagnostic: isolate ADC attenuation from tap settings. */
+	enum pinnacle_sensitivity sensitivity = config->sensitivity;
+
+	if (IS_ENABLED(CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_1X) &&
+	    config->relative_mode) {
+		sensitivity = PINNACLE_SENSITIVITY_X1;
+	}
+
+	switch (sensitivity) {
 	case PINNACLE_SENSITIVITY_X1:
 		value |= PINNACLE_ERA_CONFIG_ADC_ATTENUATION_X1;
 		break;
@@ -395,6 +405,13 @@ static int pinnacle_set_sensitivity(const struct device *dev)
 	if (rc) {
 		return rc;
 	}
+
+#ifdef CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+	/* Record the successful ERA write, not an extra register read. */
+	struct pinnacle_data *data = dev->data;
+
+	data->diag_adc_config_written = value;
+#endif
 
 	return 0;
 }
@@ -712,12 +729,13 @@ static void pinnacle_scroll_diag_sample(struct pinnacle_data *data, int8_t wheel
 	 */
 	if (first_wheel || now >= data->diag_next_report) {
 		LOG_INF("Native scroll: FeedConfig2=0x%02x rc=%d HCO=0x%02x rc=%d "
-			"fw=0x%02x rc=%d packets=%u wheel_packets=%u last_nonzero_wheel=%d",
+			"fw=0x%02x rc=%d packets=%u wheel_packets=%u last_nonzero_wheel=%d "
+			"adc_config_written=0x%02x",
 			(unsigned int)data->diag_feed_config2, data->diag_feed_rc,
 			(unsigned int)data->diag_product_id, data->diag_product_rc,
 			(unsigned int)data->diag_firmware_version, data->diag_version_rc,
 			(unsigned int)data->diag_packets, (unsigned int)data->diag_wheel_packets,
-			(int)data->diag_last_wheel);
+			(int)data->diag_last_wheel, (unsigned int)data->diag_adc_config_written);
 		data->diag_next_report = now + 1000;
 	}
 }
@@ -913,6 +931,13 @@ static int pinnacle_init(const struct device *dev)
 		}
 		if (!config->primary_tap_enabled) {
 			value |= PINNACLE_FEED_CONFIG2_ALL_TAPS_DISABLE;
+		}
+		/* IntelliMouse diagnostic: let the sensor detect taps without
+		 * changing the existing devicetree-controlled HID tap policy.
+		 */
+		if (IS_ENABLED(CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_ALLOW_TAPS)) {
+			value &= ~(PINNACLE_FEED_CONFIG2_SECONDARY_TAP_DISABLE |
+				   PINNACLE_FEED_CONFIG2_ALL_TAPS_DISABLE);
 		}
 	} else {
 		value = (PINNACLE_FEED_CONFIG2_GLIDE_EXTEND_DISABLE |
