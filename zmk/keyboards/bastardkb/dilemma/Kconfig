@@ -22,3 +22,31 @@ config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
       Read back the sensor configuration and report relative packet and wheel
       counters on the trackpad half. Enable input INFO logging to see them.
       Logging does not change sensor behavior and is off in normal builds.
+
+config INPUT_PINNACLE_CIRCULAR_SCROLL
+    bool "Dilemma full-circumference scrolling"
+    depends on INPUT_PINNACLE_INTELLIMOUSE
+    default n
+    help
+      Use absolute sensor coordinates to recognize circular scrolling and
+      emit relative pointer/wheel events locally. Off retains the sensor's
+      native IntelliMouse side scrolling.
+
+if INPUT_PINNACLE_CIRCULAR_SCROLL
+
+config INPUT_PINNACLE_CIRCULAR_RIM_PERCENT
+    int "Circular scroll activation ring width (% of radius)"
+    range 1 40
+    default 10
+
+config INPUT_PINNACLE_CIRCULAR_STEPS_PER_TURN
+    int "Wheel steps per complete revolution"
+    range 4 120
+    default 24
+
+config INPUT_PINNACLE_CIRCULAR_POINTER_DIVISOR
+    int "Normalized absolute pointer delta divisor"
+    range 1 32
+    default 4
+
+endif

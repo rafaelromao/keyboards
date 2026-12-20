@@ -20,7 +20,10 @@
 #define REG_FIRMWARE_VERSION 0x01
 #define REG_STATUS1 0x02
 #define REG_SYS_CONFIG1 0x03
+#define REG_FEED_CONFIG1 0x04
+#define FEED_CONFIG1_ABSOLUTE BIT(1)
 #define REG_PACKET_BYTE0 0x12
+#define REG_PACKET_BYTE2 0x14
 #define REG_ERA_VALUE 0x1B
 #define REG_ERA_ADDR_HIGH 0x1C
 #define REG_ERA_ADDR_LOW 0x1D
@@ -166,8 +169,9 @@ void pinnacle_emul_report_packet(uint32_t packet) {
     const struct emul         *target = EMUL_DT_GET(DT_DRV_INST(0));
     struct pinnacle_emul_data *data   = target->data;
 
+    uint8_t start = data->reg[REG_FEED_CONFIG1] & FEED_CONFIG1_ABSOLUTE ? REG_PACKET_BYTE2 : REG_PACKET_BYTE0;
     for (int i = 0; i < 4; i++) {
-        data->reg[REG_PACKET_BYTE0 + i] = packet >> (8 * (3 - i));
+        data->reg[start + i] = packet >> (8 * (3 - i));
     }
     data->reg[REG_STATUS1] |= STATUS1_SW_DR;
     printk("PINNACLE_EMUL packet 0x%08x\n", packet);

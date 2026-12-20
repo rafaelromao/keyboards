@@ -189,6 +189,53 @@ If wheel counts increase but host scrolling fails, inspect `REL_WHEEL` on
 the central-left Dilemma mouse input device using `sudo evtest`. Restore the
 normal right-half firmware after testing; logging is off for daily use.
 
+### Optional circular scrolling
+
+Native top-edge scrolling (relative mode) is the default. For a narrow
+full-circumference ring, switch the right-half firmware to circular mode:
+
+```sh
+bash scripts/zmk.sh bastardkb/dilemma pr -p \
+  -d CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL=y
+```
+
+Flash only the resulting `dilemma_peripheral_right-zmk.uf2`. Circular mode
+uses the sensor's absolute packets, computes gestures on the right half, and
+forwards the same relative X/Y/wheel events as the native mode. It keeps
+1x ADC attenuation, uses idle packets to detect release, and does not enable
+tap-to-click. It does not synthesize scrolling in relative mode or combine
+the sensor's native wheel output with circular wheel output.
+
+A contact beginning in the outer ring scrolls clockwise down and
+counterclockwise up. A contact beginning in the interior moves the pointer
+even if it crosses into the ring. The selected mode persists until release;
+a new contact starts without a jump. The existing central-side pointer
+layer multipliers apply only to X/Y, and the existing scroll inversion
+setting still applies.
+
+| Kconfig setting | Default | Range |
+| --- | --- | --- |
+| `CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL` | n | y/n |
+| `CONFIG_INPUT_PINNACLE_CIRCULAR_RIM_PERCENT` | 10 | 1–40% of radius |
+| `CONFIG_INPUT_PINNACLE_CIRCULAR_STEPS_PER_TURN` | 24 | 4–120 |
+| `CONFIG_INPUT_PINNACLE_CIRCULAR_POINTER_DIVISOR` | 4 | 1–32 |
+
+For a narrower ring and slower scrolling, for example:
+
+```sh
+bash scripts/zmk.sh bastardkb/dilemma pr -p \
+  -d CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL=y,CONFIG_INPUT_PINNACLE_CIRCULAR_RIM_PERCENT=5,CONFIG_INPUT_PINNACLE_CIRCULAR_STEPS_PER_TURN=16
+```
+
+The ring is calculated in normalized active sensor coordinates, not the
+physical overlay's measured millimeters. Real hardware must confirm the
+usable perimeter, axis directions, pointer feel, release detection, and
+scroll speed. Increasing the pointer divisor slows absolute-mode pointer
+movement; the existing layer speed settings are unchanged. If circular
+mode is not satisfactory, rebuild and flash the normal right half without
+the circular options. No left/dongle firmware change or hardware change
+is necessary when switching between the two modes.
+
 ### Driver
 
 The trackpad node uses the stock `cirque,pinnacle` binding. The driver ZMK

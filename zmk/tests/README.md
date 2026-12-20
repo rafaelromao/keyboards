@@ -74,5 +74,13 @@ step. Each build receives its base ratio, step ratio and scroll direction,
 so the scenarios keep their numbers when `dilemma_config.h` is tuned. The run also fails if Zephyr's
 Pinnacle driver no longer matches the file the Dilemma's copy was derived from.
 
+The opt-in circular-scroll build instead replays absolute packets, verifies
+the absolute feed and release-packet configuration, and checks signed wheel
+output and layer-scaled pointer movement. The host C state-machine test
+(`test_dilemma_circular.py`) exercises every starting quadrant, both
+directions, angle wraparound, ring width, movement/gesture latching,
+fractional motion, lift-off, and discontinuities. Physical gesture
+responsiveness and coordinate orientation still need hardware validation.
+
 The Bluetooth link between the halves is not part of it: the listener reads the
 sensor directly, where the keyboard has ZMK's split input forwarding in between.

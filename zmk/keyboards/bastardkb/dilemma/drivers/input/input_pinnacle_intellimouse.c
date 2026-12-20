@@ -9,13 +9,13 @@
  *
  * This is Zephyr's drivers/input/input_pinnacle.c as pinned by ZMK
  * (zmkfirmware/zephyr v4.1.0+zmk-fixes, commit 10ba6d0c), which keeps
- * scrolling disabled and has no option for it. Changes, all marked
- * "IntelliMouse" below and limited to relative mode:
+ * scrolling disabled and has no option for it. Changes for IntelliMouse relative mode and optional circular scrolling:
  *   - FeedConfig2 enables IntelliMouse and no longer disables scrolling;
  *   - the relative packet is read with its fourth byte, the signed wheel count;
  *   - a non-zero wheel count is reported as INPUT_REL_WHEEL, with the sync flag
  *     moved to the last event of the packet;
- *   - optional read-only configuration/packet diagnostics for hardware tests.
+ *   - optional read-only configuration/packet diagnostics for hardware tests;
+ *   - opt-in absolute samples converted into local relative pointer/wheel events.
  * The devicetree binding (cirque,pinnacle) is the in-tree one, unchanged.
  *
  * When ZMK moves to another Zephyr, re-derive this file from the new in-tree
@@ -38,6 +38,10 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h>
+
+#ifdef CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL
+#include "pinnacle_circular.h"
+#endif
 
 LOG_MODULE_REGISTER(pinnacle, CONFIG_INPUT_LOG_LEVEL);
 
@@ -232,6 +236,9 @@ struct pinnacle_data {
 	const struct device *dev;
 	struct gpio_callback dr_cb_data;
 	struct k_work work;
+#ifdef CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL
+	struct pinnacle_circular_state circular;
+#endif
 #ifdef CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
 	uint8_t diag_adc_config_written;
 	uint8_t diag_feed_config2;
@@ -622,6 +629,7 @@ static void pinnacle_decode_sample(const struct device *dev, uint8_t *rx,
 	}
 }
 
+#ifndef CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL
 static bool pinnacle_is_idle_sample(const union pinnacle_sample *sample)
 {
 	return (sample->abs_x == 0 && sample->abs_y == 0 && sample->abs_z == 0);
@@ -657,6 +665,8 @@ static void pinnacle_scale_sample(const struct device *dev, union pinnacle_sampl
 	sample->abs_y = (uint16_t)((uint32_t)(sample->abs_y - config->active_range_y_min) *
 				   config->resolution_y / range_y);
 }
+
+#endif
 
 static int pinnacle_sample_fetch(const struct device *dev, union pinnacle_sample *sample)
 {
@@ -743,6 +753,9 @@ static int pinnacle_handle_interrupt(const struct device *dev)
 	rc = pinnacle_sample_fetch(dev, sample);
 	if (rc) {
 		LOG_ERR("Failed to read data packets");
+#ifdef CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL
+		drv_data->circular = (struct pinnacle_circular_state){0};
+#endif
 		return rc;
 	}
 
@@ -765,6 +778,30 @@ static int pinnacle_handle_interrupt(const struct device *dev)
 					 K_FOREVER);
 		}
 	} else {
+#ifdef CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL
+		/* Keep gesture recognition before split forwarding and the existing
+		 * layer-based XY processors. Never send absolute HID events here.
+		 */
+		const struct pinnacle_circular_config circular_config = {
+			.x_min = config->active_range_x_min,
+			.x_max = config->active_range_x_max,
+			.y_min = config->active_range_y_min,
+			.y_max = config->active_range_y_max,
+			.rim_percent = CONFIG_INPUT_PINNACLE_CIRCULAR_RIM_PERCENT,
+			.steps_per_turn = CONFIG_INPUT_PINNACLE_CIRCULAR_STEPS_PER_TURN,
+			.pointer_divisor = CONFIG_INPUT_PINNACLE_CIRCULAR_POINTER_DIVISOR,
+		};
+		struct pinnacle_circular_event event = pinnacle_circular_update(
+			&drv_data->circular, &circular_config, sample->abs_x, sample->abs_y,
+			sample->abs_z);
+
+		if (event.wheel) {
+			input_report_rel(dev, INPUT_REL_WHEEL, event.wheel, true, K_FOREVER);
+		} else if (event.x || event.y) {
+			input_report_rel(dev, INPUT_REL_X, event.x, false, K_FOREVER);
+			input_report_rel(dev, INPUT_REL_Y, event.y, true, K_FOREVER);
+		}
+#else
 		if (config->clipping_enabled && !pinnacle_is_idle_sample(sample)) {
 			pinnacle_clip_sample(dev, sample);
 			if (config->scaling_enabled) {
@@ -775,6 +812,7 @@ static int pinnacle_handle_interrupt(const struct device *dev)
 		input_report_abs(dev, INPUT_ABS_X, sample->abs_x, false, K_FOREVER);
 		input_report_abs(dev, INPUT_ABS_Y, sample->abs_y, false, K_FOREVER);
 		input_report_abs(dev, INPUT_ABS_Z, sample->abs_z, true, K_FOREVER);
+#endif
 	}
 
 	return 0;
@@ -1004,9 +1042,11 @@ static int pinnacle_init(const struct device *dev)
 		COND_CODE_1(DT_INST_ON_BUS(inst, i2c), (PINNACLE_CONFIG_BUS_I2C(inst),), ())       \
 		COND_CODE_1(DT_INST_ON_BUS(inst, spi), (PINNACLE_CONFIG_BUS_SPI(inst),), ())       \
 		.dr_gpio = GPIO_DT_SPEC_INST_GET_OR(inst, data_ready_gpios, {}),                   \
-		.relative_mode = DT_INST_ENUM_IDX(inst, data_mode),                                \
+		.relative_mode = DT_INST_ENUM_IDX(inst, data_mode) &&                            \
+			!IS_ENABLED(CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL),                                \
 		.sensitivity = DT_INST_ENUM_IDX(inst, sensitivity),                                \
-		.idle_packets_count = DT_INST_PROP(inst, idle_packets_count),                      \
+		.idle_packets_count = IS_ENABLED(CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL) ?         \
+			MAX(3, DT_INST_PROP(inst, idle_packets_count)) : DT_INST_PROP(inst, idle_packets_count),                      \
 		.sleep_mode_enable = DT_INST_PROP(inst, sleep_mode_enable),                        \
 		.clipping_enabled = DT_INST_PROP(inst, clipping_enable),                           \
 		.active_range_x_min = DT_INST_PROP(inst, active_range_x_min),                      \

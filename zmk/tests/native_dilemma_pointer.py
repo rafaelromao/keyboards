@@ -71,9 +71,10 @@ class Scenario:
         self.press(key)
         self.release(key, wait)
 
-    def __init__(self, scroll_sign=1, step=(2, 1), diagnostics=False):
+    def __init__(self, scroll_sign=1, step=(2, 1), diagnostics=False, circular=False):
         self.steps, self.expected, self.scroll_sign, self.step = [], [], scroll_sign, step
         self.diagnostics = diagnostics
+        self.circular = circular
 
     def report(self, raw, hid, layers=(), wheel=0, tapped=False, button=None):
         """The sensor reports raw (x, y) and wheel steps; HID must move by hid (x, y).
@@ -95,6 +96,21 @@ class Scenario:
             "layers": frozenset(layers),
             "read": (0x12, 4),
             "frames": frames + [("scroll", 0, 0), ("movement", 0, 0)],
+        })
+
+    def absolute_report(self, x, y, z, hid=(0, 0), wheel=0, layers=()):
+        """Replay an absolute packet and check nonzero HID data only."""
+        # PacketByte4 carries X high nibble and Y high nibble.
+        value = ((x & 255) << 24) | ((y & 255) << 16) | (((x >> 8) | ((y >> 8) << 4)) << 8) | z
+        self.tap(f"&pinnacle_packet 0x{value:08x}")
+        frames = []
+        if wheel:
+            frames.append(("scroll", 0, wheel * self.scroll_sign))
+        if hid != (0, 0):
+            frames.append(("movement", *hid))
+        self.expected.append({
+            "name": f"absolute packet {len(self.expected) + 1}: ({x}, {y}, {z})",
+            "packet": value, "layers": frozenset(layers), "read": (0x14, 4), "frames": frames,
         })
 
     def controls(self):
@@ -257,6 +273,31 @@ def neutral_step(scenario):
     scenario.tap("&none", wait=100)
 
 
+def circular_scrolling(scenario):
+    """Absolute packets become either local XY movement or wheel counts."""
+    scenario.tap("&none", wait=100)
+    # Center movement; release resets the origin.
+    scenario.absolute_report(1024, 768, 10)
+    scenario.absolute_report(1052, 790, 10, hid=(16, -16))
+    scenario.absolute_report(0, 0, 0)
+    # Clockwise full turn, including angle wrap, then counterclockwise.
+    scenario.absolute_report(1920, 768, 10)
+    for x, y in ((1024, 1472), (128, 768), (1024, 64), (1920, 768)):
+        scenario.absolute_report(x, y, 10, wheel=-6)
+    scenario.absolute_report(1024, 64, 10, wheel=6)
+    scenario.absolute_report(0, 0, 0)
+    # Fast navigation layer still scales only pointer movement.
+    scenario.tap("&tog NAV")
+    scenario.absolute_report(1024, 768, 10, layers={"NAV"})
+    scenario.absolute_report(1052, 790, 10, hid=(32, -32), layers={"NAV"})
+    scenario.absolute_report(0, 0, 0, layers={"NAV"})
+    scenario.absolute_report(128, 768, 10, layers={"NAV"})
+    scenario.absolute_report(1024, 1472, 10, wheel=6, layers={"NAV"})
+    scenario.absolute_report(0, 0, 0, layers={"NAV"})
+    scenario.tap("&tog NAV")
+    scenario.tap("&none", wait=100)
+
+
 # FeedConfig2 as the sensor must receive it: IntelliMouse scrolling on, scroll
 # not disabled, GlideExtend and secondary tap off, and all taps off unless the
 # node enables the primary tap.
@@ -275,6 +316,8 @@ VARIANTS = (
      (tier_pointer,)),
     ("step-4-1", "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, (4, 1),
      (tier_pointer,)),
+    ("circular", "", ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF | SCROLL_OFF, 1, (2, 1),
+     (circular_scrolling,)),
 )
 
 
@@ -304,6 +347,11 @@ def fixture(directory, scenario, properties):
     conf = "CONFIG_ZMK_POINTING=y\nCONFIG_EMUL=y\n" + trackpad_driver()[0]
     if scenario.diagnostics:
         conf += "CONFIG_LOG=y\nCONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y\nCONFIG_INPUT_LOG_LEVEL_INF=y\n"
+    if scenario.circular:
+        conf += ("CONFIG_INPUT_PINNACLE_CIRCULAR_SCROLL=y\n"
+                 "CONFIG_INPUT_PINNACLE_CIRCULAR_RIM_PERCENT=10\n"
+                 "CONFIG_INPUT_PINNACLE_CIRCULAR_STEPS_PER_TURN=24\n"
+                 "CONFIG_INPUT_PINNACLE_CIRCULAR_POINTER_DIVISOR=4\n")
     (directory / "native_sim.conf").write_text(conf)
 
 
@@ -339,15 +387,20 @@ def observe(log):
 def check(scenario, log, feed_config2):
     setup, packets = observe(log)
     failures = []
-    assert feed_config2 & INTELLIMOUSE and not feed_config2 & SCROLL_OFF
+    if scenario.circular:
+        assert not feed_config2 & INTELLIMOUSE and feed_config2 & SCROLL_OFF
+    else:
+        assert feed_config2 & INTELLIMOUSE and not feed_config2 & SCROLL_OFF
     # Relative mode, configured ADC attenuation (preserve low register bits),
     # no sleep, then the scroll and tap features.
     adc_config = 0x15  # 1x attenuation, with the emulated register's low bits preserved
-    for wanted in (("write", 0x04, 0x01), ("era_write", 0x0187, adc_config), ("write", 0x03, 0x00),
+    for wanted in (("write", 0x04, 0x03 if scenario.circular else 0x01), ("era_write", 0x0187, adc_config), ("write", 0x03, 0x00),
                    ("write", 0x05, feed_config2)):
         if wanted not in setup:
             failures.append(f"sensor setup lacks {wanted[0]} 0x{wanted[1]:02x} = 0x{wanted[2]:02x}"
                             f" (it has {[hex(value) for kind, reg, value in setup if (kind, reg) == wanted[:2]]})")
+    if scenario.circular and ("write", 0x0A, 3) not in setup:
+        failures.append("absolute mode must enable Z-idle release packets")
     if scenario.diagnostics:
         diagnostics = re.findall(
             r"Native scroll: FeedConfig2=0x([0-9a-f]+) rc=(-?\d+) HCO=0x([0-9a-f]+) rc=(-?\d+) "
@@ -368,6 +421,10 @@ def check(scenario, log, feed_config2):
     if len(packets) != len(scenario.expected):
         failures.append(f"expected {len(scenario.expected)} packets, the sensor reported {len(packets)}")
     for wanted, seen in zip(scenario.expected, packets):
+        if scenario.circular:
+            # Zero clearing reports are implementation detail; reject all
+            # extra nonzero movement, wheel or button reports.
+            seen["frames"] = [frame for frame in seen["frames"] if frame[0] == "buttons" or any(frame[1:])]
         for field in ("packet", "layers", "read", "frames"):
             if wanted[field] != seen[field]:
                 failures.append(f"{wanted['name']}: {field} expected {wanted[field]}, got {seen[field]}")
@@ -438,7 +495,7 @@ def main():
         print(f"FAIL {failure}")
     failed, packets = len(drift), 0
     for name, properties, feed_config2, scroll_sign, step, parts in VARIANTS:
-        scenario = Scenario(scroll_sign, step, diagnostics=(name == "step-2-1"))
+        scenario = Scenario(scroll_sign, step, diagnostics=(name == "step-2-1"), circular=(name == "circular"))
         for part in parts:
             part(scenario)
         build = args.build_dir.resolve() / name
