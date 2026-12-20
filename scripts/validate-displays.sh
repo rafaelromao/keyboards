@@ -89,6 +89,8 @@ for name in ("ZMK_WPM", "ZMK_HID_INDICATORS"):
     assert f"CONFIG_{name}=y" in central, name
     assert f"CONFIG_{name}=y" not in left, name
 assert "CONFIG_ZMK_INPUT_SPLIT=y" in right
+for name in ("ZMK_DISPLAY", "DISPLAY", "LVGL"):
+    assert f"CONFIG_{name}=y" not in right, name
 
 # Trackpad: the right half builds the keyboard's scrolling copy of the Pinnacle
 # driver, not Zephyr's, for the unchanged stock devicetree node.

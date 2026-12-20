@@ -117,22 +117,68 @@ build_zen() {
     fi
 }
 
+# Resolve the effective role before selecting extra shields. Without this,
+# a forwarded -s pr overrides the positional cl but keeps cl's OLED shield.
+dilemma_role_override() {
+    local OPTIND=1 OPTARG opt role=""
+    # Match zmk.sh's options; only -s affects Dilemma role routing.
+    while getopts ":k:s:b:z:r:n:e:d:m:pv" opt; do
+        case "$opt" in
+            s) role="$OPTARG" ;;
+            :|\?) echo "Invalid ZMK build option: -$OPTARG" >&2; return 2 ;;
+        esac
+    done
+    printf '%s' "$role"
+}
+
+build_dilemma_role() {
+    local role="$1"
+    shift
+    case "$role" in
+        cl|dilemma_central_left|pl|dilemma_peripheral_left)
+            ./scripts/zmk.sh "bastardkb/dilemma" "$role" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
+            ;;
+        cd|dilemma_central_dongle)
+            ./scripts/zmk.sh "bastardkb/dilemma" "$role" "-e" "dongle_display_relay" "-m" "$DISPLAY_MODULE" "$@"
+            ;;
+        pr|dilemma_peripheral_right)
+            ./scripts/zmk.sh "bastardkb/dilemma" "$role" "$@"
+            ;;
+        *)
+            echo "Unknown Dilemma role: $role (expected cl, pl, pr or cd)" >&2
+            return 2
+            ;;
+    esac
+}
+
 build_dilemma() {
     echo "--- Building Dilemma ---"
-    ./scripts/zmk.sh "bastardkb/dilemma" "cl" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
+    local role
+    role="$(dilemma_role_override "$@")"
+    if [[ -n "$role" ]]; then
+        build_dilemma_role "$role" "$@"
+        return
+    fi
+    build_dilemma_role cl "$@"
     if [[ "$complete" == "true" ]]; then
-        ./scripts/zmk.sh "bastardkb/dilemma" "pr" "$@"
-        ./scripts/zmk.sh "bastardkb/dilemma" "pl" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
-        ./scripts/zmk.sh "bastardkb/dilemma" "cd" "-e" "dongle_display_relay" "-m" "$DISPLAY_MODULE" "$@"
+        build_dilemma_role pr "$@"
+        build_dilemma_role pl "$@"
+        build_dilemma_role cd "$@"
     fi
 }
 
 # The optional three-device setup leaves the normal left-central build intact.
 build_dilemma_dongle() {
     echo "--- Building Dilemma with dongle ---"
-    ./scripts/zmk.sh "bastardkb/dilemma" "cd" "-e" "dongle_display_relay" "-m" "$DISPLAY_MODULE" "$@"
-    ./scripts/zmk.sh "bastardkb/dilemma" "pl" "-e" "dongle_display" "-m" "$DISPLAY_MODULE" "$@"
-    ./scripts/zmk.sh "bastardkb/dilemma" "pr" "$@"
+    local role
+    role="$(dilemma_role_override "$@")"
+    if [[ -n "$role" ]]; then
+        build_dilemma_role "$role" "$@"
+        return
+    fi
+    build_dilemma_role cd "$@"
+    build_dilemma_role pl "$@"
+    build_dilemma_role pr "$@"
 }
 
 # The QMK boards build with the QMK toolchain that the image carries next to

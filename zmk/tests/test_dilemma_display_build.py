@@ -30,10 +30,45 @@ class DilemmaDisplayBuildTests(unittest.TestCase):
 
     def test_peripheral_override_uses_fork_and_display_shield(self):
         build, = self.builds("m", "-s", "pl")
-        self.assertEqual(build[:2], ["bastardkb/dilemma", "cl"])
+        self.assertEqual(build[:2], ["bastardkb/dilemma", "pl"])
         self.assertIn("dongle_display", build)
         self.assertIn("/display-module", build)
         self.assertEqual(build[-2:], ["-s", "pl"])
+
+    def test_right_override_does_not_inherit_left_display(self):
+        for keyboard in ("m", "md"):
+            for role in ("pr", "dilemma_peripheral_right"):
+                with self.subTest(keyboard=keyboard, role=role):
+                    build, = self.builds(keyboard, "-s", role, "-p")
+                    self.assertEqual(build[:2], ["bastardkb/dilemma", role])
+                    self.assertNotIn("dongle_display", build)
+                    self.assertNotIn("dongle_display_relay", build)
+                    self.assertNotIn("/display-module", build)
+                    self.assertEqual(build[-3:], ["-s", role, "-p"])
+
+    def test_dongle_override_selects_relay_not_oled_shield(self):
+        build, = self.builds("m", "-s", "cd", "-p")
+        self.assertEqual(build[:2], ["bastardkb/dilemma", "cd"])
+        self.assertIn("dongle_display_relay", build)
+        self.assertNotIn("dongle_display", build)
+
+    def test_explicit_role_overrides_complete_build(self):
+        build, = self.builds("m", "-c", "-s", "pr", "-p")
+        self.assertEqual(build[:2], ["bastardkb/dilemma", "pr"])
+        self.assertNotIn("dongle_display", build)
+
+    def test_last_shield_option_wins_and_attached_form_works(self):
+        build, = self.builds("m", "-s", "pl", "-spr", "-p")
+        self.assertEqual(build[:2], ["bastardkb/dilemma", "pr"])
+        self.assertNotIn("dongle_display", build)
+
+    def test_dongle_build_routes_each_role(self):
+        central, left, right = self.builds("md", "-p")
+        self.assertEqual([central[1], left[1], right[1]], ["cd", "pl", "pr"])
+        self.assertIn("dongle_display_relay", central)
+        self.assertIn("dongle_display", left)
+        self.assertNotIn("dongle_display", right)
+        self.assertNotIn("dongle_display_relay", right)
 
     def test_complete_build_covers_all_roles_with_relay(self):
         builds = self.builds("m", "-c")
@@ -42,6 +77,10 @@ class DilemmaDisplayBuildTests(unittest.TestCase):
         self.assertIn("dongle_display_relay", builds[3])
         self.assertIn("/display-module", builds[2])
         self.assertIn("/display-module", builds[3])
+        self.assertIn("dongle_display", builds[0])
+        self.assertNotIn("dongle_display", builds[1])
+        self.assertNotIn("dongle_display_relay", builds[1])
+        self.assertNotIn("/display-module", builds[1])
 
     def test_layer_enabled_on_display_peripheral_not_on_headless_central(self):
         left = (SHIELD / "dilemma_peripheral_left.conf").read_text()
@@ -54,6 +93,10 @@ class DilemmaDisplayBuildTests(unittest.TestCase):
         for setting in ("CONFIG_ZMK_DISPLAY=n", "CONFIG_ZMK_BATTERY=n",
                         "CONFIG_ZMK_DONGLE_DISPLAY_STATUS_SYNC=y"):
             self.assertIn(setting, central)
+
+    def test_right_role_explicitly_disables_display(self):
+        right = self.settings("peripheral_right")
+        self.assertEqual(right["CONFIG_ZMK_DISPLAY"], "n")
 
     def settings(self, role):
         lines = (SHIELD / f"dilemma_{role}.conf").read_text().splitlines()
