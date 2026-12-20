@@ -21,23 +21,4 @@ config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
     help
       Read back the sensor configuration and report relative packet and wheel
       counters on the trackpad half. Enable input INFO logging to see them.
-      Logging alone does not change scroll behavior. The separate test
-      overrides below are disabled in normal firmware builds.
-
-config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_ALLOW_TAPS
-    bool "Test native scrolling with sensor tap detection enabled"
-    depends on INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
-    default n
-    help
-      Clear both tap-disable bits in relative mode (FeedConfig2 becomes
-      0x11 on Dilemma). This does not enable HID tap reporting: the existing
-      devicetree primary-tap-enable policy remains unchanged.
-
-config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_1X
-    bool "Test native scrolling with 1x ADC attenuation"
-    depends on INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
-    default n
-    help
-      Override relative-mode sensor ADC attenuation to 1x instead of the
-      devicetree setting. This tests sensitivity at the edge of the pad;
-      it does not change the ZMK pointer speed or wheel scaling.
+      Logging does not change sensor behavior and is off in normal builds.

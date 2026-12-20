@@ -67,10 +67,8 @@ restoration on release, large packets, wheel steps of both signs, and one
 report per packet. The default base and step are 2/1 with taps off; this
 build also enables the opt-in native scroll diagnostics and checks the
 register readback, ADC configuration written, and nonzero wheel counters.
-Three isolated diagnostic builds test sensor tap recognition (0x11), 1x ADC
-attenuation, and both together; they must preserve the wheel and movement
-reports and must not produce clicks from sensor tap bits. Additional builds
-(diagnostics off) cover a neutral 1/1 step with inverted scrolling and taps enabled,
+All builds use the Dilemma's hardware-validated 1x ADC attenuation.
+Additional builds (diagnostics off) cover a neutral 1/1 step with inverted scrolling and taps enabled,
 default steps with taps enabled, a fractional 3/2 step, and the maximum 4/1
 step. Each build receives its base ratio, step ratio and scroll direction,
 so the scenarios keep their numbers when `dilemma_config.h` is tuned. The run also fails if Zephyr's
@@ -78,4 +76,3 @@ Pinnacle driver no longer matches the file the Dilemma's copy was derived from.
 
 The Bluetooth link between the halves is not part of it: the listener reads the
 sensor directly, where the keyboard has ZMK's split input forwarding in between.
-

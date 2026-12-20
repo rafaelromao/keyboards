@@ -130,12 +130,10 @@ and no layer changes it.
 The sensor's scroll zone is the right edge of its own coordinates. On the
 Dilemma the sensor is mounted a quarter turn away from that (which is why the
 listener swaps the axes): a finger moving up the pad is the sensor's "right".
-So the zone should be the **top edge of the pad, scrolling with a left/right
-slide**. That is derived from the pointer's orientation, not observed: it
-could not be checked without the keyboard, and neither could which slide
-direction scrolls up. If the top edge does nothing, try the bottom one. If the
-direction is backwards, set `DILEMMA_SCROLL_INVERT` to 1. The zone
-itself is fixed by the sensor and cannot be moved from firmware.
+On the Dilemma, hardware testing confirmed scrolling at the **top edge of the
+pad, with a left/right slide**, after reducing ADC attenuation to 1x.
+If the direction is backwards, set `DILEMMA_SCROLL_INVERT` to 1. Native
+relative-mode scrolling is a side gesture, not a full-circumference gesture.
 
 **Hardware variant.** R4 is a 470 kΩ hardware configuration strap
 on some Cirque boards. HCO bit 7 (register 0x1F) is a configuration clue,
@@ -150,101 +148,46 @@ observed no wheel counts with similar register values on a 35 mm curved
 overlay converted to I2C. [A separate report](https://github.com/2bndy5/CirquePinnacle/issues/48)
 describes failure even on an R4-unpopulated sensor. Removing R4 is therefore
 neither a demonstrated prerequisite nor a guaranteed fix. Leave R4 and the
-I2C wiring unchanged for the following tests.
+I2C wiring unchanged.
 
 ### Diagnosing a pad that never scrolls
 
-Hardware feedback (2026-12-20): all four edges fail through the Universal
-Dongle and direct central-left USB. The right-half baseline diagnostic
-reported FeedConfig2=0x17, HCO=0x80, fw=0x3a, all reads successful, 172
-relative packets and zero wheel packets. This locates the failure before
-the native wheel events reach split forwarding or HID.
+Hardware feedback (2026-12-20): the 2x attenuation baseline read back
+FeedConfig2=0x17, HCO=0x80, fw=0x3a, and reported 172 relative packets
+with zero wheel packets. Test B retained FeedConfig2=0x17 and reduced
+ADC attenuation to 1x; the owner confirmed native scrolling at the top
+edge. The right-half devicetree therefore uses `sensitivity = "1x"`.
+No hardware modification or tap-to-click is required. The ZMK pointer
+multipliers remain unchanged, although raw sensor response can differ.
 
-#### Controlled firmware tests
+Build and flash the normal right half:
 
-Keep the left half's firmware, the overlay, and hardware unchanged.
-Use the existing initialized build container, on this PR's branch.
-The logging-only baseline is:
+```sh
+bash scripts/zmk.sh bastardkb/dilemma pr -p
+```
+
+For troubleshooting, enable the read-only diagnostic in a temporary build:
 
 ```sh
 bash scripts/zmk.sh bastardkb/dilemma pr -p -n zmk-usb-logging \
   -d CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y,CONFIG_INPUT_LOG_LEVEL_INF=y
 ```
 
-**A — Allow sensor tap detection** (0x11, original 2x ADC attenuation):
-
-```sh
-bash scripts/zmk.sh bastardkb/dilemma pr -p -n zmk-usb-logging \
-  -d CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y,CONFIG_INPUT_LOG_LEVEL_INF=y,CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_ALLOW_TAPS=y
-```
-
-**B — Increase sensor sensitivity** (0x17, 1x ADC attenuation):
-
-```sh
-bash scripts/zmk.sh bastardkb/dilemma pr -p -n zmk-usb-logging \
-  -d CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y,CONFIG_INPUT_LOG_LEVEL_INF=y,CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_1X=y
-```
-
-**C — Both changes**, if neither individual test produces wheel counts:
-
-```sh
-bash scripts/zmk.sh bastardkb/dilemma pr -p -n zmk-usb-logging \
-  -d CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y,CONFIG_INPUT_LOG_LEVEL_INF=y,CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_ALLOW_TAPS=y,CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_1X=y
-```
-
-Build and flash the new `dilemma_peripheral_right-zmk.uf2` before each test;
-the build uses the same output filename. No new left-side image is needed.
-The [USB logging snippet](https://zmk.dev/docs/development/usb-logging)
-replaces the normal HUD snippet for these temporary builds. Only A and C
-clear the two tap-disable bits; the devicetree still disables HID tap
-reporting on the stock Dilemma. B and C change the ADC attenuation, not the
-configured ZMK XY multipliers. Raw movement may feel different because the
-sensor sensitivity changes.
-
-Connect both halves to USB, leave the Universal Dongle offline, and identify
-the right-half serial port via `ls -l /dev/serial/by-id/`. For example, if
-it is still `/dev/ttyACM1`, for test A run:
+Connect both halves to USB, leave the Universal Dongle offline, and find the
+right-half serial port with `ls -l /dev/serial/by-id/`. For example:
 
 ```sh
 sudo picocom -b 115200 --raise-dtr --escape b \
-  --logfile "$HOME/dilemma-scroll-a.log" /dev/ttyACM1
+  --logfile "$HOME/dilemma-scroll.log" /dev/ttyACM1
 ```
 
-Use a different logfile for each test. Exit using Ctrl+B followed by Ctrl+X
-(the alternate escape avoids Herdr's Ctrl+A leader). Move in the center,
-then lift and start at each physical edge, sliding in both directions for a
-few seconds. Repeat the same gestures in each test, including ordinary
-movement and tapping to verify no unwanted HID clicks.
-
-Collect the `Native scroll:` lines (for example, using
-`grep -a 'Native scroll:' "$HOME/dilemma-scroll-a.log"`). They contain
-the FeedConfig2, raw HCO and firmware read at init, read return codes,
-cumulative relative and nonzero wheel packet counts, last nonzero signed
-wheel byte, and `adc_config_written` (the successful ERA configuration
-write, not an additional readback). The upper two ADC bits should be 0x40
-for 2x or 0x00 for 1x; the other six bits are preserved.
-
-| Test | FeedConfig2 readback | ADC bits 7:6 |
-| --- | --- | --- |
-| Baseline | 0x17 | 01 |
-| A | 0x11 | 01 |
-| B | 0x17 | 00 |
-| C | 0x11 | 00 |
-
-- If the actual FeedConfig2 or write value does not match the table, share
-  that log before interpreting the wheel counters.
-- Rising wheel counts demonstrate the sensor emitted native wheel bytes.
-  If the host still does not scroll, check for `REL_WHEEL` using
-  `sudo evtest` on the central-left Dilemma mouse input device.
-- If the packet count rises but the wheel count stays at zero in all tests,
-  native scroll is still unverified; compare the precise overlay/part
-  variant and interface with the documented hardware results. This is not
-  evidence that removing R4 will fix it.
-
-Restore the normal right half after testing:
-`bash scripts/zmk.sh bastardkb/dilemma pr -p`, then flash its output.
-Do not leave diagnostic logging enabled for daily use. No software scroll
-synthesis or hardware change is needed for these experiments.
+Exit with Ctrl+B then Ctrl+X. Move the pointer and slide in both directions
+along the top edge. The `Native scroll:` lines should report FeedConfig2=0x17,
+`adc_config_written` with bits 7:6 cleared, and increasing `wheel_packets`.
+The ADC value records the successful write, not an additional readback.
+If wheel counts increase but host scrolling fails, inspect `REL_WHEEL` on
+the central-left Dilemma mouse input device using `sudo evtest`. Restore the
+normal right-half firmware after testing; logging is off for daily use.
 
 ### Driver
 
@@ -331,10 +274,9 @@ flag unchanged, so wheel steps should arrive once, like movement does today.
 
 Still to be done on the keyboard, after flashing every half of the setup.
 Physical feedback: the matching display and speed-up worked with the initial
-firmware. Native scrolling failed both via the Universal Dongle and over
-direct USB, even after trying all edges with both halves flashed. Follow the
-right-half diagnostic procedure above. The new speed tiers still need
-physical validation:
+firmware. Native scrolling failed at 2x attenuation; the owner confirmed top-edge
+scrolling at 1x (Test B). Retest the normal firmware and both connection
+paths. The new speed tiers still need physical validation:
 
 - OLED, both left roles side by side: the same information, fonts and
   positions; the layer name follows layer changes; output and profile follow
@@ -342,10 +284,10 @@ physical validation:
   right, and survive the right half disconnecting and reconnecting; both blank
   after a minute and wake.
 - The pad moves the pointer at the new 2x base speed, in all directions.
-- Scrolling: find the edge (top expected), check both directions, that the
+- Scrolling: use the confirmed top edge, check both directions, that the
   direction feels right, that nothing scrolls twice, and that the pointer does
-  not drift while scrolling. If it never scrolls, run the controlled firmware
-  tests above; do not remove R4 based on the HCO value alone.
+  not drift while scrolling. If it never scrolls, use the diagnostic procedure
+  above; do not remove R4 based on the HCO value alone.
 - Every one-step layer accelerates by 2x (including the NAV/NUM/SYM copies);
   every two-step layer accelerates by 4x, relative to the new base speed. Mixed active tiers select the
   higher speed, and releasing layers restores the lower tier immediately.

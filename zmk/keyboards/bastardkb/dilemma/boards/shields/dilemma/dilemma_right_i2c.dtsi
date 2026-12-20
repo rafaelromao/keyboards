@@ -48,7 +48,8 @@ cirque_pinnacle_i2c: &i2c0 {
         // so connecting this S pin to the DR pin in the Cirque, 
         // will make the MCU be notified when there is data ready in the cirque
         data-ready-gpios = <&pro_micro 0 (GPIO_ACTIVE_HIGH)>;
-        sensitivity = "2x";
+        // 1x ADC attenuation enables native edge scrolling on this pad.
+        sensitivity = "1x";
     };
 };
 

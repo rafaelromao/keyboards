@@ -15,8 +15,7 @@
  *   - the relative packet is read with its fourth byte, the signed wheel count;
  *   - a non-zero wheel count is reported as INPUT_REL_WHEEL, with the sync flag
  *     moved to the last event of the packet;
- *   - optional configuration/packet diagnostics and isolated sensor setting
- *     overrides for hardware tests (off in normal builds).
+ *   - optional read-only configuration/packet diagnostics for hardware tests.
  * The devicetree binding (cirque,pinnacle) is the in-tree one, unchanged.
  *
  * When ZMK moves to another Zephyr, re-derive this file from the new in-tree
@@ -372,15 +371,7 @@ static int pinnacle_set_sensitivity(const struct device *dev)
 	/* Clear BIT(7) and BIT(6) */
 	value &= 0x3F;
 
-	/* IntelliMouse diagnostic: isolate ADC attenuation from tap settings. */
-	enum pinnacle_sensitivity sensitivity = config->sensitivity;
-
-	if (IS_ENABLED(CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_1X) &&
-	    config->relative_mode) {
-		sensitivity = PINNACLE_SENSITIVITY_X1;
-	}
-
-	switch (sensitivity) {
+	switch (config->sensitivity) {
 	case PINNACLE_SENSITIVITY_X1:
 		value |= PINNACLE_ERA_CONFIG_ADC_ATTENUATION_X1;
 		break;
@@ -931,13 +922,6 @@ static int pinnacle_init(const struct device *dev)
 		}
 		if (!config->primary_tap_enabled) {
 			value |= PINNACLE_FEED_CONFIG2_ALL_TAPS_DISABLE;
-		}
-		/* IntelliMouse diagnostic: let the sensor detect taps without
-		 * changing the existing devicetree-controlled HID tap policy.
-		 */
-		if (IS_ENABLED(CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_ALLOW_TAPS)) {
-			value &= ~(PINNACLE_FEED_CONFIG2_SECONDARY_TAP_DISABLE |
-				   PINNACLE_FEED_CONFIG2_ALL_TAPS_DISABLE);
 		}
 	} else {
 		value = (PINNACLE_FEED_CONFIG2_GLIDE_EXTEND_DISABLE |

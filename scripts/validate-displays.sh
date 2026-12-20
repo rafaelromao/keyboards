@@ -94,13 +94,12 @@ assert "CONFIG_ZMK_INPUT_SPLIT=y" in right
 # driver, not Zephyr's, for the unchanged stock devicetree node.
 assert "CONFIG_INPUT_PINNACLE_INTELLIMOUSE=y" in right
 assert "CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y" not in right
-for suffix in ("ALLOW_TAPS", "1X"):
-    assert f"CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_{suffix}=y" not in right
 assert "CONFIG_INPUT_PINNACLE=y" not in right
 objects = [path.name for path in (root / "dilemma_peripheral_right").rglob("input_pinnacle*.obj")]
 assert objects == ["input_pinnacle_intellimouse.c.obj"], objects
 trackpad = re.search(r"glidepoint: glidepoint@2a \{(.*?)\};", devicetree("dilemma_peripheral_right"), re.S)[1]
 assert 'compatible = "cirque,pinnacle";' in trackpad
+assert 'sensitivity = "1x";' in trackpad
 assert set(re.findall(r"^\s*([\w#-]+)\s*(?:=|;)", trackpad, re.M)) == {
     "compatible", "reg", "status", "data-ready-gpios", "sensitivity", "phandle"}, trackpad
 

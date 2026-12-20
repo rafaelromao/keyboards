@@ -71,12 +71,9 @@ class Scenario:
         self.press(key)
         self.release(key, wait)
 
-    def __init__(self, scroll_sign=1, step=(2, 1), diagnostics=False, allow_taps=False, attenuation_1x=False):
+    def __init__(self, scroll_sign=1, step=(2, 1), diagnostics=False):
         self.steps, self.expected, self.scroll_sign, self.step = [], [], scroll_sign, step
         self.diagnostics = diagnostics
-        self.allow_taps = allow_taps
-        self.attenuation_1x = attenuation_1x
-        assert diagnostics or not (allow_taps or attenuation_1x)
 
     def report(self, raw, hid, layers=(), wheel=0, tapped=False, button=None):
         """The sensor reports raw (x, y) and wheel steps; HID must move by hid (x, y).
@@ -225,14 +222,6 @@ def scrolling(scenario):
     scenario.tap("&none", wait=100)
 
 
-def diagnostic_probe(scenario):
-    """Sensor tap detection must not enable HID clicks on the stock Dilemma."""
-    scenario.tap("&none", wait=100)
-    scenario.report((8, 16), (-32, -16), tapped=True)
-    scenario.report((8, 16), (-32, -16), wheel=3, tapped=True)
-    scenario.report((0, 0), (0, 0), wheel=-2)
-    scenario.tap("&none", wait=100)
-
 
 def tapping(scenario):
     """With taps enabled on the sensor, a tap is button 1, also with scroll and on a fast layer."""
@@ -275,12 +264,6 @@ INTELLIMOUSE, ALL_TAPS_OFF, SECONDARY_TAP_OFF, SCROLL_OFF, GLIDE_EXTEND_OFF = 0x
 
 # Firmware variants: default speed steps, neutral step with inverted wheel
 # and taps, and default step with taps. All use native IntelliMouse packets.
-DIAGNOSTIC_VARIANTS = {
-    "diagnostic-allow-taps": (True, False),
-    "diagnostic-1x": (False, True),
-    "diagnostic-allow-taps-1x": (True, True),
-}
-
 VARIANTS = (
     ("step-2-1", "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, (2, 1),
      (base_pointer, tier_pointer, production_holds, scrolling)),
@@ -292,10 +275,6 @@ VARIANTS = (
      (tier_pointer,)),
     ("step-4-1", "", INTELLIMOUSE | ALL_TAPS_OFF | SECONDARY_TAP_OFF | GLIDE_EXTEND_OFF, 1, (4, 1),
      (tier_pointer,)),
-) + tuple(
-    (name, "", INTELLIMOUSE | GLIDE_EXTEND_OFF | (0 if allow_taps else ALL_TAPS_OFF | SECONDARY_TAP_OFF),
-     1, (2, 1), (diagnostic_probe,))
-    for name, (allow_taps, _) in DIAGNOSTIC_VARIANTS.items()
 )
 
 
@@ -325,10 +304,6 @@ def fixture(directory, scenario, properties):
     conf = "CONFIG_ZMK_POINTING=y\nCONFIG_EMUL=y\n" + trackpad_driver()[0]
     if scenario.diagnostics:
         conf += "CONFIG_LOG=y\nCONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y\nCONFIG_INPUT_LOG_LEVEL_INF=y\n"
-    if scenario.allow_taps:
-        conf += "CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_ALLOW_TAPS=y\n"
-    if scenario.attenuation_1x:
-        conf += "CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTIC_1X=y\n"
     (directory / "native_sim.conf").write_text(conf)
 
 
@@ -367,7 +342,7 @@ def check(scenario, log, feed_config2):
     assert feed_config2 & INTELLIMOUSE and not feed_config2 & SCROLL_OFF
     # Relative mode, configured ADC attenuation (preserve low register bits),
     # no sleep, then the scroll and tap features.
-    adc_config = 0x15 if scenario.attenuation_1x else 0x55
+    adc_config = 0x15  # 1x attenuation, with the emulated register's low bits preserved
     for wanted in (("write", 0x04, 0x01), ("era_write", 0x0187, adc_config), ("write", 0x03, 0x00),
                    ("write", 0x05, feed_config2)):
         if wanted not in setup:
@@ -463,9 +438,7 @@ def main():
         print(f"FAIL {failure}")
     failed, packets = len(drift), 0
     for name, properties, feed_config2, scroll_sign, step, parts in VARIANTS:
-        allow_taps, attenuation_1x = DIAGNOSTIC_VARIANTS.get(name, (False, False))
-        scenario = Scenario(scroll_sign, step, diagnostics=(name == "step-2-1" or name in DIAGNOSTIC_VARIANTS),
-                            allow_taps=allow_taps, attenuation_1x=attenuation_1x)
+        scenario = Scenario(scroll_sign, step, diagnostics=(name == "step-2-1"))
         for part in parts:
             part(scenario)
         build = args.build_dir.resolve() / name
