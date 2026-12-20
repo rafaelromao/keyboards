@@ -93,6 +93,7 @@ assert "CONFIG_ZMK_INPUT_SPLIT=y" in right
 # Trackpad: the right half builds the keyboard's scrolling copy of the Pinnacle
 # driver, not Zephyr's, for the unchanged stock devicetree node.
 assert "CONFIG_INPUT_PINNACLE_INTELLIMOUSE=y" in right
+assert "CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y" not in right
 assert "CONFIG_INPUT_PINNACLE=y" not in right
 objects = [path.name for path in (root / "dilemma_peripheral_right").rglob("input_pinnacle*.obj")]
 assert objects == ["input_pinnacle_intellimouse.c.obj"], objects
@@ -115,7 +116,9 @@ def layer_indices(group):
 numerator = int(knob("DILEMMA_POINTER_STEP_NUMERATOR"))
 denominator = int(knob("DILEMMA_POINTER_STEP_DENOMINATOR"))
 inverted = int(knob("DILEMMA_SCROLL_INVERT")) == 1
-base = "< &zip_xy_transform 0x7 >, < &zip_xy_scaler 0x3 0x2 >"
+base_num = int(knob("DILEMMA_POINTER_BASE_NUMERATOR"))
+base_den = int(knob("DILEMMA_POINTER_BASE_DENOMINATOR"))
+base = f"< &zip_xy_transform 0x7 >, < &zip_xy_scaler {hex(base_num)} {hex(base_den)} >"
 step = f"< &zip_xy_scaler {hex(numerator)} {hex(denominator)} >, "
 if inverted:
     base += ", < &zip_scroll_transform 0x4 >"

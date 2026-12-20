@@ -13,3 +13,13 @@ config INPUT_PINNACLE_INTELLIMOUSE
       in-tree one (INPUT_PINNACLE, which must be off). In relative mode it turns
       on the sensor's own edge scrolling and reports it as INPUT_REL_WHEEL.
       It binds to the same cirque,pinnacle devicetree nodes.
+
+config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+    bool "Log Cirque native scroll diagnostics"
+    depends on INPUT_PINNACLE_INTELLIMOUSE && LOG
+    default n
+    help
+      Read back the sensor configuration and report relative packet and wheel
+      counters on the trackpad half. Enable input INFO logging to see them.
+      This is for troubleshooting only: it does not change scroll behavior
+      and is disabled in normal firmware builds.

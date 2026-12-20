@@ -17,6 +17,7 @@
 #include <zephyr/sys/util.h>
 
 #define REG_FIRMWARE_ID 0x00
+#define REG_FIRMWARE_VERSION 0x01
 #define REG_STATUS1 0x02
 #define REG_SYS_CONFIG1 0x03
 #define REG_PACKET_BYTE0 0x12
@@ -24,6 +25,7 @@
 #define REG_ERA_ADDR_HIGH 0x1C
 #define REG_ERA_ADDR_LOW 0x1D
 #define REG_ERA_CTRL 0x1E
+#define REG_PRODUCT_ID 0x1F
 #define REG_COUNT 0x20
 
 #define STATUS1_SW_DR BIT(2)
@@ -144,8 +146,11 @@ static const struct i2c_emul_api pinnacle_emul_api = {.transfer = pinnacle_emul_
 static int pinnacle_emul_init(const struct emul *target, const struct device *parent) {
     struct pinnacle_emul_data *data = target->data;
 
-    data->reg[REG_FIRMWARE_ID] = 0x07;
-    data->era_config           = ERA_CONFIG_AT_RESET;
+    data->reg[REG_FIRMWARE_ID]      = 0x07;
+    /* Distinct synthetic read-only values to exercise diagnostic readback. */
+    data->reg[REG_FIRMWARE_VERSION] = 0x25;
+    data->reg[REG_PRODUCT_ID]      = 0x42;
+    data->era_config               = ERA_CONFIG_AT_RESET;
     return 0;
 }
 

@@ -15,7 +15,7 @@
 // so all speeds share the same orientation, base speed and scroll direction.
 #define DILEMMA_POINTER_PROCESSORS \
     <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>, \
-    <&zip_xy_scaler 3 2> DILEMMA_SCROLL_PROCESSORS
+    <&zip_xy_scaler DILEMMA_POINTER_BASE_NUMERATOR DILEMMA_POINTER_BASE_DENOMINATOR> DILEMMA_SCROLL_PROCESSORS
 
 / {
     glidepoint_listener: glidepoint_listener {

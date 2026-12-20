@@ -103,15 +103,15 @@ link to the central (the left half, or the dongle), where
 
 ### Pointer speed
 
-Movement is rotated to match how the sensor is mounted and scaled by 3/2.
-The normal pointer speed stays unchanged. A configurable step (default 3/2,
-or 1.5x) increases it on selected layers:
+Movement is rotated to match how the sensor is mounted and scaled by a
+configurable base ratio (default 2/1, or 2x). A separate configurable step
+(default 2/1, or 2x) increases it on selected layers:
 
-| Active layer(s) | Extra speed relative to normal |
-| --- | --- |
-| No accelerated layer | 1x |
-| `NAV`, `NAV_CP`, `SHORTS`, `MEDIA`, `NUM`, `NUM_CP`, `SYM`, `SYM_CP` | 1 step (1.5x) |
-| `TEXT`, `FUN`, `MACROS` | 2 steps (2.25x) |
+| Active layer(s) | Speed relative to normal | Total scale vs. raw sensor |
+| --- | --- | --- |
+| No accelerated layer | 1x | 2x |
+| `NAV`, `NAV_CP`, `SHORTS`, `MEDIA`, `NUM`, `NUM_CP`, `SYM`, `SYM_CP` | 1 step (2x) | 4x |
+| `TEXT`, `FUN`, `MACROS` | 2 steps (4x) | 8x |
 
 The highest active tier wins, even if other layers are active. Steps compound
 only within the selected tier, not for each layer. The two-step override
@@ -142,7 +142,65 @@ R4 (470 kΩ) fitted, identified by the configuration digits at the end of the
 part number. According to Cirque's documentation, R4 locks IntelliMouse
 scrolling (with secondary tap and 180° orientation) off in the hardware, and
 firmware cannot turn it back on. If the pad never scrolls with this firmware,
-check that first. The pointer keeps working either way.
+check that first. The pointer keeps working either way. The
+[CircuitPython Pinnacle library](https://circuitpython-cirque-pinnacle.readthedocs.io/en/latest/rel_abs.html)
+also identifies the hardware configuration using bit 7 of register 0x1F
+(HCO/product ID); the diagnostic build below exposes that value for inspection.
+The vendor's [SPI/I2C application note](https://www.mouser.com/pdfDocs/InterfaceSPIandI2C.pdf)
+labels that register reserved, so use the bit only as a lead to confirm with
+the part number or R4 marking, not as a definitive hardware diagnosis.
+
+### Diagnosing a pad that never scrolls
+
+Hardware feedback (2026-12-20): movement works, but all four edges fail to
+scroll even when the left half is connected directly over USB and the
+Universal Dongle is offline. Direct USB removes the external receiver path,
+but the right-to-left BLE split link still carries the sensor events. The
+vendor's documented IntelliMouse/scroll bits are already set correctly in
+the driver, so the next test is to check whether the hardware accepts that
+configuration and emits wheel bytes, before changing behavior.
+
+Inside the initialized ZMK build container, build a diagnostic right half:
+
+```sh
+bash scripts/zmk.sh bastardkb/dilemma pr -p -n zmk-usb-logging \
+  -d CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y,CONFIG_INPUT_LOG_LEVEL_INF=y
+```
+
+This uses the pinned ZMK [USB logging snippet](https://zmk.dev/docs/development/usb-logging)
+instead of the normal HUD snippet, and enables a read-only diagnostic.
+Flash `dilemma_peripheral_right-zmk.uf2` as usual. Keep the left (central)
+connected to the host over USB and connect the right half by a second USB
+cable. On Linux, identify the right half's new serial port using
+`ls /dev/serial/by-id/` (or `ls /dev/ttyACM*` before and after connecting)
+and open it, e.g. `picocom -b 115200 /dev/ttyACM0` using the actual port.
+Move in the center, then start on each edge and slide along it in both
+directions. Repeat each edge for a few seconds.
+
+Look for `Native scroll:` lines. They include the configuration read back
+during initialization, each register's return code (`rc=0` means success),
+firmware version, cumulative relative packets, cumulative nonzero wheel
+packets, and the last nonzero signed wheel byte. They repeat at most once a
+second during movement, plus immediately on the first nonzero wheel byte.
+The diagnostic does not synthesize scroll, change the sensor's settings,
+or touch the split/HID code.
+
+- If FeedConfig2 does not read back as `0x17` (or the read fails), share that
+  log: the requested mode has not been confirmed by the hardware.
+- If HCO has bit 7 set, check the part number's custom configuration and R4;
+  a hard-configured sensor may have native scrolling locked out.
+- If the packet count increases but the wheel packet count remains zero on
+  every edge, the sensor is not producing usable native wheel counts; the
+  external receiver is not the explanation.
+- If the wheel packet count increases but the host does not scroll, use
+  `sudo evtest` on the Dilemma mouse input device of the **left** half over USB
+  and check for `REL_WHEEL` events. If they are absent, investigate the split
+  or ZMK HID path with the recorded driver evidence.
+
+After testing, rebuild and reflash the normal right-half image using
+`bash scripts/zmk.sh bastardkb/dilemma pr -p`. Do not leave diagnostic logging
+enabled for daily use (it increases power usage). No hardware change or
+software-emulated edge gesture has been made.
 
 ### Driver
 
@@ -178,7 +236,7 @@ The [Universal Dongle](https://github.com/rafaelromao/universal-dongle) is a
 Bluetooth host to the keyboard, not its central: the left half stays the
 central, owns the layers and the listener, and sends finished HID reports. The
 dongle's firmware is untouched by this, and so are the other keyboards using
-it. That the Dilemma's wheel reports pass through it has not been tested.
+it. The owner has observed no scrolling through it or direct USB; the diagnosis above isolates the native sensor output from both paths.
 
 ## Settings
 
@@ -186,14 +244,16 @@ In `dilemma_config.h`:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `DILEMMA_POINTER_STEP_NUMERATOR` | `3` | Step numerator (integer 1–16). |
-| `DILEMMA_POINTER_STEP_DENOMINATOR` | `2` | Step denominator (integer 1–16). Ratio must be between 1 and 4; 1/1 disables acceleration. |
+| `DILEMMA_POINTER_BASE_NUMERATOR` | `2` | Base numerator (integer 1–4). |
+| `DILEMMA_POINTER_BASE_DENOMINATOR` | `1` | Base denominator (integer 1–4). Ratio must be between 1 and 4. |
+| `DILEMMA_POINTER_STEP_NUMERATOR` | `2` | Step numerator (integer 1–16). |
+| `DILEMMA_POINTER_STEP_DENOMINATOR` | `1` | Step denominator (integer 1–16). Ratio must be between 1 and 4; 1/1 disables acceleration. |
 | `DILEMMA_POINTER_ONE_STEP_LAYERS` | `NAV NAV_CP SHORTS MEDIA NUM NUM_CP SYM SYM_CP` | Layers with one extra step. |
 | `DILEMMA_POINTER_TWO_STEP_LAYERS` | `TEXT FUN MACROS` | Layers with two extra steps. |
 | `DILEMMA_SCROLL_INVERT` | `0` | 1 reverses the scroll direction. |
 
 All settings act on the central (left half or dongle). Edit the file and
-rebuild. The checks cover both tier groups and step ratios. For example, tune
+rebuild. The checks cover both tier groups and base/step ratios. For example, tune
 the step to 1.25x (two steps = 1.5625x):
 
 ```sh
@@ -227,9 +287,9 @@ flag unchanged, so wheel steps should arrive once, like movement does today.
 
 Still to be done on the keyboard, after flashing every half of the setup.
 Physical feedback: the matching display and speed-up worked with the initial
-firmware, but native scrolling did not through the Universal Dongle. Retest
-with direct USB on the left (after flashing both halves) to distinguish
-sensor/split issues from the receiver path. The new speed tiers still need
+firmware. Native scrolling failed both via the Universal Dongle and over
+direct USB, even after trying all edges with both halves flashed. Follow the
+right-half diagnostic procedure above. The new speed tiers still need
 physical validation:
 
 - OLED, both left roles side by side: the same information, fonts and
@@ -237,13 +297,13 @@ physical validation:
   host changes (USB, each Bluetooth profile); battery rows show left then
   right, and survive the right half disconnecting and reconnecting; both blank
   after a minute and wake.
-- The pad moves the pointer as before on the base layer, in all directions.
+- The pad moves the pointer at the new 2x base speed, in all directions.
 - Scrolling: find the edge (top expected), check both directions, that the
   direction feels right, that nothing scrolls twice, and that the pointer does
   not drift while scrolling. If it never scrolls, check the part number for
   the R4 variant (see Edge scrolling).
-- Every one-step layer accelerates by 1.5x (including the NAV/NUM/SYM copies);
-  every two-step layer accelerates by 2.25x. Mixed active tiers select the
+- Every one-step layer accelerates by 2x (including the NAV/NUM/SYM copies);
+  every two-step layer accelerates by 4x, relative to the new base speed. Mixed active tiers select the
   higher speed, and releasing layers restores the lower tier immediately.
   Scrolling is the same at every speed.
 - After the right half reconnects (power cycle it): no stuck speed, button or

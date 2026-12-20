@@ -64,12 +64,15 @@ Each packet is checked against the registers the driver wrote, the layers that
 were active, and the exact HID movement, scroll and button output: base speed,
 the one- and two-step layers alone and combined, highest-tier precedence,
 restoration on release, large packets, wheel steps of both signs, and one
-report per packet. The default step is 3/2 with taps off. Additional builds
-cover a neutral 1/1 step with inverted scrolling and taps enabled, default
-steps with taps enabled, and the maximum 4/1 step. Each build receives its
-step ratio and scroll direction, so the scenarios keep
-their numbers when `dilemma_config.h` is tuned. The run also fails if Zephyr's
+report per packet. The default base and step are 2/1 with taps off; this
+build also enables the opt-in native scroll diagnostics and checks the
+register readback and nonzero wheel counters. Additional builds (diagnostics
+off) cover a neutral 1/1 step with inverted scrolling and taps enabled,
+default steps with taps enabled, a fractional 3/2 step, and the maximum 4/1
+step. Each build receives its base ratio, step ratio and scroll direction,
+so the scenarios keep their numbers when `dilemma_config.h` is tuned. The run also fails if Zephyr's
 Pinnacle driver no longer matches the file the Dilemma's copy was derived from.
 
 The Bluetooth link between the halves is not part of it: the listener reads the
 sensor directly, where the keyboard has ZMK's split input forwarding in between.
+

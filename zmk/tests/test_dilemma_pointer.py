@@ -18,7 +18,7 @@ CONFIG = ROOT / "zmk/definitions/config.dtsi"
 LISTENER = '#include "dilemma_glidepoint_listener.dtsi"'
 BASE_PROCESSORS = (
     "<&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>, "
-    "<&zip_xy_scaler 3 2>"
+    "<&zip_xy_scaler {base_num} {base_den}>"
 )
 
 
@@ -51,10 +51,12 @@ def preprocess(listener=True, flags=()):
     return result.returncode, text, result.stderr
 
 
-def settings(numerator=3, denominator=2, invert=0):
+def settings(numerator=2, denominator=1, invert=0, base_num=2, base_den=1):
     return [f"-DDILEMMA_POINTER_STEP_NUMERATOR={numerator}",
             f"-DDILEMMA_POINTER_STEP_DENOMINATOR={denominator}",
-            f"-DDILEMMA_SCROLL_INVERT={invert}"]
+            f"-DDILEMMA_SCROLL_INVERT={invert}",
+            f"-DDILEMMA_POINTER_BASE_NUMERATOR={base_num}",
+            f"-DDILEMMA_POINTER_BASE_DENOMINATOR={base_den}"]
 
 
 def header(name):
@@ -70,8 +72,8 @@ def layer_index(name):
 
 
 class DilemmaPointerTests(unittest.TestCase):
-    def assert_processors(self, text, numerator, denominator, invert=0):
-        base = BASE_PROCESSORS + (", <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>" if invert else "")
+    def assert_processors(self, text, numerator, denominator, invert=0, base_num=2, base_den=1):
+        base = BASE_PROCESSORS.format(base_num=base_num, base_den=base_den) + (", <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>" if invert else "")
         step = f"<&zip_xy_scaler {numerator} {denominator}>, "
         self.assertIn(f"input-processors = {base};", node(text, "glidepoint_listener"))
         for name, count in (("fast_pointer", 1), ("faster_pointer", 2)):
@@ -94,7 +96,7 @@ class DilemmaPointerTests(unittest.TestCase):
     def test_one_and_two_steps_preserve_base_processors(self):
         code, text, error = preprocess(flags=settings())
         self.assertEqual(code, 0, error)
-        self.assert_processors(text, 3, 2)
+        self.assert_processors(text, 2, 1)
 
     def test_step_can_be_set_for_one_build(self):
         code, text, error = preprocess(flags=settings(5, 4))
@@ -104,11 +106,24 @@ class DilemmaPointerTests(unittest.TestCase):
     def test_a_build_that_sets_nothing_uses_the_settings_header(self):
         numerator = int(header("DILEMMA_POINTER_STEP_NUMERATOR"))
         denominator = int(header("DILEMMA_POINTER_STEP_DENOMINATOR"))
+        base_num = int(header("DILEMMA_POINTER_BASE_NUMERATOR"))
+        base_den = int(header("DILEMMA_POINTER_BASE_DENOMINATOR"))
         invert = int(header("DILEMMA_SCROLL_INVERT"))
         code, text, error = preprocess()
         self.assertEqual(code, 0, error)
-        self.assertEqual((code, text), preprocess(flags=settings(numerator, denominator, invert))[:2])
-        self.assert_processors(text, numerator, denominator, invert)
+        self.assertEqual((code, text), preprocess(flags=settings(numerator, denominator, invert, base_num, base_den))[:2])
+        self.assert_processors(text, numerator, denominator, invert, base_num, base_den)
+
+    def test_base_and_step_are_independent(self):
+        code, text, error = preprocess(flags=settings(3, 2, base_num=3, base_den=2))
+        self.assertEqual(code, 0, error)
+        self.assert_processors(text, 3, 2, base_num=3, base_den=2)
+
+    def test_unsafe_base_ratios_stop_the_build(self):
+        for num, den in ((0, 1), (1, 0), (5, 2), (4, 5), (1, 2), (-1, 1)):
+            code, _, error = preprocess(flags=settings(base_num=num, base_den=den))
+            self.assertNotEqual(code, 0, (num, den))
+            self.assertIn("Dilemma pointer base must be a ratio from 1 to 4", error)
 
     def test_unsafe_step_ratios_stop_the_build(self):
         for numerator, denominator in ((1, 1), (16, 4), (16, 16), (3, 2)):
@@ -127,7 +142,7 @@ class DilemmaPointerTests(unittest.TestCase):
     def test_inverted_scroll_flips_the_wheel_at_all_pointer_speeds(self):
         code, text, error = preprocess(flags=settings(invert=1))
         self.assertEqual(code, 0, error)
-        self.assert_processors(text, 3, 2, invert=1)
+        self.assert_processors(text, 2, 1, invert=1)
 
     def test_scroll_invert_is_a_switch(self):
         code, _, error = preprocess(flags=["-DDILEMMA_SCROLL_INVERT=2"])
@@ -173,6 +188,20 @@ class DilemmaTrackpadDriverTests(unittest.TestCase):
         self.assertIn("depends on !INPUT_PINNACLE", kconfig)
         self.assertIn("zephyr_library_sources(drivers/input/input_pinnacle_intellimouse.c)",
                       (self.MODULE / "CMakeLists.txt").read_text())
+
+    def test_scroll_diagnostics_are_opt_in_and_read_only(self):
+        kconfig = (self.MODULE / "Kconfig").read_text()
+        diag = kconfig.split("config INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS", 1)[1]
+        self.assertIn("depends on INPUT_PINNACLE_INTELLIMOUSE && LOG", diag)
+        self.assertIn("default n", diag)
+        right = (SHIELD / "dilemma_peripheral_right.conf").read_text()
+        self.assertNotIn("CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS=y", right)
+        driver = (self.MODULE / "drivers/input/input_pinnacle_intellimouse.c").read_text()
+        init = driver.split("static void pinnacle_scroll_diag_init", 1)[1].split("static void pinnacle_scroll_diag_sample", 1)[0]
+        for reg in ("FEED_CONFIG2", "PRODUCT_ID", "FIRMWARE_VERSION"):
+            self.assertIn(f"pinnacle_read(dev, PINNACLE_REG_{reg}", init)
+        self.assertNotIn("pinnacle_write", init)
+        self.assertIn("pinnacle_scroll_diag_sample(drv_data, sample->rel_wheel);", driver)
 
     def test_driver_copy_keeps_its_license_and_names_its_base(self):
         driver = (self.MODULE / "drivers/input/input_pinnacle_intellimouse.c").read_text()

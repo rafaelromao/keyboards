@@ -14,7 +14,8 @@
  *   - FeedConfig2 enables IntelliMouse and no longer disables scrolling;
  *   - the relative packet is read with its fourth byte, the signed wheel count;
  *   - a non-zero wheel count is reported as INPUT_REL_WHEEL, with the sync flag
- *     moved to the last event of the packet.
+ *     moved to the last event of the packet;
+ *   - optional read-only configuration/packet diagnostics for hardware tests.
  * The devicetree binding (cirque,pinnacle) is the in-tree one, unchanged.
  *
  * When ZMK moves to another Zephyr, re-derive this file from the new in-tree
@@ -231,6 +232,18 @@ struct pinnacle_data {
 	const struct device *dev;
 	struct gpio_callback dr_cb_data;
 	struct k_work work;
+#ifdef CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+	uint8_t diag_feed_config2;
+	uint8_t diag_product_id;
+	uint8_t diag_firmware_version;
+	int diag_feed_rc;
+	int diag_product_rc;
+	int diag_version_rc;
+	uint32_t diag_packets;
+	uint32_t diag_wheel_packets;
+	int8_t diag_last_wheel;
+	int64_t diag_next_report;
+#endif
 };
 
 static inline bool pinnacle_bus_is_ready(const struct device *dev)
@@ -667,6 +680,49 @@ static int pinnacle_sample_fetch(const struct device *dev, union pinnacle_sample
 	return 0;
 }
 
+#ifdef CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+/* IntelliMouse diagnostics: read-only; do not fail initialization if a
+ * diagnostic register is unavailable on this hardware revision.
+ */
+static void pinnacle_scroll_diag_init(const struct device *dev)
+{
+	struct pinnacle_data *data = dev->data;
+
+	data->diag_feed_rc = pinnacle_read(dev, PINNACLE_REG_FEED_CONFIG2,
+					   &data->diag_feed_config2);
+	data->diag_product_rc = pinnacle_read(dev, PINNACLE_REG_PRODUCT_ID,
+					      &data->diag_product_id);
+	data->diag_version_rc = pinnacle_read(dev, PINNACLE_REG_FIRMWARE_VERSION,
+					      &data->diag_firmware_version);
+}
+
+static void pinnacle_scroll_diag_sample(struct pinnacle_data *data, int8_t wheel)
+{
+	int64_t now = k_uptime_get();
+	bool first_wheel = wheel != 0 && data->diag_wheel_packets == 0;
+
+	data->diag_packets++;
+	if (wheel) {
+		data->diag_wheel_packets++;
+		data->diag_last_wheel = wheel;
+	}
+
+	/* Repeat the readback while the pad is in use (USB logs may miss boot),
+	 * and show the first nonzero wheel byte immediately.
+	 */
+	if (first_wheel || now >= data->diag_next_report) {
+		LOG_INF("Native scroll: FeedConfig2=0x%02x rc=%d HCO=0x%02x rc=%d "
+			"fw=0x%02x rc=%d packets=%u wheel_packets=%u last_nonzero_wheel=%d",
+			(unsigned int)data->diag_feed_config2, data->diag_feed_rc,
+			(unsigned int)data->diag_product_id, data->diag_product_rc,
+			(unsigned int)data->diag_firmware_version, data->diag_version_rc,
+			(unsigned int)data->diag_packets, (unsigned int)data->diag_wheel_packets,
+			(int)data->diag_last_wheel);
+		data->diag_next_report = now + 1000;
+	}
+}
+#endif
+
 static int pinnacle_handle_interrupt(const struct device *dev)
 {
 	const struct pinnacle_config *config = dev->config;
@@ -685,6 +741,9 @@ static int pinnacle_handle_interrupt(const struct device *dev)
 		/* IntelliMouse: the wheel, when it moved, goes between Y and the tap */
 		bool wheel = sample->rel_wheel != 0;
 
+#ifdef CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+		pinnacle_scroll_diag_sample(drv_data, sample->rel_wheel);
+#endif
 		input_report_rel(dev, INPUT_REL_X, sample->rel_x, false, K_FOREVER);
 		input_report_rel(dev, INPUT_REL_Y, sample->rel_y,
 				 !wheel && !config->primary_tap_enabled, K_FOREVER);
@@ -866,6 +925,13 @@ static int pinnacle_init(const struct device *dev)
 		LOG_ERR("Failed to write FeedConfig2");
 		return rc;
 	}
+
+#ifdef CONFIG_INPUT_PINNACLE_INTELLIMOUSE_DIAGNOSTICS
+	/* Read back the final relative configuration before enabling feed. */
+	if (config->relative_mode) {
+		pinnacle_scroll_diag_init(dev);
+	}
+#endif
 
 	/* Data output flags */
 	value = PINNACLE_FEED_CONFIG1_FEED_ENABLE;
