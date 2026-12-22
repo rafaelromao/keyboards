@@ -204,17 +204,17 @@ for ITEM in "${ADDR[@]}"; do
 
     MODULE_HOME=${PREFIX}${MODULE}
 
-    # Remember the revision this repository records for the detector before the
+    # Remember the revision this repository records for a pinned module before the
     # recovery below can overwrite it: `git submodule add` stages the remote's
     # default branch over the recorded gitlink.
     PIN_SHA=""
     PIN_MODULE=0
-    if [[ "$MODULE" == "rafaelromao/zmk-os-detection" && -z "$MODULE_REVISION" ]]; then
+    if [[ -z "$MODULE_REVISION" && ( "$MODULE" == "rafaelromao/zmk-os-detection" || "$MODULE" == "rafaelromao/zmk-layer-hud" ) ]]; then
         PIN_MODULE=1
         PIN_SHA="$(git ls-files -s -- "modules/$MODULE" | awk '$1 == "160000" { print $2 }')"
     fi
 
-    # A cached detector can be a complete Zephyr module that git cannot work in:
+    # A cached module can be a complete Zephyr module that git cannot work in:
     # the container's module volume keeps the files, but their .git file points
     # into a repository this container does not have. Nothing can update such a
     # copy to the pin, so add it again like any incomplete clone -- but only if
@@ -293,11 +293,11 @@ for ITEM in "${ADDR[@]}"; do
         fi
     fi
 
-    # Honor the keymap's detector pin even when the container already has a
+    # Honor the keymap's module pin even when the container already has a
     # working checkout of an older revision. This runs after the validation and
     # recovery above, so a broken or partial checkout has been replaced by a
     # usable one first. A checkout with local edits to tracked files is left
-    # alone, so detector development is not clobbered; pass an absolute path to
+    # alone, so module development is not clobbered; pass an absolute path to
     # build from any other working tree. Only exit status 1 of
     # `git diff --quiet` means "edits": anything else is not a reason to skip.
     # The module must have a .git of its own first, otherwise git would climb
